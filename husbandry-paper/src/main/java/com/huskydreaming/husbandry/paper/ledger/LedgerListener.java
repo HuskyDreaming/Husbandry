@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
 import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
+import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.event.EventHandler;
@@ -16,6 +17,7 @@ public final class LedgerListener implements Listener {
     private final Plugin plugin;
     private final LedgerItem ledgerItem;
     private final LedgerService ledger;
+    private final AnimalSizes sizes;
     private final PaperHolders holders;
 
     @EventHandler(ignoreCancelled = true)
@@ -30,7 +32,10 @@ public final class LedgerListener implements Listener {
         }
         // Reading takes the place of whatever the click would have done, such as tying a lead.
         event.setCancelled(true);
-        ledger.read(animal).whenComplete((page, failure) -> {
+        var reading = ledger.read(animal);
+        // Reading may have just given the animal its genes, and with them its size.
+        sizes.update(event.getRightClicked());
+        reading.whenComplete((page, failure) -> {
             if (failure != null) {
                 plugin.getSLF4JLogger().error("Couldn't write the Ledger page of {}", animal.describe(), failure);
                 return;

@@ -19,6 +19,24 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.5.0] - 2026-12-14
+
+### Added
+
+- An animal's stars now change it in the world. Three stars behaves exactly as in vanilla, and so do animals Husbandry
+  doesn't track yet.
+  - Size: an animal grows from 85% of its normal size at 1 star to 110% at 5 stars. At 110% a cow, sheep or pig still
+    fits through a 1-block gap. Animals tracked before this version get their size the next time they load.
+  - Yield, for sheep: up to 2 more or fewer wool when sheared, by a player or a dispenser, and never less than 1.
+  - Yield, for pigs and rabbits: up to 2 more or fewer porkchops or rabbit meat when they die, and never less than 1
+    when vanilla drops some.
+  - Yield, for chickens: the time between eggs runs from 150% of vanilla's at 1 star to 60% at 5 stars.
+  - Yield, for cows and goats: at 1 and 2 stars, milking gives nothing half or a quarter of the time. At 4 and 5 stars,
+    it fills a second empty bucket the player carries a quarter or half of the time. Players in creative mode get no
+    extra buckets.
+  - Fertility: the wait before an animal can breed again runs from 10 minutes at 1 star to 2.5 minutes at 5 stars.
+    Vanilla's is 5.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added

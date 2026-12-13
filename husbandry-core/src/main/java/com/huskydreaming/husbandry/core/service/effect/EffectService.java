@@ -1,0 +1,77 @@
+package com.huskydreaming.husbandry.core.service.effect;
+
+import com.huskydreaming.husbandry.api.model.genetics.GenePair;
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
+import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
+import java.util.Optional;
+import java.util.random.RandomGenerator;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * What an animal's star grades do in the world: its size, its wool, meat, eggs and milk, and how soon it can breed
+ * again. An animal Husbandry doesn't track behaves as in vanilla. Reading an animal here never starts tracking it.
+ */
+@RequiredArgsConstructor
+public final class EffectService {
+
+    private final LivestockService livestock;
+    private final EffectRules rules;
+    private final RandomGenerator random;
+
+    /** How big it grows, as a multiple of its normal size. */
+    public double size(AnimalHolder animal) {
+        return grade(animal, Trait.SIZE).map(rules::size).orElse(1.0);
+    }
+
+    /**
+     * How much wool or meat it gives, where vanilla would give this much. It never drops to nothing when vanilla
+     * gives some, and gives nothing when vanilla gives nothing.
+     */
+    public int produce(AnimalHolder animal, int vanillaCount) {
+        if (vanillaCount <= 0) {
+            return vanillaCount;
+        }
+        return grade(animal, Trait.YIELD)
+                .map(grade -> Math.max(1, vanillaCount + rules.extraProduce(grade)))
+                .orElse(vanillaCount);
+    }
+
+    /** How many ticks until a chicken lays its next egg, where vanilla would wait this long. */
+    public int eggTime(AnimalHolder chicken, int vanillaTicks) {
+        return grade(chicken, Trait.YIELD).map(grade -> scale(vanillaTicks, rules.eggTime(grade))).orElse(vanillaTicks);
+    }
+
+    /** How many ticks until it can breed again, where vanilla would wait this long. */
+    public int breedingCooldown(AnimalHolder animal, int vanillaTicks) {
+        return grade(animal, Trait.FERTILITY)
+                .map(grade -> scale(vanillaTicks, rules.breedingCooldown(grade)))
+                .orElse(vanillaTicks);
+    }
+
+    /** Rolls whether milking it gives nothing this time. */
+    public boolean milkRunsDry(AnimalHolder animal) {
+        return grade(animal, Trait.YIELD).map(grade -> roll(rules.dryMilkChance(grade))).orElse(false);
+    }
+
+    /** Rolls whether milking it also fills a second empty bucket this time. */
+    public boolean givesExtraMilk(AnimalHolder animal) {
+        return grade(animal, Trait.YIELD).map(grade -> roll(rules.extraMilkChance(grade))).orElse(false);
+    }
+
+    /** The trait's grade, or empty if Husbandry doesn't track the animal or it doesn't have the trait. */
+    private Optional<Integer> grade(AnimalHolder animal, Trait trait) {
+        if (!livestock.keeps(animal)) {
+            return Optional.empty();
+        }
+        return livestock.find(animal).flatMap(tracked -> tracked.genome().gene(trait)).map(GenePair::grade);
+    }
+
+    private boolean roll(double chance) {
+        return chance > 0 && random.nextDouble() < chance;
+    }
+
+    private static int scale(int ticks, double factor) {
+        return Math.max(1, (int) Math.round(ticks * factor));
+    }
+}

@@ -1,12 +1,16 @@
 package com.huskydreaming.husbandry.paper.listener;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
+import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.TestAnimals;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.Set;
@@ -73,6 +77,45 @@ class BreedListenerTest {
 
         assertThat(livestock.find(holders.animal(lamb))).isEmpty();
         assertThat(livestock.find(holders.animal(ewe))).isEmpty();
+    }
+
+    @Test
+    void parentsWaitAsLongAsTheirFertilitySays() {
+        var ewe = spawnSheep();
+        var ram = spawnSheep();
+        TestAnimals.track(holders, ewe, 5);
+        TestAnimals.track(holders, ram, 1);
+        // The game starts each parent's 5 minute cooldown right after the event.
+        ewe.setAge(6000);
+        ram.setAge(6000);
+
+        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, ram, null, null, 0));
+        server.getScheduler().performOneTick();
+
+        assertThat(ewe.getAge()).isEqualTo(3000);
+        assertThat(ram.getAge()).isEqualTo(12000);
+    }
+
+    @Test
+    void theWholeFamilyGetsItsSize() {
+        var ewe = spawnSheep();
+        var ram = spawnSheep();
+        var lamb = spawnSheep();
+        TestAnimals.canScale(ewe, ram, lamb);
+        TestAnimals.track(holders, ewe, 5);
+        TestAnimals.track(holders, ram, 1);
+
+        server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ewe, ram, null, null, 0));
+
+        assertThat(TestAnimals.sizeModifier(plugin, ewe).getAmount()).isCloseTo(0.1, within(1e-9));
+        assertThat(TestAnimals.sizeModifier(plugin, ram).getAmount()).isCloseTo(-0.15, within(1e-9));
+        int lambGrade = TestAnimals.genes(holders, lamb).genome().gene(Trait.SIZE).orElseThrow().grade();
+        double lambSize = EffectRules.DEFAULT.size(lambGrade);
+        if (lambSize == 1.0) {
+            assertThat(TestAnimals.sizeModifier(plugin, lamb)).isNull();
+        } else {
+            assertThat(TestAnimals.sizeModifier(plugin, lamb).getAmount()).isCloseTo(lambSize - 1, within(1e-9));
+        }
     }
 
     private Sheep spawnSheep() {

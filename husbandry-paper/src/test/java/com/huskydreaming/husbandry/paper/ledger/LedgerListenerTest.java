@@ -1,11 +1,13 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.TestAnimals;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import net.kyori.adventure.inventory.Book;
@@ -68,6 +70,18 @@ class LedgerListenerTest {
         assertThat(event.isCancelled()).isTrue();
         assertThat(page(awaitBook())).startsWith("Bramble\nSheep · Founder");
         assertThat(livestock.find(holders.animal(sheep))).isPresent();
+    }
+
+    @Test
+    void readingAnAnimalGivesItItsSize() {
+        var sheep = spawn(Sheep.class);
+        TestAnimals.canScale(sheep);
+        TestAnimals.track(holders, sheep, 5);
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        rightClick(sheep, EquipmentSlot.HAND);
+
+        assertThat(TestAnimals.sizeModifier(plugin, sheep).getAmount()).isCloseTo(0.1, within(1e-9));
     }
 
     @Test

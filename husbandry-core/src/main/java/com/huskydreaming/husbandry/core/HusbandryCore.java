@@ -10,6 +10,7 @@ import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.repository.sql.SqlStudbookRepository;
 import com.huskydreaming.husbandry.core.service.breeding.BreedingService;
+import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
@@ -37,6 +38,7 @@ public final class HusbandryCore implements AutoCloseable {
     private final LivestockService livestock;
     private final BreedingService breeding;
     private final LedgerService ledger;
+    private final EffectService effects;
 
     /** @param background the platform's background scheduler, as {@link Platform#backgroundExecutor()} gives it */
     public HusbandryCore(Logger logger, Executor background, Database database, CoreSettings settings) {
@@ -51,6 +53,7 @@ public final class HusbandryCore implements AutoCloseable {
                 inheritance, settings.clock());
         breeding = new BreedingService(livestock, inheritance, settings.clock());
         ledger = new LedgerService(settings.species(), livestock, studbook);
+        effects = new EffectService(livestock, settings.effects(), settings.random());
     }
 
     /**

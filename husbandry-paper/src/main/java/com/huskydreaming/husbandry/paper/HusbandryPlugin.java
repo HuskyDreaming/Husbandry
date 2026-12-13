@@ -4,6 +4,8 @@ import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
+import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
+import com.huskydreaming.husbandry.paper.effect.ProduceListener;
 import com.huskydreaming.husbandry.paper.ledger.LedgerGuard;
 import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
@@ -41,12 +43,15 @@ public class HusbandryPlugin extends JavaPlugin {
         this.ledgerItem = ledgerItem;
 
         var holders = new PaperHolders(new PdcTrees(this));
+        var sizes = new AnimalSizes(this, core.effects(), holders);
         var events = getServer().getPluginManager();
-        events.registerEvents(new BreedListener(core.breeding(), holders), this);
+        events.registerEvents(new BreedListener(this, core.breeding(), core.effects(), sizes, holders), this);
         events.registerEvents(new DeathListener(core.livestock(), holders), this);
         events.registerEvents(new NameListener(core.livestock(), holders), this);
-        events.registerEvents(new LedgerListener(this, ledgerItem, core.ledger(), holders), this);
+        events.registerEvents(new LedgerListener(this, ledgerItem, core.ledger(), sizes, holders), this);
         events.registerEvents(new LedgerGuard(ledgerItem), this);
+        events.registerEvents(sizes, this);
+        events.registerEvents(new ProduceListener(this, core.effects(), holders), this);
     }
 
     @Override

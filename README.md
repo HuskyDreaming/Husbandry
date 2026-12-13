@@ -1,7 +1,8 @@
 # Husbandry
 
 Selective breeding for Paper servers. Every cow, sheep, pig, chicken, goat and rabbit carries genes that it passes on
-to its young. The Farmer's Ledger shows players what they're breeding, in plain stars.
+to its young, and better animals really are better: bigger, more productive and quicker to breed. The Farmer's Ledger
+shows players what they're breeding, in plain stars.
 
 <p align="center">
   <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
@@ -16,6 +17,19 @@ to its young. The Farmer's Ledger shows players what they're breeding, in plain 
 | Size      | How large it grows                        |
 | Yield     | Its wool, milk, eggs or meat              |
 | Fertility | How soon it can breed again               |
+
+**Three stars is vanilla.** Better and worse animals differ like this:
+
+|                        | ★                     | ★★★ (vanilla)  | ★★★★★                       |
+|------------------------|-----------------------|----------------|-----------------------------|
+| Size                   | 85%                   | 100%           | 110%                        |
+| Wool when sheared      | 2 less, at least 1    | 1 to 3         | 2 more                      |
+| Pork and rabbit meat   | 2 less, at least 1    | as vanilla     | 2 more                      |
+| Time between eggs      | 50% longer            | 5 to 10 min    | 40% shorter                 |
+| Milk                   | dry half the time     | every time     | a second bucket half the time |
+| Wait to breed again    | 10 min                | 5 min          | 2.5 min                     |
+
+Two and four stars fall in between. Even the biggest cow, sheep or pig still walks through a 1-block gap.
 
 **Young inherit from both parents.** An animal has two copies of every gene, and each parent passes on one of its
 copies at random. A great copy can hide behind a weak one and turn up again generations later. Now and then a copy
@@ -55,8 +69,8 @@ Players only ever see stars and names, never the genes behind them.
 
 ## Coming next
 
-- Traits that matter in the world: bigger animals, more wool, milk and eggs, shorter breeding cooldowns, and rare
-  traits with effects of their own.
+- Rare traits with effects of their own.
+- Male and female animals, with chromosomes behind them.
 - Seeds with their own strains, soil that wears out and recovers, and animal mood, all in the Ledger.
 
 ## Installing
