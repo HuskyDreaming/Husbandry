@@ -1,0 +1,4 @@
+# Keep the Gradle wrapper runnable: the shell script needs Unix line endings, the batch file Windows ones.
+/gradlew    text eol=lf
+*.bat       text eol=crlf
+*.jar       binary

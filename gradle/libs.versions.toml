@@ -1,0 +1,23 @@
+[versions]
+paper = "26.3.build.277-stable"
+lombok = "1.18.48"
+guice = "7.0.0"
+sqlite = "3.55.0.0"
+jspecify = "1.0.1"
+slf4j = "2.0.20"
+junit = "6.1.3"
+assertj = "3.27.7"
+mockbukkit = "4.134.1"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+guice = { module = "com.google.inject:guice", version.ref = "guice" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.3", version.ref = "mockbukkit" }
