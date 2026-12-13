@@ -19,6 +19,23 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.4.0] - 2026-12-14
+
+### Added
+
+- The Farmer's Ledger. Players craft it from a book and wheat, and every player finds the recipe in their recipe book.
+  Right-click a cow, sheep, pig, chicken, goat or rabbit with it to open the animal's page: its name, generation, a
+  star grade from 1 to 5 for size, yield and fertility, its mother and father by name, even after they died, and a
+  mark when it carries its species' rare trait. The rare trait is named once it shows. Reading an animal Husbandry
+  hasn't seen before makes it a founder, as breeding does.
+- Naming an animal with a name tag records its new name in the studbook, so its young show it in the Ledger.
+
+### Changed
+
+- The studbook keeps an animal's name from the moment Husbandry starts tracking it, not only from when it dies. A
+  dead animal keeps the name it died with.
+- A Ledger can't be used up as a plain book: it can't be crafted into anything, such as a bookshelf, or enchanted.
+
 ## [0.3.1] - 2026-12-14
 
 ### Fixed

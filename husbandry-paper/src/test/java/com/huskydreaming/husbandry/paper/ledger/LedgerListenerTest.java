@@ -1,0 +1,129 @@
+package com.huskydreaming.husbandry.paper.ledger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.huskydreaming.husbandry.core.repository.LivestockRepository;
+import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
+import com.huskydreaming.husbandry.core.storage.SafeDecoder;
+import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.storage.PdcTrees;
+import net.kyori.adventure.inventory.Book;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Sheep;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.slf4j.helpers.NOPLogger;
+
+class LedgerListenerTest {
+
+    /** Ticks to wait for a page, which is finished in the background. */
+    private static final int MAX_TICKS = 200;
+
+    private final LivestockRepository livestock = new HolderLivestockRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
+
+    private ServerMock server;
+    private WorldMock world;
+    private HusbandryPlugin plugin;
+    private PaperHolders holders;
+    private LedgerItem ledgerItem;
+    private ReadingPlayer reader;
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        world = server.addSimpleWorld("world");
+        plugin = MockBukkit.load(HusbandryPlugin.class);
+        holders = new PaperHolders(new PdcTrees(plugin));
+        ledgerItem = new LedgerItem(plugin);
+        reader = new ReadingPlayer(server);
+        server.addPlayer(reader);
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    @Test
+    void readingASheepOpensItsPage() {
+        var sheep = spawn(Sheep.class);
+        sheep.customName(Component.text("Bramble"));
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        var event = rightClick(sheep, EquipmentSlot.HAND);
+
+        assertThat(event.isCancelled()).isTrue();
+        assertThat(page(awaitBook())).startsWith("Bramble\nSheep · Founder");
+        assertThat(livestock.find(holders.animal(sheep))).isPresent();
+    }
+
+    @Test
+    void theLedgerWorksFromTheOffHand() {
+        var sheep = spawn(Sheep.class);
+        reader.getInventory().setItemInOffHand(ledgerItem.create());
+
+        var event = rightClick(sheep, EquipmentSlot.OFF_HAND);
+
+        assertThat(event.isCancelled()).isTrue();
+        assertThat(page(awaitBook())).startsWith("Sheep\nFounder");
+    }
+
+    @Test
+    void aPlainBookReadsNothing() {
+        var sheep = spawn(Sheep.class);
+        reader.getInventory().setItemInMainHand(ItemStack.of(Material.BOOK));
+
+        var event = rightClick(sheep, EquipmentSlot.HAND);
+
+        assertThat(event.isCancelled()).isFalse();
+        assertThat(livestock.find(holders.animal(sheep))).isEmpty();
+    }
+
+    @Test
+    void creaturesHusbandryDoesntKeepAreLeftAlone() {
+        var villager = spawn(Villager.class);
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        var event = rightClick(villager, EquipmentSlot.HAND);
+
+        assertThat(event.isCancelled()).isFalse();
+        assertThat(villager.getPersistentDataContainer().getKeys()).isEmpty();
+    }
+
+    private <T extends Entity> T spawn(Class<T> type) {
+        return world.spawn(new Location(world, 0, 64, 0), type);
+    }
+
+    private PlayerInteractEntityEvent rightClick(Entity entity, EquipmentSlot hand) {
+        var event = new PlayerInteractEntityEvent(reader, entity, hand);
+        server.getPluginManager().callEvent(event);
+        return event;
+    }
+
+    /** Runs the server until the page has been read in the background and opened on the player's thread. */
+    private Book awaitBook() {
+        for (int tick = 0; tick < MAX_TICKS && reader.openedBook() == null; tick++) {
+            server.getScheduler().waitAsyncTasksFinished();
+            server.getScheduler().performOneTick();
+        }
+        assertThat(reader.openedBook()).as("the book the reader opened").isNotNull();
+        return reader.openedBook();
+    }
+
+    private static String page(Book book) {
+        return PlainTextComponentSerializer.plainText().serialize(book.pages().getFirst());
+    }
+}

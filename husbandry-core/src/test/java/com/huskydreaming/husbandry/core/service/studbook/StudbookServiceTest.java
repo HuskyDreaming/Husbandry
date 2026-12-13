@@ -39,7 +39,7 @@ class StudbookServiceTest {
         repository.save(StudbookEntry.of(Samples.bramble()).withName("Bramble"));
         var lostItsData = Samples.founder(Samples.BRAMBLE);
 
-        studbook.register(lostItsData).join();
+        studbook.register(lostItsData, null).join();
 
         assertThat(studbook.find(Samples.BRAMBLE).join()).hasValueSatisfying(bramble -> {
             assertThat(bramble.animal()).isEqualTo(Samples.bramble());
@@ -49,7 +49,7 @@ class StudbookServiceTest {
 
     @Test
     void aReadSeesEveryWriteAskedForBeforeIt() {
-        studbook.register(Samples.daisy());
+        studbook.register(Samples.daisy(), null);
         studbook.recordDeath(Samples.daisy(), "Daisy", DIED);
 
         assertThat(studbook.find(Samples.DAISY).join()).contains(new StudbookEntry(Samples.daisy(), "Daisy", DIED));
@@ -75,9 +75,36 @@ class StudbookServiceTest {
     }
 
     @Test
+    void registeringKeepsTheNameTag() {
+        studbook.register(Samples.daisy(), "Daisy").join();
+
+        assertThat(repository.find(Samples.DAISY)).contains(StudbookEntry.of(Samples.daisy()).withName("Daisy"));
+    }
+
+    @Test
+    void aLivingAnimalsNameIsKeptUpToDate() {
+        studbook.register(Samples.daisy(), "Daisy");
+        studbook.recordName(Samples.daisy(), "Dolly");
+        studbook.recordName(Samples.bramble(), null);
+
+        assertThat(studbook.find(Samples.DAISY).join()).contains(StudbookEntry.of(Samples.daisy()).withName("Dolly"));
+        assertThat(studbook.find(Samples.BRAMBLE).join()).contains(StudbookEntry.of(Samples.bramble()));
+    }
+
+    @Test
+    void aDeadAnimalKeepsTheNameItDiedWith() {
+        repository.save(StudbookEntry.of(Samples.daisy()).withName("Daisy").withStatus(DIED));
+
+        studbook.recordName(Samples.daisy(), "Dolly").join();
+
+        assertThat(repository.find(Samples.DAISY)).hasValueSatisfying(
+                daisy -> assertThat(daisy.name()).isEqualTo("Daisy"));
+    }
+
+    @Test
     void findsChildren() {
-        studbook.register(Samples.daisy());
-        studbook.register(Samples.bramble());
+        studbook.register(Samples.daisy(), null);
+        studbook.register(Samples.bramble(), null);
 
         assertThat(studbook.findChildren(Samples.DAISY).join())
                 .extracting(StudbookEntry::id)
@@ -109,7 +136,7 @@ class StudbookServiceTest {
         for (int index = 0; index < count; index++) {
             var founder = Samples.founder(UUID.randomUUID());
             ids.add(founder.id());
-            studbook.register(founder);
+            studbook.register(founder, null);
         }
         return ids;
     }

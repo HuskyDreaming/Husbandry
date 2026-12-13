@@ -1,0 +1,122 @@
+package com.huskydreaming.husbandry.core.service.ledger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+import com.huskydreaming.husbandry.api.model.Samples;
+import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.livestock.Livestock;
+import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
+import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
+import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
+import com.huskydreaming.husbandry.core.HusbandryCore;
+import com.huskydreaming.husbandry.core.TestCores;
+import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+class LedgerServiceTest {
+
+    private final HusbandryCore core = TestCores.inMemory();
+    private final LedgerService ledger = core.ledger();
+
+    @AfterEach
+    void close() {
+        core.close();
+    }
+
+    @Test
+    void aPageShowsStarsGenerationAndParents() {
+        core.studbook().register(Samples.founder(Samples.DAISY), "Daisy");
+        core.studbook().register(Samples.founder(Samples.OLD_TOM), "Old Tom");
+        var bramble = tracked(Samples.bramble()).name("Bramble");
+
+        var page = ledger.read(bramble).join();
+
+        assertThat(page.name()).isEqualTo("Bramble");
+        assertThat(page.species()).isEqualTo("sheep");
+        assertThat(page.generation()).isEqualTo(2);
+        assertThat(page.founder()).isFalse();
+        assertThat(page.grades()).isEqualTo(Map.of(Trait.SIZE, 4, Trait.YIELD, 3, Trait.FERTILITY, 5));
+        assertThat(page.mother()).isEqualTo(new Parent(Samples.DAISY, "Daisy", true));
+        assertThat(page.father()).isEqualTo(new Parent(Samples.OLD_TOM, "Old Tom", true));
+        assertThat(page.rareTrait()).isEqualTo("golden_fleece");
+        assertThat(page.rareTraitState()).isEqualTo(RareTraitState.CARRIED);
+    }
+
+    @Test
+    void aParentThatDiedIsStillShown() {
+        core.studbook().register(Samples.founder(Samples.DAISY), "Daisy");
+        core.studbook().recordDeath(Samples.founder(Samples.OLD_TOM), "Old Tom",
+                new DeadStatus(Samples.BORN, DeathCause.PLAYER));
+
+        var page = ledger.read(tracked(Samples.bramble())).join();
+
+        assertThat(page.father()).isEqualTo(new Parent(Samples.OLD_TOM, "Old Tom", false));
+    }
+
+    @Test
+    void aParentMissingFromTheStudbookIsShownUnnamed() {
+        var page = ledger.read(tracked(Samples.bramble())).join();
+
+        assertThat(page.mother()).isEqualTo(new Parent(Samples.DAISY, null, true));
+    }
+
+    @Test
+    void anAnimalSeenForTheFirstTimeGetsAFounderPage() {
+        var sheep = new MemoryHolder(UUID.randomUUID());
+
+        var page = ledger.read(sheep).join();
+
+        assertThat(page.founder()).isTrue();
+        assertThat(page.generation()).isZero();
+        assertThat(page.mother()).isNull();
+        assertThat(page.grades()).containsOnlyKeys(Trait.SIZE, Trait.YIELD, Trait.FERTILITY);
+        assertThat(core.livestock().find(sheep)).isPresent();
+    }
+
+    @Test
+    void readingRecordsTheCurrentName() {
+        var bramble = tracked(Samples.bramble());
+        bramble.name("Bramble");
+
+        ledger.read(bramble).join();
+
+        assertThat(core.studbook().find(Samples.BRAMBLE).join()).contains(
+                StudbookEntry.of(Samples.bramble()).withName("Bramble"));
+    }
+
+    @Test
+    void aRareTraitWithTwoCopiesShows() {
+        var shows = Samples.founder(UUID.randomUUID()).toBuilder()
+                .genome(Samples.sheepGenome().toBuilder().rareTrait("golden_fleece", Genome.SHOWS).build())
+                .build();
+
+        assertThat(ledger.read(tracked(shows)).join().rareTraitState()).isEqualTo(RareTraitState.SHOWN);
+    }
+
+    @Test
+    void speciesHusbandryDoesntKeepHaveNoPage() {
+        var villager = new MemoryHolder(UUID.randomUUID(), "villager");
+
+        assertThat(ledger.hasPage(villager)).isFalse();
+        assertThatIllegalArgumentException().isThrownBy(() -> ledger.read(villager));
+        assertThat(villager.trees()).isEmpty();
+    }
+
+    @Test
+    void rareTraitStatesFollowTheCopies() {
+        assertThat(RareTraitState.of(0)).isEqualTo(RareTraitState.NONE);
+        assertThat(RareTraitState.of(Genome.CARRIER)).isEqualTo(RareTraitState.CARRIED);
+        assertThat(RareTraitState.of(Genome.SHOWS)).isEqualTo(RareTraitState.SHOWN);
+    }
+
+    private MemoryHolder tracked(Livestock animal) {
+        var holder = new MemoryHolder(animal.id());
+        core.livestock().add(holder, animal);
+        return holder;
+    }
+}

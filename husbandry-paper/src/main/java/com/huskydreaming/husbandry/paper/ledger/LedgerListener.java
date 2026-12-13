@@ -1,0 +1,49 @@
+package com.huskydreaming.husbandry.paper.ledger;
+
+import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
+import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.Plugin;
+
+/** Opens an animal's page when a player right-clicks it with the Farmer's Ledger. */
+@RequiredArgsConstructor
+public final class LedgerListener implements Listener {
+
+    private final Plugin plugin;
+    private final LedgerItem ledgerItem;
+    private final LedgerService ledger;
+    private final PaperHolders holders;
+
+    @EventHandler(ignoreCancelled = true)
+    public void onRead(PlayerInteractEntityEvent event) {
+        var player = event.getPlayer();
+        if (!ledgerItem.isLedger(player.getInventory().getItem(event.getHand()))) {
+            return;
+        }
+        var animal = holders.animal(event.getRightClicked());
+        if (!ledger.hasPage(animal)) {
+            return;
+        }
+        // Reading takes the place of whatever the click would have done, such as tying a lead.
+        event.setCancelled(true);
+        ledger.read(animal).whenComplete((page, failure) -> {
+            if (failure != null) {
+                plugin.getSLF4JLogger().error("Couldn't write the Ledger page of {}", animal.describe(), failure);
+                return;
+            }
+            // The page is finished in the background. A book can only be opened on the player's own thread, which on
+            // Folia is the thread of the region they are in.
+            player.getScheduler().run(plugin, _ -> player.openBook(LedgerBook.render(page)), null);
+        });
+    }
+
+    /** Puts the Ledger in every player's recipe book, so they can find out how to make one. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        event.getPlayer().discoverRecipe(ledgerItem.recipeKey());
+    }
+}

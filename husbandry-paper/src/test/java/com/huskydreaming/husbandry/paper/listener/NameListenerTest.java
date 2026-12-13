@@ -1,0 +1,83 @@
+package com.huskydreaming.husbandry.paper.listener;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import io.papermc.paper.event.player.PlayerNameEntityEvent;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.entity.Sheep;
+import org.bukkit.event.entity.EntityBreedEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
+
+class NameListenerTest {
+
+    private ServerMock server;
+    private WorldMock world;
+    private HusbandryPlugin plugin;
+    private PlayerMock player;
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        world = server.addSimpleWorld("world");
+        plugin = MockBukkit.load(HusbandryPlugin.class);
+        player = server.addPlayer();
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    @Test
+    void aNameTagIsRecordedInTheStudbook() {
+        var ewe = trackedSheep();
+
+        name(ewe, Component.text(" Daisy "), false);
+
+        assertThat(SavedStudbook.stopAndRead(plugin, ewe.getUniqueId()).get(ewe.getUniqueId()).name())
+                .isEqualTo("Daisy");
+    }
+
+    @Test
+    void aNameTagAnotherPluginCancelledIsNotRecorded() {
+        var ewe = trackedSheep();
+
+        name(ewe, Component.text("Daisy"), true);
+
+        assertThat(SavedStudbook.stopAndRead(plugin, ewe.getUniqueId()).get(ewe.getUniqueId()).name()).isNull();
+    }
+
+    @Test
+    void namingAnAnimalHusbandryNeverTrackedRecordsNothing() {
+        var stray = spawnSheep();
+
+        name(stray, Component.text("Daisy"), false);
+
+        assertThat(SavedStudbook.stopAndRead(plugin, stray.getUniqueId())).isEmpty();
+    }
+
+    /** A sheep Husbandry tracks, because it has bred. */
+    private Sheep trackedSheep() {
+        var ewe = spawnSheep();
+        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, spawnSheep(), null, null, 0));
+        return ewe;
+    }
+
+    private Sheep spawnSheep() {
+        return world.spawn(new Location(world, 0, 64, 0), Sheep.class);
+    }
+
+    private void name(Sheep sheep, Component name, boolean cancelled) {
+        var event = new PlayerNameEntityEvent(player, sheep, name, true);
+        event.setCancelled(cancelled);
+        server.getPluginManager().callEvent(event);
+    }
+}

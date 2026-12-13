@@ -51,24 +51,34 @@ public final class LivestockService {
                 .orElseGet(() -> addFounder(animal, species)));
     }
 
-    /** Saves a new animal's data on it and adds it to the studbook. */
+    /** Saves a new animal's data on it and adds it to the studbook, with its name tag. */
     public void add(AnimalHolder animal, Livestock livestock) {
         repository.save(animal, livestock);
-        studbook.register(livestock);
+        studbook.register(livestock, clean(animal.name()));
     }
 
     /**
-     * Marks the animal dead in the studbook. Does nothing for an animal Husbandry doesn't track.
+     * Records a new name tag in the studbook. Does nothing for an animal Husbandry doesn't track: it gets its name
+     * when it is tracked.
      *
-     * @param name its name tag, or null if it has none
+     * @param name the new name, which the animal may not have yet, such as while a name tag is being used
      */
-    public void recordDeath(AnimalHolder animal, @Nullable String name, DeathCause cause) {
-        if (!keeps(animal)) {
-            return;
+    public void recordName(AnimalHolder animal, @Nullable String name) {
+        if (keeps(animal)) {
+            repository.find(animal).ifPresent(livestock -> studbook.recordName(livestock, clean(name)));
         }
-        var cleanName = name == null || name.isBlank() ? null : name.strip();
-        repository.find(animal).ifPresent(livestock ->
-                studbook.recordDeath(livestock, cleanName, new DeadStatus(clock.instant(), cause)));
+    }
+
+    /** Marks the animal dead in the studbook, with its name tag. Does nothing for an animal Husbandry doesn't track. */
+    public void recordDeath(AnimalHolder animal, DeathCause cause) {
+        if (keeps(animal)) {
+            repository.find(animal).ifPresent(livestock ->
+                    studbook.recordDeath(livestock, clean(animal.name()), new DeadStatus(clock.instant(), cause)));
+        }
+    }
+
+    private static @Nullable String clean(@Nullable String name) {
+        return name == null || name.isBlank() ? null : name.strip();
     }
 
     private Livestock addFounder(AnimalHolder animal, Species species) {

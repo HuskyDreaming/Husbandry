@@ -50,7 +50,8 @@ class LivestockServiceTest {
 
         assertThat(livestock.keeps(zombie)).isFalse();
         assertThat(livestock.track(zombie)).isEmpty();
-        livestock.recordDeath(zombie, null, DeathCause.PLAYER);
+        livestock.recordName(zombie, "Zed");
+        livestock.recordDeath(zombie, DeathCause.PLAYER);
 
         assertThat(zombie.trees()).isEmpty();
         assertThat(core.studbook().find(zombie.id()).join()).isEmpty();
@@ -60,7 +61,8 @@ class LivestockServiceTest {
     void aDeathIsRecordedWithTheNameAndCause() {
         var founder = livestock.track(sheep).orElseThrow();
 
-        livestock.recordDeath(sheep, " Daisy ", DeathCause.PLAYER);
+        sheep.name(" Daisy ");
+        livestock.recordDeath(sheep, DeathCause.PLAYER);
 
         assertThat(core.studbook().find(sheep.id()).join())
                 .contains(new StudbookEntry(founder, "Daisy", new DeadStatus(Samples.BORN, DeathCause.PLAYER)));
@@ -70,7 +72,8 @@ class LivestockServiceTest {
     void aBlankNameCountsAsNoName() {
         livestock.track(sheep);
 
-        livestock.recordDeath(sheep, "   ", DeathCause.MOB);
+        sheep.name("   ");
+        livestock.recordDeath(sheep, DeathCause.MOB);
 
         assertThat(core.studbook().find(sheep.id()).join())
                 .hasValueSatisfying(entry -> assertThat(entry.name()).isNull());
@@ -78,8 +81,36 @@ class LivestockServiceTest {
 
     @Test
     void theDeathOfAnAnimalHusbandryNeverTrackedIsNotRecorded() {
-        livestock.recordDeath(sheep, null, DeathCause.MOB);
+        livestock.recordDeath(sheep, DeathCause.MOB);
 
+        assertThat(core.studbook().find(sheep.id()).join()).isEmpty();
+    }
+
+    @Test
+    void aNewAnimalIsAddedToTheStudbookWithItsName() {
+        sheep.name("Bramble");
+
+        livestock.track(sheep);
+
+        assertThat(core.studbook().find(sheep.id()).join())
+                .hasValueSatisfying(entry -> assertThat(entry.name()).isEqualTo("Bramble"));
+    }
+
+    @Test
+    void aNewNameIsRecorded() {
+        livestock.track(sheep);
+
+        livestock.recordName(sheep, " Bramble ");
+
+        assertThat(core.studbook().find(sheep.id()).join())
+                .hasValueSatisfying(entry -> assertThat(entry.name()).isEqualTo("Bramble"));
+    }
+
+    @Test
+    void namingAnAnimalHusbandryNeverTrackedRecordsNothing() {
+        livestock.recordName(sheep, "Bramble");
+
+        assertThat(sheep.trees()).isEmpty();
         assertThat(core.studbook().find(sheep.id()).join()).isEmpty();
     }
 }

@@ -10,6 +10,7 @@ import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.repository.sql.SqlStudbookRepository;
 import com.huskydreaming.husbandry.core.service.breeding.BreedingService;
+import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
@@ -22,8 +23,8 @@ import org.slf4j.Logger;
  * Everything in Husbandry that works the same on every platform, built and wired together.
  *
  * <p>This is the only place objects are wired. Every other class gets what it needs through its constructor, so the
- * compiler checks the wiring and no injection library is needed. A platform calls {@link #start(Platform)} when it
- * starts and {@link #close()} when it shuts down.
+ * compiler checks the wiring and no injection library is needed. A platform calls
+ * {@link #start(Platform, DatabaseSettings)} when it starts and {@link #close()} when it shuts down.
  */
 @Getter
 public final class HusbandryCore implements AutoCloseable {
@@ -35,6 +36,7 @@ public final class HusbandryCore implements AutoCloseable {
     private final StudbookService studbook;
     private final LivestockService livestock;
     private final BreedingService breeding;
+    private final LedgerService ledger;
 
     /** @param background the platform's background scheduler, as {@link Platform#backgroundExecutor()} gives it */
     public HusbandryCore(Logger logger, Executor background, Database database, CoreSettings settings) {
@@ -48,6 +50,7 @@ public final class HusbandryCore implements AutoCloseable {
         livestock = new LivestockService(settings.species(), new HolderLivestockRepository(decoder), studbook,
                 inheritance, settings.clock());
         breeding = new BreedingService(livestock, inheritance, settings.clock());
+        ledger = new LedgerService(settings.species(), livestock, studbook);
     }
 
     /**

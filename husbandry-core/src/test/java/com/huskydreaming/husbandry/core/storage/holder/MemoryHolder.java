@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps data trees in memory, standing in for an animal, chunk, crop or seed in tests. Its species only matters when it
@@ -16,6 +17,7 @@ public final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder
     private final UUID id;
     private final String species;
     private final Map<String, DataTree> trees = new HashMap<>();
+    private @Nullable String name;
     private boolean damaged;
 
     /** A sheep. */
@@ -26,6 +28,12 @@ public final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder
     public MemoryHolder(UUID id, String species) {
         this.id = id;
         this.species = species;
+    }
+
+    /** Puts a name tag on it, or takes it off with null. */
+    public MemoryHolder name(@Nullable String name) {
+        this.name = name;
+        return this;
     }
 
     /** From now on, reading fails as if the stored data were unreadable. */
@@ -45,6 +53,11 @@ public final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder
     @Override
     public String species() {
         return species;
+    }
+
+    @Override
+    public @Nullable String name() {
+        return name;
     }
 
     @Override

@@ -1,0 +1,77 @@
+package com.huskydreaming.husbandry.core.service.ledger;
+
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
+import com.huskydreaming.husbandry.api.model.livestock.FounderOrigin;
+import com.huskydreaming.husbandry.api.model.livestock.Livestock;
+import com.huskydreaming.husbandry.api.model.livestock.Species;
+import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
+import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
+import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
+import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
+import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+
+/** Writes the Farmer's Ledger's pages: what a player sees when they read an animal with it. */
+@RequiredArgsConstructor
+public final class LedgerService {
+
+    private final SpeciesCatalog catalog;
+    private final LivestockService livestock;
+    private final StudbookService studbook;
+
+    /** Whether the Ledger has a page for this animal: whether Husbandry keeps its species. */
+    public boolean hasPage(AnimalHolder animal) {
+        return livestock.keeps(animal);
+    }
+
+    /**
+     * Reads the animal's page. An animal Husbandry hasn't seen before becomes a founder, just as when it first breeds,
+     * and its name tag is brought up to date in the studbook.
+     *
+     * <p>Call it on the thread that owns the animal. The page is finished in the background, once the studbook has
+     * found the parents, so hand it back to the reader's thread to show it.
+     *
+     * @throws IllegalArgumentException if the Ledger {@link #hasPage has no page} for the animal
+     */
+    public CompletableFuture<AnimalPage> read(AnimalHolder animal) {
+        var tracked = livestock.track(animal).orElseThrow(() ->
+                new IllegalArgumentException("Husbandry doesn't keep " + animal.describe()));
+        var species = catalog.find(tracked.species()).orElseThrow();
+        var name = animal.name();
+        livestock.recordName(animal, name);
+        return studbook.findAll(tracked.origin().parents())
+                .thenApply(parents -> page(tracked, name, species, parents));
+    }
+
+    private static AnimalPage page(Livestock animal, @Nullable String name, Species species,
+                                   List<StudbookEntry> parents) {
+        var grades = new EnumMap<Trait, Integer>(Trait.class);
+        animal.genome().traits().forEach((trait, gene) -> grades.put(trait, gene.grade()));
+        var rareTrait = species.rareTrait();
+        var state = RareTraitState.of(animal.genome().copiesOf(rareTrait));
+        return switch (animal.origin()) {
+            case FounderOrigin _ -> new AnimalPage(animal.id(), name, species.id(), animal.generation(), grades,
+                    null, null, rareTrait, state);
+            case BredOrigin bred -> {
+                var entries = parents.stream()
+                        .collect(Collectors.toMap(StudbookEntry::id, Function.identity()));
+                yield new AnimalPage(animal.id(), name, species.id(), animal.generation(), grades,
+                        parent(bred.mother(), entries), parent(bred.father(), entries), rareTrait, state);
+            }
+        };
+    }
+
+    private static Parent parent(UUID id, Map<UUID, StudbookEntry> entries) {
+        var entry = entries.get(id);
+        return entry == null ? Parent.unrecorded(id) : Parent.from(entry);
+    }
+}
