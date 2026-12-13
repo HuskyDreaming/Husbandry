@@ -5,8 +5,8 @@ plugins {
 description = "Husbandry for Paper and Folia servers."
 
 // The api and core classes are packed into the plugin jar. HikariCP and the database drivers are not: when the server
-// starts, HusbandryLoader asks Paper to download HikariCP and only the driver for the configured database. Paper
-// itself provides SLF4J.
+// starts, HusbandryLoader asks Paper to download HikariCP and the driver for the configured database, unless the server
+// already has them (Paper ships MySQL and SQLite drivers). Paper itself provides SLF4J.
 val bundled: Configuration by configurations.creating {
     isTransitive = false
 }

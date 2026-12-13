@@ -3,7 +3,7 @@
 database:
   # Where Husbandry keeps the studbook: sqlite, mysql, mariadb or postgresql.
   # sqlite needs no setup. Pick one of the others to share one studbook between several servers.
-  # The server downloads the driver for the database you pick when it starts.
+  # Paper comes with sqlite and mysql drivers. For mariadb and postgresql, the server downloads one when it starts.
   type: sqlite
 
   # sqlite only: the database file, in this folder.

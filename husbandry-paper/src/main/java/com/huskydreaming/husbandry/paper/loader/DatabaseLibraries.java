@@ -7,23 +7,27 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Predicate;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.YAMLException;
 
 /**
- * The libraries Husbandry downloads when the server starts: HikariCP, and the driver for the configured database.
- * Their Maven coordinates come from {@value #RESOURCE}, which the build writes from the version catalog.
+ * The libraries Husbandry needs when the server starts: HikariCP, and the driver for the configured database. Their
+ * Maven coordinates come from {@value #RESOURCE}, which the build writes from the version catalog.
  */
 public final class DatabaseLibraries {
 
     static final String RESOURCE = "/husbandry/libraries.properties";
     private static final String HIKARICP = "hikaricp";
+
+    /** A class only HikariCP has, to tell whether the server already has it. */
+    static final String HIKARICP_CLASS = "com.zaxxer.hikari.HikariDataSource";
 
     private final Properties coordinates;
 
@@ -45,37 +49,46 @@ public final class DatabaseLibraries {
         }
     }
 
-    /** HikariCP, then the type's driver, as {@code group:artifact:version}. */
-    public List<String> forType(DatabaseType type) {
-        return List.of(coordinates(HIKARICP), coordinates(type.id()));
-    }
-
     /**
-     * The libraries for the database chosen in this config.yml. SQLite's when there is no config yet, the file can't be
-     * read, or it names a type Husbandry doesn't know: the plugin then reports the mistake as it starts.
+     * What to download, as {@code group:artifact:version}: HikariCP and the type's driver, leaving out any the server
+     * already has. Paper ships MySQL and SQLite drivers of its own, and the server's classes come before a plugin's,
+     * so a downloaded copy of those would never be used.
+     *
+     * @param serverHas whether the server can already load a class, by its name
      */
-    public List<String> forConfig(Path configFile) {
-        return forType(configuredType(configFile).orElse(DatabaseSettings.DEFAULT.type()));
+    public List<String> toDownload(DatabaseType type, Predicate<String> serverHas) {
+        var libraries = new ArrayList<String>(2);
+        if (!serverHas.test(HIKARICP_CLASS)) {
+            libraries.add(coordinates(HIKARICP));
+        }
+        if (!serverHas.test(type.driverClass())) {
+            libraries.add(coordinates(type.id()));
+        }
+        return List.copyOf(libraries);
     }
 
     /**
-     * Reads {@code database.type} with SnakeYAML. Paper runs the loader before the server exists, and Bukkit's own
+     * The database chosen in this config.yml. SQLite when there is no config yet, the file can't be read, or it names
+     * a type Husbandry doesn't know: the plugin then reports the mistake as it starts.
+     *
+     * <p>Reads {@code database.type} with SnakeYAML. Paper runs the loader before the server exists, and Bukkit's own
      * config classes log their errors through the server.
      */
-    static Optional<DatabaseType> configuredType(Path configFile) {
+    public static DatabaseType configuredType(Path configFile) {
+        var fallback = DatabaseSettings.DEFAULT.type();
         if (!Files.isRegularFile(configFile)) {
-            return Optional.empty();
+            return fallback;
         }
         try (var reader = Files.newBufferedReader(configFile, StandardCharsets.UTF_8)) {
             Object config = new Yaml(new SafeConstructor(new LoaderOptions())).load(reader);
             if (config instanceof Map<?, ?> root
                     && root.get("database") instanceof Map<?, ?> database
                     && database.get("type") instanceof String type) {
-                return DatabaseType.fromId(type);
+                return DatabaseType.fromId(type).orElse(fallback);
             }
-            return Optional.empty();
+            return fallback;
         } catch (IOException | YAMLException exception) {
-            return Optional.empty();
+            return fallback;
         }
     }
 

@@ -14,6 +14,9 @@ import org.eclipse.aether.repository.RemoteRepository;
  * small and a server only downloads the one driver it uses. Paper runs it because plugin.yml names it as
  * {@code paper-plugin-loader}. A server that changes its database type gets the new driver on its next start.
  *
+ * <p>A library the server already has isn't downloaded: the server's classes come before a plugin's, so the copy
+ * would never be used. Paper ships MySQL and SQLite drivers, so only MariaDB and PostgreSQL need one downloaded.
+ *
  * <p>The libraries are downloaded without their own dependencies. None of them needs any for what Husbandry does:
  * HikariCP's one is SLF4J, which Paper has, and MySQL's protobuf is only for its X DevAPI.
  */
@@ -25,14 +28,34 @@ public final class HusbandryLoader implements PluginLoader {
 
     @Override
     public void classloader(PluginClasspathBuilder classpath) {
+        var context = classpath.getContext();
+        var type = DatabaseLibraries.configuredType(context.getDataDirectory().resolve(CONFIG_FILE));
+        var server = HusbandryLoader.class.getClassLoader();
+        if (canLoad(server, type.driverClass())) {
+            context.getLogger().info("Using the {} driver that comes with the server", type.displayName());
+        }
+
+        var libraries = DatabaseLibraries.load().toDownload(type, className -> canLoad(server, className));
+        if (libraries.isEmpty()) {
+            return;
+        }
         var resolver = new MavenLibraryResolver();
         // Paper asks plugins to download through its mirror of Maven Central, rather than from Maven Central itself.
         resolver.addRepository(new RemoteRepository.Builder(
                 "central", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
-        var configFile = classpath.getContext().getDataDirectory().resolve(CONFIG_FILE);
-        for (var coordinates : DatabaseLibraries.load().forConfig(configFile)) {
+        for (var coordinates : libraries) {
             resolver.addDependency(new Dependency(new DefaultArtifact(coordinates), null, false, NO_DEPENDENCIES));
         }
         classpath.addLibrary(resolver);
+    }
+
+    /** Whether the class can be found, without running any of its code. */
+    private static boolean canLoad(ClassLoader loader, String className) {
+        try {
+            Class.forName(className, false, loader);
+            return true;
+        } catch (ClassNotFoundException | LinkageError exception) {
+            return false;
+        }
     }
 }

@@ -19,6 +19,14 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.3.1] - 2026-12-14
+
+### Fixed
+
+- Husbandry no longer downloads a MySQL or SQLite driver on Paper. Paper ships both, and the server's own copy is
+  always the one used, so the download was wasted. Husbandry now uses the server's driver and says so in the log, and
+  only downloads a driver or HikariCP that the server doesn't have, such as the MariaDB and PostgreSQL drivers.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
