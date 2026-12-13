@@ -1,4 +1,4 @@
-package com.huskydreaming.husbandry.core.repository.sql;
+package com.huskydreaming.husbandry.core.database;
 
 import java.sql.Connection;
 import java.sql.SQLException;

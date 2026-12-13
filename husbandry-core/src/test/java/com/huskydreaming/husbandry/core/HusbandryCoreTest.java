@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -17,19 +18,19 @@ class HusbandryCoreTest {
 
     @Test
     void keepsTheDatabaseInThePlatformsDataFolder() {
-        try (var _ = HusbandryCore.start(platform())) {
-            assertThat(folder.resolve(HusbandryCore.DATABASE_FILE)).exists();
+        try (var _ = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
+            assertThat(folder.resolve(DatabaseSettings.DEFAULT.file())).exists();
         }
     }
 
     @Test
     void closingFinishesStudbookWritesSoTheyAreThereAfterARestart() {
         var sheep = new MemoryHolder(UUID.randomUUID());
-        try (var core = HusbandryCore.start(platform())) {
+        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
             core.livestock().track(sheep);
         }
 
-        try (var core = HusbandryCore.start(platform())) {
+        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
             assertThat(core.studbook().find(sheep.id()).join()).isPresent();
         }
     }

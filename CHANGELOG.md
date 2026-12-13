@@ -19,6 +19,25 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- MySQL, MariaDB and PostgreSQL, as well as SQLite. Several servers can share one studbook by using the same database.
+- `config.yml`, to choose the database and how to reach it. SQLite stays the default and needs no setup.
+- A table prefix, `husbandry_` by default, so Husbandry can share a database with other plugins or other servers.
+- Database migrations. Husbandry brings its tables up to date when the server starts, runs each change once, and
+  refuses to use a database that a newer version of Husbandry has updated. Servers that share a database and start at
+  the same moment take turns.
+
+### Changed
+
+- Connections come from a HikariCP pool. When the server starts, Paper downloads HikariCP and only the driver for the
+  database in `config.yml`, so the plugin jar stays small. Restart after changing the database type.
+- A mistake in `config.yml`, or a database that can't be reached, stops the plugin at startup with a clear message.
+- Tables are named with the prefix, such as `husbandry_studbook`, and the schema version is kept in
+  `husbandry_schema_history`. A SQLite studbook from 0.1.0 or 0.2.0 isn't carried over; neither version was published.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

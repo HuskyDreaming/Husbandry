@@ -4,8 +4,9 @@ plugins {
 
 description = "Husbandry for Paper and Folia servers."
 
-// The api and core classes are packed into the plugin jar. The SQLite driver is not: Paper downloads it at startup
-// from the `libraries` list in plugin.yml. Paper itself provides SLF4J.
+// The api and core classes are packed into the plugin jar. HikariCP and the database drivers are not: when the server
+// starts, HusbandryLoader asks Paper to download HikariCP and only the driver for the configured database. Paper
+// itself provides SLF4J.
 val bundled: Configuration by configurations.creating {
     isTransitive = false
 }
@@ -20,16 +21,25 @@ dependencies {
     testImplementation(testFixtures(project(":husbandry-api")))
     testImplementation(libs.paper.api)
     testImplementation(libs.mockbukkit)
-    testImplementation(libs.sqlite.jdbc)
+    testImplementation(libs.hikaricp) { isTransitive = false }
+    testImplementation(libs.sqlite.jdbc) { isTransitive = false }
 }
+
+/** A library's Maven coordinates, such as {@code com.zaxxer:HikariCP:7.1.0}, from the version catalog. */
+fun coordinates(library: Provider<MinimalExternalModuleDependency>): String =
+    library.get().let { "${it.module}:${it.versionConstraint.requiredVersion}" }
 
 tasks.processResources {
     val properties = mapOf(
         "version" to project.version.toString(),
-        "sqliteVersion" to libs.versions.sqlite.get(),
+        "hikaricp" to coordinates(libs.hikaricp),
+        "sqlite" to coordinates(libs.sqlite.jdbc),
+        "mysql" to coordinates(libs.mysql.connector),
+        "mariadb" to coordinates(libs.mariadb.client),
+        "postgresql" to coordinates(libs.postgresql),
     )
     inputs.properties(properties)
-    filesMatching("plugin.yml") { expand(properties) }
+    filesMatching(listOf("plugin.yml", "husbandry/libraries.properties")) { expand(properties) }
 }
 
 tasks.jar {

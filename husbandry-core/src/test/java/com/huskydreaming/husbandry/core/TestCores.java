@@ -2,7 +2,7 @@ package com.huskydreaming.husbandry.core;
 
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.core.genetics.GeneticsRules;
-import com.huskydreaming.husbandry.core.repository.sql.Database;
+import com.huskydreaming.husbandry.core.database.Database;
 import java.time.Clock;
 import java.time.ZoneOffset;
 import java.util.SplittableRandom;

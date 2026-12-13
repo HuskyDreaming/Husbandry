@@ -1,5 +1,7 @@
 package com.huskydreaming.husbandry.core.concurrent;
 
+import org.jspecify.annotations.NonNull;
+
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -37,7 +39,7 @@ public final class SerialExecutor implements Executor {
 
     /** @throws RejectedExecutionException once {@link #close(Duration)} has been called */
     @Override
-    public void execute(Runnable task) {
+    public void execute(@NonNull Runnable task) {
         Objects.requireNonNull(task, "task");
         boolean schedule;
         lock.lock();

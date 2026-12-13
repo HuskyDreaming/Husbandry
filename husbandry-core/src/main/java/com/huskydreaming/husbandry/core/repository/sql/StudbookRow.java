@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -39,9 +40,12 @@ record StudbookRow(
         @Nullable Long diedAt,
         @Nullable String deathCause) {
 
+    /** The table's name, before the configured prefix. */
+    static final String TABLE = "studbook";
+
     /** The table's columns, in the order {@link #bind} fills them. */
-    static final String COLUMNS =
-            "id, species, name, generation, born_at, mother_id, father_id, grandparents, genome, died_at, death_cause";
+    static final List<String> COLUMNS = List.of("id", "species", "name", "generation", "born_at", "mother_id",
+            "father_id", "grandparents", "genome", "died_at", "death_cause");
 
     static StudbookRow from(StudbookEntry entry) {
         var animal = entry.animal();
@@ -101,7 +105,7 @@ record StudbookRow(
         statement.setString(8, grandparents);
         statement.setString(9, genome);
         if (diedAt == null) {
-            statement.setNull(10, Types.INTEGER);
+            statement.setNull(10, Types.BIGINT);
         } else {
             statement.setLong(10, diedAt);
         }

@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.core.repository.sql;
 
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
+import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.core.repository.StudbookRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import java.util.ArrayList;
@@ -9,37 +10,28 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
 
-/** Keeps the studbook in Husbandry's SQLite {@link Database}. */
-@RequiredArgsConstructor
-public final class SqliteStudbookRepository implements StudbookRepository {
-
-    private static final String UPSERT = """
-            INSERT INTO studbook (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (id) DO UPDATE SET
-                species      = excluded.species,
-                name         = excluded.name,
-                generation   = excluded.generation,
-                born_at      = excluded.born_at,
-                mother_id    = excluded.mother_id,
-                father_id    = excluded.father_id,
-                grandparents = excluded.grandparents,
-                genome       = excluded.genome,
-                died_at      = excluded.died_at,
-                death_cause  = excluded.death_cause
-            """.formatted(StudbookRow.COLUMNS);
-
-    private static final String SELECT = "SELECT " + StudbookRow.COLUMNS + " FROM studbook ";
+/** Keeps the studbook in Husbandry's {@link Database}, whichever kind it is. */
+public final class SqlStudbookRepository implements StudbookRepository {
 
     private final Database database;
     private final SafeDecoder decoder;
+    private final String upsert;
+    private final String select;
+
+    public SqlStudbookRepository(Database database, SafeDecoder decoder) {
+        this.database = database;
+        this.decoder = decoder;
+        var table = database.table(StudbookRow.TABLE);
+        upsert = database.type().upsert(table, StudbookRow.COLUMNS, "id");
+        select = "SELECT " + String.join(", ", StudbookRow.COLUMNS) + " FROM " + table + " ";
+    }
 
     @Override
     public void save(StudbookEntry entry) {
         var row = StudbookRow.from(entry);
         database.execute(connection -> {
-            try (var statement = connection.prepareStatement(UPSERT)) {
+            try (var statement = connection.prepareStatement(upsert)) {
                 row.bind(statement);
                 statement.executeUpdate();
             }
@@ -69,7 +61,7 @@ public final class SqliteStudbookRepository implements StudbookRepository {
 
     private List<StudbookRow> select(String condition, List<String> parameters) {
         return database.query(connection -> {
-            try (var statement = connection.prepareStatement(SELECT + condition)) {
+            try (var statement = connection.prepareStatement(select + condition)) {
                 for (int index = 0; index < parameters.size(); index++) {
                     statement.setString(index + 1, parameters.get(index));
                 }

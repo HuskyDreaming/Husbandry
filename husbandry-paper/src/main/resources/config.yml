@@ -1,0 +1,38 @@
+# Husbandry's settings. Restart the server after changing them.
+
+database:
+  # Where Husbandry keeps the studbook: sqlite, mysql, mariadb or postgresql.
+  # sqlite needs no setup. Pick one of the others to share one studbook between several servers.
+  # The server downloads the driver for the database you pick when it starts.
+  type: sqlite
+
+  # sqlite only: the database file, in this folder.
+  file: husbandry.db
+
+  # mysql, mariadb and postgresql only, down to the pool settings.
+  host: localhost
+  # 0 uses the usual port: 3306 for mysql and mariadb, 5432 for postgresql.
+  port: 0
+  # The database's name. Create it, and an account that may create tables in it, before starting the server.
+  name: husbandry
+  username: husbandry
+  password: ''
+
+  # Put in front of every table name: lowercase letters, digits and _ only.
+  # Servers that share a studbook need the same database and prefix.
+  table-prefix: husbandry_
+
+  # How many connections to keep open. Husbandry saves one change at a time, so these are plenty.
+  pool:
+    maximum-size: 4
+    minimum-idle: 1
+    # How long to wait for a free connection before giving up.
+    connection-timeout-seconds: 30
+    # Connections are replaced after this long. Keep it shorter than the database's own limit, such as MySQL's
+    # wait_timeout (8 hours by default).
+    max-lifetime-minutes: 30
+
+  # Extra settings for the database driver, for example:
+  # properties:
+  #   sslMode: REQUIRED
+  properties: {}

@@ -6,8 +6,8 @@ import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
-import com.huskydreaming.husbandry.core.repository.sql.Database;
-import com.huskydreaming.husbandry.core.repository.sql.SqliteStudbookRepository;
+import com.huskydreaming.husbandry.core.database.Database;
+import com.huskydreaming.husbandry.core.repository.sql.SqlStudbookRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +23,8 @@ class StudbookServiceTest {
     private static final DeadStatus DIED = new DeadStatus(Samples.BORN.plusSeconds(86_400), DeathCause.MOB);
 
     private final Database database = Database.inMemory();
-    private final SqliteStudbookRepository repository =
-            new SqliteStudbookRepository(database, new SafeDecoder(NOPLogger.NOP_LOGGER));
+    private final SqlStudbookRepository repository =
+            new SqlStudbookRepository(database, new SafeDecoder(NOPLogger.NOP_LOGGER));
     private final StudbookService studbook =
             new StudbookService(repository, ForkJoinPool.commonPool(), NOPLogger.NOP_LOGGER);
 
