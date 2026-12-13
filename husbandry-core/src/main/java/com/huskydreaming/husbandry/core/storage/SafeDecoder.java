@@ -1,7 +1,5 @@
 package com.huskydreaming.husbandry.core.storage;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import java.util.Optional;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +11,7 @@ import org.slf4j.Logger;
  * <p>Data can be damaged by a crash in the middle of a save, by someone editing it by hand, or by another plugin. When
  * that happens the entry is logged and treated as missing, so one bad animal can't stop a chunk from loading.
  */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class SafeDecoder {
 
     private final Logger logger;

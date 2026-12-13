@@ -3,8 +3,6 @@ package com.huskydreaming.husbandry.core.repository.sql;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
 import com.huskydreaming.husbandry.core.repository.StudbookRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,8 +12,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 
 /** Keeps the studbook in Husbandry's SQLite {@link Database}. */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class SqliteStudbookRepository implements StudbookRepository {
 
     private static final String UPSERT = """

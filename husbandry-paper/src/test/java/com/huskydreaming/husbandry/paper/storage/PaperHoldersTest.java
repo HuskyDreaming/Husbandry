@@ -2,16 +2,16 @@ package com.huskydreaming.husbandry.paper.storage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.core.format.LivestockFormat;
-import com.huskydreaming.husbandry.core.inject.CoreModule;
 import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.repository.SoilRepository;
-import com.huskydreaming.husbandry.paper.inject.PaperModule;
+import com.huskydreaming.husbandry.core.repository.holder.HolderCropStrainRepository;
+import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
+import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
+import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Sheep;
@@ -22,21 +22,26 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.slf4j.helpers.NOPLogger;
 
 /** The core repositories, storing real data on Paper's entities, chunks, blocks and items. */
 class PaperHoldersTest {
 
+    private final SafeDecoder decoder = new SafeDecoder(NOPLogger.NOP_LOGGER);
+    private final LivestockRepository livestock = new HolderLivestockRepository(decoder);
+    private final SoilRepository soil = new HolderSoilRepository(decoder);
+    private final CropStrainRepository strains = new HolderCropStrainRepository(decoder);
+
     private WorldMock world;
-    private Injector injector;
+    private PdcTrees trees;
     private PaperHolders holders;
 
     @BeforeEach
     void setUp() {
         var server = MockBukkit.mock();
         world = server.addSimpleWorld("world");
-        // The default stage builds singletons only when asked for, so these tests never open the database.
-        injector = Guice.createInjector(new CoreModule(), new PaperModule(MockBukkit.createMockPlugin()));
-        holders = injector.getInstance(PaperHolders.class);
+        trees = new PdcTrees(MockBukkit.createMockPlugin());
+        holders = new PaperHolders(trees);
     }
 
     @AfterEach
@@ -45,8 +50,12 @@ class PaperHoldersTest {
     }
 
     @Test
+    void knowsAnAnimalsSpecies() {
+        assertThat(holders.animal(spawnSheep()).species()).isEqualTo("sheep");
+    }
+
+    @Test
     void storesAnAnimalsDataOnTheAnimal() {
-        var livestock = injector.getInstance(LivestockRepository.class);
         var sheep = spawnSheep();
         var data = Samples.bramble().toBuilder().id(sheep.getUniqueId()).build();
 
@@ -57,9 +66,8 @@ class PaperHoldersTest {
 
     @Test
     void anotherPluginsValueUnderOurKeyCountsAsNoData() {
-        var livestock = injector.getInstance(LivestockRepository.class);
         var sheep = spawnSheep();
-        var ourKey = injector.getInstance(PdcTrees.class).key(LivestockFormat.NAME);
+        var ourKey = trees.key(LivestockFormat.NAME);
         sheep.getPersistentDataContainer().set(ourKey, PersistentDataType.STRING, "not ours");
 
         assertThat(livestock.find(holders.animal(sheep))).isEmpty();
@@ -67,7 +75,6 @@ class PaperHoldersTest {
 
     @Test
     void storesSoilOnTheChunk() {
-        var soil = injector.getInstance(SoilRepository.class);
         var farmed = new SoilPatch(60, "wheat");
 
         soil.save(holders.chunk(world.getChunkAt(0, 0)), farmed);
@@ -78,7 +85,6 @@ class PaperHoldersTest {
 
     @Test
     void eachPlantedCropKeepsItsOwnStrain() {
-        var strains = injector.getInstance(CropStrainRepository.class);
         var wheat = world.getBlockAt(1, 64, 1);
         var carrots = world.getBlockAt(2, 64, 1);
         var nextChunkOver = world.getBlockAt(17, 64, 1);
@@ -93,7 +99,6 @@ class PaperHoldersTest {
 
     @Test
     void storesAStrainOnSeeds() {
-        var strains = injector.getInstance(CropStrainRepository.class);
         var seeds = ItemStack.of(Material.WHEAT_SEEDS, 16);
 
         strains.save(holders.seed(seeds), Samples.wheat());

@@ -10,7 +10,7 @@ import java.util.UUID;
  * The studbook: a permanent record of every animal Husbandry has tracked, alive or dead.
  *
  * <p>Entries are never deleted, which is why there is no delete method. When an animal dies, save its entry again
- * with a {@link com.huskydreaming.husbandry.api.model.DeadStatus dead status}.
+ * with a {@link com.huskydreaming.husbandry.api.model.studbook.DeadStatus dead status}.
  *
  * <p>Every call blocks while the database works, so make them off the server's main thread.
  */

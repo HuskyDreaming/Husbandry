@@ -15,6 +15,11 @@ record PaperAnimalHolder(Entity entity, PdcTrees trees) implements AnimalHolder 
     }
 
     @Override
+    public String species() {
+        return entity.getType().key().value();
+    }
+
+    @Override
     public Optional<DataTree> read(String name) {
         return trees.read(entity.getPersistentDataContainer(), name);
     }

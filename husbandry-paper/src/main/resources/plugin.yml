@@ -5,5 +5,4 @@ api-version: '26.3'
 folia-supported: true
 description: Animal genetics, crop strains and soil care.
 libraries:
-  - com.google.inject:guice:${guiceVersion}
   - org.xerial:sqlite-jdbc:${sqliteVersion}

@@ -5,14 +5,11 @@ import com.huskydreaming.husbandry.core.format.LivestockFormat;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 
 /** Stores each animal's data on the animal, through its {@link AnimalHolder}. */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class HolderLivestockRepository implements LivestockRepository {
 
     private final SafeDecoder decoder;

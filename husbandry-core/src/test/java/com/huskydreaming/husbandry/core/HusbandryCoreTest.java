@@ -1,0 +1,40 @@
+package com.huskydreaming.husbandry.core;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
+import java.nio.file.Path;
+import java.util.UUID;
+import java.util.concurrent.ForkJoinPool;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.helpers.NOPLogger;
+
+class HusbandryCoreTest {
+
+    @TempDir
+    Path folder;
+
+    @Test
+    void keepsTheDatabaseInThePlatformsDataFolder() {
+        try (var _ = HusbandryCore.start(platform())) {
+            assertThat(folder.resolve(HusbandryCore.DATABASE_FILE)).exists();
+        }
+    }
+
+    @Test
+    void closingFinishesStudbookWritesSoTheyAreThereAfterARestart() {
+        var sheep = new MemoryHolder(UUID.randomUUID());
+        try (var core = HusbandryCore.start(platform())) {
+            core.livestock().track(sheep);
+        }
+
+        try (var core = HusbandryCore.start(platform())) {
+            assertThat(core.studbook().find(sheep.id()).join()).isPresent();
+        }
+    }
+
+    private Platform platform() {
+        return new TestPlatform(folder, NOPLogger.NOP_LOGGER, ForkJoinPool.commonPool());
+    }
+}

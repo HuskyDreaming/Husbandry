@@ -5,14 +5,11 @@ import com.huskydreaming.husbandry.core.format.CropStrainFormat;
 import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 
 /** Stores crop strains on seed items and planted crops, through their {@link CropHolder}. */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class HolderCropStrainRepository implements CropStrainRepository {
 
     private final SafeDecoder decoder;

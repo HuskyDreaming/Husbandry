@@ -12,6 +12,11 @@ import java.util.UUID;
 public record FounderOrigin() implements Origin {
 
     @Override
+    public Set<UUID> parents() {
+        return Set.of();
+    }
+
+    @Override
     public Set<UUID> ancestors() {
         return Set.of();
     }

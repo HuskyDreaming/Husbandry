@@ -30,6 +30,7 @@ public record BredOrigin(UUID mother, UUID father, Set<UUID> grandparents) imple
         }
     }
 
+    @Override
     public Set<UUID> parents() {
         return Set.of(mother, father);
     }

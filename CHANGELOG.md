@@ -1,0 +1,46 @@
+# Changelog
+
+Every version of Husbandry, newest first.
+
+## How versions are numbered
+
+Husbandry uses [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+- Until the first public release, versions start with `0.`. The minor number goes up for new features and for
+  changes that break saved data or the API. The patch number goes up for fixes.
+- From `1.0.0`, the major number goes up for breaking changes, the minor number for new features, and the patch
+  number for fixes.
+- Every commit that changes the plugin raises the version and adds its section here, in the same commit.
+- A published version is tagged `vX.Y.Z` on the commit that has it.
+
+The version is written in one place, `gradle.properties`. The build copies it into `plugin.yml` and the jar's name,
+and fails if this file has no section for it.
+
+Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
+data is stored changes, so an older plugin never misreads data from a newer one.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- Breeding. A newborn cow, sheep, pig, chicken, goat or rabbit inherits one copy of each gene from each parent, and
+  a copy sometimes mutates a grade up or down.
+- Founders. An animal Husbandry sees for the first time, such as a parent with no record, gets random genes. Most are
+  average and few are great. Some secretly carry their species' rare trait.
+- Rare traits only show in an animal that inherits them from both parents.
+- Young of related parents are weaker: more so for parent and child or siblings, less for cousins.
+- The studbook records every birth, and every death with its cause and the animal's name.
+
+### Changed
+
+- Objects are wired with plain constructor injection instead of Guice, so Paper no longer downloads Guice and Guava
+  when the server starts.
+- Database work runs on the server's own async scheduler, which works on Paper and Folia, instead of on a thread of
+  Husbandry's own. Writes keep their order, and the last ones are finished when the server stops.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+
+- The data layer: genes, livestock, the studbook database, crop strains and soil, stored on Paper's entities,
+  chunks, blocks and items. (Its build was still labelled `1.0.0-SNAPSHOT`, from before versions were set up.)

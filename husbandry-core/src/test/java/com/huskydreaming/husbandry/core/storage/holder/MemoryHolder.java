@@ -1,38 +1,50 @@
-package com.huskydreaming.husbandry.core.repository.holder;
+package com.huskydreaming.husbandry.core.storage.holder;
 
 import com.huskydreaming.husbandry.core.storage.CorruptDataException;
-import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
-import com.huskydreaming.husbandry.core.storage.holder.ChunkHolder;
-import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
 import com.huskydreaming.husbandry.core.storage.tree.DataTree;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Keeps data trees in memory, standing in for an animal, chunk, crop or seed in tests. */
-final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder {
+/**
+ * Keeps data trees in memory, standing in for an animal, chunk, crop or seed in tests. Its species only matters when it
+ * stands in for an animal.
+ */
+public final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder {
 
     private final UUID id;
+    private final String species;
     private final Map<String, DataTree> trees = new HashMap<>();
     private boolean damaged;
 
-    MemoryHolder(UUID id) {
+    /** A sheep. */
+    public MemoryHolder(UUID id) {
+        this(id, "sheep");
+    }
+
+    public MemoryHolder(UUID id, String species) {
         this.id = id;
+        this.species = species;
     }
 
     /** From now on, reading fails as if the stored data were unreadable. */
-    void damage() {
+    public void damage() {
         damaged = true;
     }
 
-    Map<String, DataTree> trees() {
+    public Map<String, DataTree> trees() {
         return trees;
     }
 
     @Override
     public UUID id() {
         return id;
+    }
+
+    @Override
+    public String species() {
+        return species;
     }
 
     @Override

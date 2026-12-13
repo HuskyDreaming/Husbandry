@@ -3,8 +3,6 @@ package com.huskydreaming.husbandry.paper.storage;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
 import com.huskydreaming.husbandry.core.storage.holder.ChunkHolder;
 import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Chunk;
 import org.bukkit.block.Block;
@@ -17,8 +15,7 @@ import org.bukkit.inventory.ItemStack;
  * <p>On Folia, only use a holder on the thread that owns its region, as with any other access to that entity, chunk
  * or block.
  */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class PaperHolders {
 
     private final PdcTrees trees;

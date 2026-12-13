@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
+import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.slf4j.helpers.NOPLogger;

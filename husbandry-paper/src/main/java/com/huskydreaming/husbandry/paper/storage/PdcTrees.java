@@ -10,8 +10,6 @@ import com.huskydreaming.husbandry.core.storage.tree.StringListValue;
 import com.huskydreaming.husbandry.core.storage.tree.StringValue;
 import com.huskydreaming.husbandry.core.storage.tree.TreeValue;
 import io.papermc.paper.persistence.PersistentDataContainerView;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 import java.util.Arrays;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +23,7 @@ import org.bukkit.plugin.Plugin;
  * Stores {@link DataTree}s in Paper's persistent data containers, which the server saves along with the entity, chunk
  * or item they belong to. Each tree becomes a nested container, with every key in the plugin's namespace.
  */
-@Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
+@RequiredArgsConstructor
 public final class PdcTrees {
 
     private final Plugin plugin;
