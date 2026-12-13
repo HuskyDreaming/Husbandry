@@ -1,0 +1,111 @@
+# Husbandry
+
+Selective breeding for Paper servers. Every cow, sheep, pig, chicken, goat and rabbit carries genes that it passes on
+to its young. The Farmer's Ledger shows players what they're breeding, in plain stars.
+
+<p align="center">
+  <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
+</p>
+
+## How it works
+
+**Every animal has three traits**, each graded from 1 to 5 stars.
+
+| Trait     | What it means                             |
+|-----------|-------------------------------------------|
+| Size      | How large it grows                        |
+| Yield     | Its wool, milk, eggs or meat              |
+| Fertility | How soon it can breed again               |
+
+**Young inherit from both parents.** An animal has two copies of every gene, and each parent passes on one of its
+copies at random. A great copy can hide behind a weak one and turn up again generations later. Now and then a copy
+shifts a grade up or down, so a patient breeder can end up with better animals than any they started with.
+
+**Breeding relatives costs you.** The young of siblings, or of a parent and its own young, often come out a grade
+weaker. Cousins and other distant kin are less risky, but not free.
+
+**Every species has a rare trait.** About one in ten of the animals already in your world secretly carries it. It only
+shows in an animal that gets a copy from both parents, so bringing it out takes careful breeding.
+
+| Animal  | Rare trait    |
+|---------|---------------|
+| Cow     | Rich milk     |
+| Sheep   | Golden fleece |
+| Pig     | Truffle snout |
+| Chicken | Double yolk   |
+| Goat    | Sure foot     |
+| Rabbit  | Lucky foot    |
+
+**The studbook remembers everything.** Each animal's parents, grandparents and name are kept, even after it dies.
+Animals that were around before Husbandry become founders the first time it sees them, with random genes: most are
+average, and a few are great.
+
+## The Farmer's Ledger
+
+Craft one from a **book** and **wheat**. It's in every player's recipe book.
+
+Right-click an animal with the Ledger to open its page:
+
+- its name, and its generation (or *Founder* if its parents are unknown)
+- a star grade for each trait
+- its mother and father by name, marked *(died)* if they're gone
+- **✦ Carries a hidden trait** if it carries its species' rare trait, or the trait's name once it shows
+
+Players only ever see stars and names, never the genes behind them.
+
+## Coming next
+
+- Traits that matter in the world: bigger animals, more wool, milk and eggs, shorter breeding cooldowns, and rare
+  traits with effects of their own.
+- Seeds with their own strains, soil that wears out and recovers, and animal mood, all in the Ledger.
+
+## Installing
+
+1. You need a [Paper](https://papermc.io) server for Minecraft 26.3, on Java 25. Folia works too.
+2. Download `husbandry-paper-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases) and put it in your `plugins` folder.
+3. Start the server. That's it.
+
+There are no commands or permissions. Everything happens in the world.
+
+## Database
+
+Husbandry keeps the studbook in a SQLite file in `plugins/Husbandry`, and that needs no setup. To use a database you
+already run, or to share one studbook between several servers, change `database` in `plugins/Husbandry/config.yml`
+and restart:
+
+```yaml
+database:
+  type: mysql          # sqlite, mysql, mariadb or postgresql
+  host: localhost
+  port: 0              # 0 uses the usual port: 3306, or 5432 for PostgreSQL
+  name: husbandry
+  username: husbandry
+  password: 'change me'
+  table-prefix: husbandry_
+```
+
+MySQL needs version 8.0.19 or newer. Husbandry creates and upgrades its own tables. Paper already comes with the
+SQLite and MySQL drivers, and the MariaDB or PostgreSQL driver is downloaded the first time the server starts with it.
+
+## Building
+
+You need JDK 25. Gradle can download it for you.
+
+```sh
+./gradlew build
+```
+
+The plugin ends up in `husbandry-paper/build/libs`. The MySQL, MariaDB and PostgreSQL tests run in Docker, and are
+skipped when Docker isn't running.
+
+| Module            | What's in it                                                         |
+|-------------------|----------------------------------------------------------------------|
+| `husbandry-api`   | The data model: genes, animals and the studbook                      |
+| `husbandry-core`  | Breeding, the Ledger and the database, the same on every platform    |
+| `husbandry-paper` | The Paper plugin                                                     |
+
+Versions follow [Semantic Versioning](https://semver.org). See the [changelog](CHANGELOG.md) for what changed.
+
+## License
+
+[MIT](LICENSE)
