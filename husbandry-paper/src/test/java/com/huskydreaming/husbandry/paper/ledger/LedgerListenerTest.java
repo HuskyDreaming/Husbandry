@@ -98,6 +98,7 @@ class LedgerListenerTest {
     @Test
     void aPlainBookReadsNothing() {
         var sheep = spawn(Sheep.class);
+        TestAnimals.forget(holders, sheep);
         reader.getInventory().setItemInMainHand(ItemStack.of(Material.BOOK));
 
         var event = rightClick(sheep, EquipmentSlot.HAND);

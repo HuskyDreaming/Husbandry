@@ -1,5 +1,6 @@
 package com.huskydreaming.husbandry.paper.effect;
 
+import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import org.bukkit.NamespacedKey;
@@ -7,16 +8,13 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Makes animals as big as their Size trait says, with a scale modifier of Husbandry's own. Animals get their size when
- * they get their genes, and again whenever they load, which also sizes animals tracked before sizes existed.
+ * Makes animals as big as their Size trait says, with a scale modifier of Husbandry's own. Setting a size again
+ * replaces the one set before, so it can be called whenever an animal's genes are known.
  */
-public final class AnimalSizes implements Listener {
+public final class AnimalSizes {
 
     private final EffectService effects;
     private final PaperHolders holders;
@@ -28,8 +26,17 @@ public final class AnimalSizes implements Listener {
         this.modifier = new NamespacedKey(plugin, "size");
     }
 
-    /** Sets the animal's size from its genes. Calling it again replaces the size it set before. */
+    /** Sets the animal's size from the genes saved on it. */
     public void update(Entity entity) {
+        set(entity, effects.size(holders.animal(entity)));
+    }
+
+    /** Sets the animal's size from these genes, which were just read from it. */
+    public void apply(Entity entity, Livestock genes) {
+        set(entity, effects.size(genes));
+    }
+
+    private void set(Entity entity, double size) {
         if (!(entity instanceof LivingEntity living)) {
             return;
         }
@@ -38,18 +45,8 @@ public final class AnimalSizes implements Listener {
             return;
         }
         scale.removeModifier(modifier);
-        var size = effects.size(holders.animal(entity));
         if (size != 1.0) {
             scale.addModifier(new AttributeModifier(modifier, size - 1, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
         }
-    }
-
-    @EventHandler
-    public void onLoad(EntitiesLoadEvent event) {
-        event.getEntities().forEach(this::update);
-    }
-
-    NamespacedKey modifier() {
-        return modifier;
     }
 }

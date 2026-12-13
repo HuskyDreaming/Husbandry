@@ -63,15 +63,12 @@ class AnimalSizesTest {
     }
 
     @Test
-    void threeStarAndUntrackedAnimalsStayNormalSize() {
+    void aThreeStarAnimalStaysNormalSize() {
         var average = sheep(3);
-        var untracked = world.spawn(new Location(world, 0, 64, 0), Sheep.class);
-        TestAnimals.canScale(untracked);
 
-        load(average, untracked);
+        load(average);
 
         assertThat(TestAnimals.sizeModifier(plugin, average)).isNull();
-        assertThat(TestAnimals.sizeModifier(plugin, untracked)).isNull();
     }
 
     @Test

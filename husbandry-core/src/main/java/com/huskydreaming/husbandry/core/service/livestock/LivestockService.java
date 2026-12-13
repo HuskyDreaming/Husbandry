@@ -41,8 +41,11 @@ public final class LivestockService {
     }
 
     /**
-     * The animal's data. An animal Husbandry hasn't seen before becomes a founder, with random genes, saved on the
-     * animal and in the studbook.
+     * The animal's data. An animal Husbandry hasn't seen before becomes a founder, with random genes saved on the
+     * animal. Platforms track every animal as it spawns or loads, so its genes never change in front of a player.
+     *
+     * <p>A founder isn't added to the studbook until it matters: when it breeds or gets a name. Most animals never
+     * do, and the studbook stays small.
      *
      * @return empty if Husbandry doesn't keep the animal's species
      */
@@ -51,15 +54,20 @@ public final class LivestockService {
                 .orElseGet(() -> addFounder(animal, species)));
     }
 
-    /** Saves a new animal's data on it and adds it to the studbook, with its name tag. */
+    /** Saves a newborn's data on it and adds it to the studbook, with its name tag. */
     public void add(AnimalHolder animal, Livestock livestock) {
         repository.save(animal, livestock);
+        addToStudbook(animal, livestock);
+    }
+
+    /** Adds the animal to the studbook with its name tag, such as a founder that is about to have young. */
+    public void addToStudbook(AnimalHolder animal, Livestock livestock) {
         studbook.register(livestock, clean(animal.name()));
     }
 
     /**
-     * Records a new name tag in the studbook. Does nothing for an animal Husbandry doesn't track: it gets its name
-     * when it is tracked.
+     * Records a new name tag in the studbook, adding a named founder that isn't in it yet. Does nothing for an animal
+     * Husbandry doesn't track.
      *
      * @param name the new name, which the animal may not have yet, such as while a name tag is being used
      */
@@ -69,7 +77,10 @@ public final class LivestockService {
         }
     }
 
-    /** Marks the animal dead in the studbook, with its name tag. Does nothing for an animal Husbandry doesn't track. */
+    /**
+     * Marks the animal dead in the studbook, with its name tag. A founder that never bred or got a name leaves
+     * nothing behind, and an animal Husbandry doesn't track is left alone.
+     */
     public void recordDeath(AnimalHolder animal, DeathCause cause) {
         if (keeps(animal)) {
             repository.find(animal).ifPresent(livestock ->
@@ -90,7 +101,7 @@ public final class LivestockService {
                 .generation(0)
                 .bornAt(clock.instant())
                 .build();
-        add(animal, founder);
+        repository.save(animal, founder);
         return founder;
     }
 }

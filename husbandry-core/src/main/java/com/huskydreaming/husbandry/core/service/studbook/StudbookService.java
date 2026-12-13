@@ -1,5 +1,6 @@
 package com.huskydreaming.husbandry.core.service.studbook;
 
+import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
@@ -43,8 +44,9 @@ public final class StudbookService implements AutoCloseable {
     }
 
     /**
-     * Adds an animal Husbandry has just started tracking. If the studbook already has an entry with its id, that entry
-     * is kept: the animal's own data was lost, and the studbook still has its true history.
+     * Adds an animal to the studbook: a newborn, or a founder about to have young. If the studbook already has an
+     * entry with its id, that entry is kept, since it is already there or holds the true history of an animal whose
+     * own data was lost.
      *
      * @param name its name tag, or null if it has none
      */
@@ -58,7 +60,8 @@ public final class StudbookService implements AutoCloseable {
 
     /**
      * Keeps a living animal's name up to date, so its young can show it. Nothing is written when the name is
-     * unchanged, and a dead animal's name stays as it was when it died. An animal missing from the studbook is added.
+     * unchanged, and a dead animal's name stays as it was when it died. A named animal missing from the studbook is
+     * added; one with no name isn't, since it has nothing to record yet.
      *
      * @param name its name tag now, or null if it has none
      */
@@ -66,7 +69,9 @@ public final class StudbookService implements AutoCloseable {
         return write("record the name of " + animal.id(), () -> {
             var recorded = repository.find(animal.id());
             if (recorded.isEmpty()) {
-                repository.save(StudbookEntry.of(animal).withName(name));
+                if (name != null) {
+                    repository.save(StudbookEntry.of(animal).withName(name));
+                }
             } else if (recorded.get().isAlive() && !Objects.equals(recorded.get().name(), name)) {
                 repository.save(recorded.get().withName(name));
             }
@@ -76,11 +81,19 @@ public final class StudbookService implements AutoCloseable {
     /**
      * Marks an animal dead. Its entry stays, so its young still know it.
      *
+     * <p>A founder missing from the studbook that dies without a name never bred or got one, so its death isn't
+     * recorded either. A founder that has a name, such as one given by a command, is added with it. A bred animal is
+     * always in the studbook, unless the database lost its entry, so a missing one is added back.
+     *
      * @param name its name when it died, or null to keep the name the studbook has
      */
     public CompletableFuture<Void> recordDeath(Livestock animal, @Nullable String name, DeadStatus status) {
         return write("record the death of " + animal.id(), () -> {
-            var entry = repository.find(animal.id()).orElseGet(() -> StudbookEntry.of(animal));
+            var recorded = repository.find(animal.id());
+            if (recorded.isEmpty() && name == null && !(animal.origin() instanceof BredOrigin)) {
+                return;
+            }
+            var entry = recorded.orElseGet(() -> StudbookEntry.of(animal));
             repository.save(entry.withName(name == null ? entry.name() : name).withStatus(status));
         });
     }

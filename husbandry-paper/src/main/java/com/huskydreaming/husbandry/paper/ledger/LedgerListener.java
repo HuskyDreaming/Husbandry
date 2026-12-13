@@ -33,7 +33,7 @@ public final class LedgerListener implements Listener {
         // Reading takes the place of whatever the click would have done, such as tying a lead.
         event.setCancelled(true);
         var reading = ledger.read(animal);
-        // Reading may have just given the animal its genes, and with them its size.
+        // Animals get their genes as they appear, but one Husbandry missed gets them from reading, and its size too.
         sizes.update(event.getRightClicked());
         reading.whenComplete((page, failure) -> {
             if (failure != null) {

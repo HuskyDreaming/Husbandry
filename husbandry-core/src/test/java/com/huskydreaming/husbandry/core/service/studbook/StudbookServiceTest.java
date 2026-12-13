@@ -85,10 +85,37 @@ class StudbookServiceTest {
     void aLivingAnimalsNameIsKeptUpToDate() {
         studbook.register(Samples.daisy(), "Daisy");
         studbook.recordName(Samples.daisy(), "Dolly");
-        studbook.recordName(Samples.bramble(), null);
 
         assertThat(studbook.find(Samples.DAISY).join()).contains(StudbookEntry.of(Samples.daisy()).withName("Dolly"));
-        assertThat(studbook.find(Samples.BRAMBLE).join()).contains(StudbookEntry.of(Samples.bramble()));
+    }
+
+    @Test
+    void aNamedAnimalMissingFromTheStudbookIsAdded() {
+        studbook.recordName(Samples.bramble(), "Bramble").join();
+
+        assertThat(repository.find(Samples.BRAMBLE)).contains(StudbookEntry.of(Samples.bramble()).withName("Bramble"));
+    }
+
+    @Test
+    void anUnnamedAnimalMissingFromTheStudbookIsNotAdded() {
+        studbook.recordName(Samples.bramble(), null).join();
+
+        assertThat(repository.find(Samples.BRAMBLE)).isEmpty();
+    }
+
+    @Test
+    void anUnnamedFounderMissingFromTheStudbookLeavesNothingWhenItDies() {
+        studbook.recordDeath(Samples.founder(Samples.OLD_TOM), null, DIED).join();
+
+        assertThat(repository.find(Samples.OLD_TOM)).isEmpty();
+    }
+
+    @Test
+    void aNamedFounderMissingFromTheStudbookIsRecordedWhenItDies() {
+        studbook.recordDeath(Samples.founder(Samples.OLD_TOM), "Old Tom", DIED).join();
+
+        assertThat(repository.find(Samples.OLD_TOM))
+                .contains(new StudbookEntry(Samples.founder(Samples.OLD_TOM), "Old Tom", DIED));
     }
 
     @Test

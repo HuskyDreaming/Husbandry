@@ -102,6 +102,7 @@ class ProduceListenerTest {
     @Test
     void anUntrackedSheepGivesVanillaWool() {
         var sheep = spawn(Sheep.class);
+        TestAnimals.forget(holders, sheep);
         var drops = List.of(ItemStack.of(Material.WHITE_WOOL, 3));
         var event = new PlayerShearEntityEvent(player, sheep, ItemStack.of(Material.SHEARS), EquipmentSlot.HAND,
                 drops);
@@ -164,6 +165,7 @@ class ProduceListenerTest {
     @Test
     void anUntrackedChickenLaysAsInVanilla() {
         var chicken = spawn(Chicken.class);
+        TestAnimals.forget(holders, chicken);
 
         lay(chicken, Material.EGG);
 

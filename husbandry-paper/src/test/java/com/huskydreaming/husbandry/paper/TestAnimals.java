@@ -46,6 +46,14 @@ public final class TestAnimals {
         return animal;
     }
 
+    /**
+     * Takes away the genes Husbandry gave the animal when it spawned, as for an animal Husbandry hasn't seen, such as
+     * one that appeared while it was off.
+     */
+    public static void forget(PaperHolders holders, Entity entity) {
+        LIVESTOCK.delete(holders.animal(entity));
+    }
+
     /** The animal's genes, as Husbandry saved them on it. */
     public static Livestock genes(PaperHolders holders, Entity entity) {
         return LIVESTOCK.find(holders.animal(entity)).orElseThrow();

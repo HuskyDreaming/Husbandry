@@ -50,7 +50,8 @@ class LedgerServiceTest {
     @Test
     void aParentThatDiedIsStillShown() {
         core.studbook().register(Samples.founder(Samples.DAISY), "Daisy");
-        core.studbook().recordDeath(Samples.founder(Samples.OLD_TOM), "Old Tom",
+        core.studbook().register(Samples.founder(Samples.OLD_TOM), "Old Tom");
+        core.studbook().recordDeath(Samples.founder(Samples.OLD_TOM), null,
                 new DeadStatus(Samples.BORN, DeathCause.PLAYER));
 
         var page = ledger.read(tracked(Samples.bramble())).join();
@@ -76,6 +77,15 @@ class LedgerServiceTest {
         assertThat(page.mother()).isNull();
         assertThat(page.grades()).containsOnlyKeys(Trait.SIZE, Trait.YIELD, Trait.FERTILITY);
         assertThat(core.livestock().find(sheep)).isPresent();
+    }
+
+    @Test
+    void readingAnUnnamedFounderWritesNothingToTheStudbook() {
+        var sheep = new MemoryHolder(UUID.randomUUID());
+
+        ledger.read(sheep).join();
+
+        assertThat(core.studbook().find(sheep.id()).join()).isEmpty();
     }
 
     @Test

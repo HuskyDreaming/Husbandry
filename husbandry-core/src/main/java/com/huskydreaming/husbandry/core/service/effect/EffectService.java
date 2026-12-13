@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.core.service.effect;
 
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
 import java.util.Optional;
@@ -21,6 +22,11 @@ public final class EffectService {
 
     /** How big it grows, as a multiple of its normal size. */
     public double size(AnimalHolder animal) {
+        return grade(animal, Trait.SIZE).map(rules::size).orElse(1.0);
+    }
+
+    /** How big an animal with these genes grows, for when its data has just been read anyway. */
+    public double size(Livestock animal) {
         return grade(animal, Trait.SIZE).map(rules::size).orElse(1.0);
     }
 
@@ -64,7 +70,11 @@ public final class EffectService {
         if (!livestock.keeps(animal)) {
             return Optional.empty();
         }
-        return livestock.find(animal).flatMap(tracked -> tracked.genome().gene(trait)).map(GenePair::grade);
+        return livestock.find(animal).flatMap(tracked -> grade(tracked, trait));
+    }
+
+    private static Optional<Integer> grade(Livestock animal, Trait trait) {
+        return animal.genome().gene(trait).map(GenePair::grade);
     }
 
     private boolean roll(double chance) {

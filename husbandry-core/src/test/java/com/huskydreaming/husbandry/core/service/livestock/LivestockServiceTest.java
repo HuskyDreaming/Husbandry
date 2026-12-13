@@ -36,7 +36,22 @@ class LivestockServiceTest {
         assertThat(founder.bornAt()).isEqualTo(Samples.BORN);
         assertThat(founder.genome().traits()).containsOnlyKeys(Trait.SIZE, Trait.YIELD, Trait.FERTILITY);
         assertThat(livestock.find(sheep)).contains(founder);
-        assertThat(core.studbook().find(sheep.id()).join()).contains(StudbookEntry.of(founder));
+    }
+
+    @Test
+    void aFounderStaysOutOfTheStudbookUntilItMatters() {
+        livestock.track(sheep);
+
+        assertThat(core.studbook().find(sheep.id()).join()).isEmpty();
+    }
+
+    @Test
+    void addingAFounderToTheStudbookKeepsItsName() {
+        var founder = livestock.track(sheep.name("Daisy")).orElseThrow();
+
+        livestock.addToStudbook(sheep, founder);
+
+        assertThat(core.studbook().find(sheep.id()).join()).contains(StudbookEntry.of(founder).withName("Daisy"));
     }
 
     @Test
@@ -59,24 +74,33 @@ class LivestockServiceTest {
 
     @Test
     void aDeathIsRecordedWithTheNameAndCause() {
-        var founder = livestock.track(sheep).orElseThrow();
+        var bramble = bornOnTheFarm();
 
-        sheep.name(" Daisy ");
-        livestock.recordDeath(sheep, DeathCause.PLAYER);
+        bramble.name(" Bramble ");
+        livestock.recordDeath(bramble, DeathCause.PLAYER);
 
-        assertThat(core.studbook().find(sheep.id()).join())
-                .contains(new StudbookEntry(founder, "Daisy", new DeadStatus(Samples.BORN, DeathCause.PLAYER)));
+        assertThat(core.studbook().find(Samples.BRAMBLE).join()).contains(
+                new StudbookEntry(Samples.bramble(), "Bramble", new DeadStatus(Samples.BORN, DeathCause.PLAYER)));
     }
 
     @Test
     void aBlankNameCountsAsNoName() {
+        var bramble = bornOnTheFarm();
+
+        bramble.name("   ");
+        livestock.recordDeath(bramble, DeathCause.MOB);
+
+        assertThat(core.studbook().find(Samples.BRAMBLE).join())
+                .hasValueSatisfying(entry -> assertThat(entry.name()).isNull());
+    }
+
+    @Test
+    void aWildAnimalThatDiesLeavesNothingInTheStudbook() {
         livestock.track(sheep);
 
-        sheep.name("   ");
-        livestock.recordDeath(sheep, DeathCause.MOB);
+        livestock.recordDeath(sheep, DeathCause.PLAYER);
 
-        assertThat(core.studbook().find(sheep.id()).join())
-                .hasValueSatisfying(entry -> assertThat(entry.name()).isNull());
+        assertThat(core.studbook().find(sheep.id()).join()).isEmpty();
     }
 
     @Test
@@ -87,13 +111,20 @@ class LivestockServiceTest {
     }
 
     @Test
-    void aNewAnimalIsAddedToTheStudbookWithItsName() {
-        sheep.name("Bramble");
+    void aNewbornIsAddedToTheStudbookWithItsName() {
+        var bramble = new MemoryHolder(Samples.BRAMBLE).name("Bramble");
 
-        livestock.track(sheep);
+        livestock.add(bramble, Samples.bramble());
 
-        assertThat(core.studbook().find(sheep.id()).join())
-                .hasValueSatisfying(entry -> assertThat(entry.name()).isEqualTo("Bramble"));
+        assertThat(core.studbook().find(Samples.BRAMBLE).join())
+                .contains(StudbookEntry.of(Samples.bramble()).withName("Bramble"));
+    }
+
+    /** A sheep bred on the farm, so the studbook has it from birth. */
+    private MemoryHolder bornOnTheFarm() {
+        var bramble = new MemoryHolder(Samples.BRAMBLE);
+        livestock.add(bramble, Samples.bramble());
+        return bramble;
     }
 
     @Test

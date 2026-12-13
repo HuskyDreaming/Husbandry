@@ -3,6 +3,9 @@ package com.huskydreaming.husbandry.paper.listener;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import io.papermc.paper.event.player.PlayerNameEntityEvent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -56,15 +59,26 @@ class NameListenerTest {
     }
 
     @Test
-    void namingAnAnimalHusbandryNeverTrackedRecordsNothing() {
+    void namingAWildSheepAddsItToTheStudbook() {
         var stray = spawnSheep();
+
+        name(stray, Component.text("Daisy"), false);
+
+        assertThat(SavedStudbook.stopAndRead(plugin, stray.getUniqueId()).get(stray.getUniqueId()).name())
+                .isEqualTo("Daisy");
+    }
+
+    @Test
+    void namingAnAnimalHusbandryHasNeverSeenRecordsNothing() {
+        var stray = spawnSheep();
+        TestAnimals.forget(new PaperHolders(new PdcTrees(plugin)), stray);
 
         name(stray, Component.text("Daisy"), false);
 
         assertThat(SavedStudbook.stopAndRead(plugin, stray.getUniqueId())).isEmpty();
     }
 
-    /** A sheep Husbandry tracks, because it has bred. */
+    /** A sheep in the studbook, because it has had young. */
     private Sheep trackedSheep() {
         var ewe = spawnSheep();
         server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, spawnSheep(), null, null, 0));

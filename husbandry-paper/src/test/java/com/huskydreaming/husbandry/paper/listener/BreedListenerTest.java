@@ -70,13 +70,27 @@ class BreedListenerTest {
         var ewe = spawnSheep();
         var ram = spawnSheep();
         var lamb = spawnSheep();
+        var lambsOwnGenes = TestAnimals.genes(holders, lamb);
         var event = new EntityBreedEvent(lamb, ewe, ram, null, null, 0);
         event.setCancelled(true);
 
         server.getPluginManager().callEvent(event);
 
-        assertThat(livestock.find(holders.animal(lamb))).isEmpty();
-        assertThat(livestock.find(holders.animal(ewe))).isEmpty();
+        assertThat(TestAnimals.genes(holders, lamb)).isEqualTo(lambsOwnGenes);
+        assertThat(SavedStudbook.stopAndRead(plugin, ewe.getUniqueId(), ram.getUniqueId(), lamb.getUniqueId()))
+                .isEmpty();
+    }
+
+    @Test
+    void bothParentsJoinTheStudbookWhenTheyHaveYoung() {
+        var ewe = spawnSheep();
+        var ram = spawnSheep();
+        var lamb = spawnSheep();
+
+        server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ewe, ram, null, null, 0));
+
+        assertThat(SavedStudbook.stopAndRead(plugin, ewe.getUniqueId(), ram.getUniqueId(), lamb.getUniqueId()))
+                .containsOnlyKeys(ewe.getUniqueId(), ram.getUniqueId(), lamb.getUniqueId());
     }
 
     @Test

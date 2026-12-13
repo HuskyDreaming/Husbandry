@@ -9,6 +9,7 @@ import com.huskydreaming.husbandry.paper.effect.ProduceListener;
 import com.huskydreaming.husbandry.paper.ledger.LedgerGuard;
 import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
+import com.huskydreaming.husbandry.paper.listener.ArrivalListener;
 import com.huskydreaming.husbandry.paper.listener.BreedListener;
 import com.huskydreaming.husbandry.paper.listener.DeathListener;
 import com.huskydreaming.husbandry.paper.listener.NameListener;
@@ -50,8 +51,13 @@ public class HusbandryPlugin extends JavaPlugin {
         events.registerEvents(new NameListener(core.livestock(), holders), this);
         events.registerEvents(new LedgerListener(this, ledgerItem, core.ledger(), sizes, holders), this);
         events.registerEvents(new LedgerGuard(ledgerItem), this);
-        events.registerEvents(sizes, this);
+        var arrivals = new ArrivalListener(core.livestock(), sizes, holders);
+        events.registerEvents(arrivals, this);
         events.registerEvents(new ProduceListener(this, core.effects(), holders), this);
+        // Folia loads no chunks before plugins start, and has no main thread to walk the worlds from.
+        if (!isFolia()) {
+            arrivals.welcome(getServer().getWorlds());
+        }
     }
 
     @Override
@@ -85,6 +91,15 @@ public class HusbandryPlugin extends JavaPlugin {
             getSLF4JLogger().error("Husbandry can't use its database, so it won't start: {}",
                     exception.getMessage(), exception);
             return null;
+        }
+    }
+
+    private static boolean isFolia() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException notFolia) {
+            return false;
         }
     }
 }

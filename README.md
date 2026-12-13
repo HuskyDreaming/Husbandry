@@ -50,9 +50,11 @@ shows in an animal that gets a copy from both parents, so bringing it out takes 
 | Goat    | Sure foot     |
 | Rabbit  | Lucky foot    |
 
-**The studbook remembers everything.** Each animal's parents, grandparents and name are kept, even after it dies.
-Animals that were around before Husbandry become founders the first time it sees them, with random genes: most are
-average, and a few are great.
+**The studbook remembers every family.** An animal joins it when it is born on the farm, has young or gets a name,
+and its parents, grandparents and name are kept there even after it dies. Every animal gets its genes the moment it
+appears, and animals that were around before Husbandry get theirs the first time their chunk loads. Animals not bred
+on the farm become founders with random genes: most are average, and a few are great. Wild animals nobody breeds or
+names never reach the studbook, so it stays small.
 
 ## The Farmer's Ledger
 

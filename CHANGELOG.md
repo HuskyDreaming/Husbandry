@@ -19,6 +19,22 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.5.1] - 2026-12-14
+
+### Fixed
+
+- An animal no longer changes size in front of a player the first time it breeds or is read with the Farmer's
+  Ledger. Every animal now gets its genes, and with them its size, the moment it spawns, hatches or is generated with
+  its chunk. Animals already in the world get theirs the first time their chunk loads, or as the server starts if
+  they are in the spawn chunks.
+
+### Changed
+
+- The studbook keeps only the animals that matter: those born on the farm, those that have young and those with a
+  name. A wild animal's genes are saved on the animal alone, so exploring new land and killing wild animals for food
+  write nothing to the database. Reading an animal with the Ledger no longer adds it to the studbook, unless it has a
+  name. Entries already in the studbook stay.
+
 ## [0.5.0] - 2026-12-14
 
 ### Added

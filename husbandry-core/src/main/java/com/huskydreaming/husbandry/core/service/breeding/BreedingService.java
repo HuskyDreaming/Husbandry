@@ -26,8 +26,9 @@ public final class BreedingService {
     private final Clock clock;
 
     /**
-     * Gives a newborn its genes and family, saves them on it, and records it in the studbook. A parent Husbandry
-     * hasn't seen before is recorded as a founder first.
+     * Gives a newborn its genes and family, saves them on it, and records it in the studbook. Both parents are added
+     * to the studbook too, so the newborn's page can always name them. A parent Husbandry hasn't seen before becomes a
+     * founder first.
      *
      * @return the newborn's data, or empty if Husbandry doesn't keep this species
      */
@@ -41,6 +42,8 @@ public final class BreedingService {
         if (mum.isEmpty() || dad.isEmpty()) {
             return Optional.empty();
         }
+        livestock.addToStudbook(mother, mum.get());
+        livestock.addToStudbook(father, dad.get());
 
         var young = youngOf(mum.get(), dad.get(), newborn);
         livestock.add(newborn, young);

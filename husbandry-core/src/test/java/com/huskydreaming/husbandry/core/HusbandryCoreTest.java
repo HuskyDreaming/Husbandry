@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.nio.file.Path;
+import com.huskydreaming.husbandry.api.model.Samples;
 import java.util.UUID;
 import java.util.concurrent.ForkJoinPool;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class HusbandryCoreTest {
     void closingFinishesStudbookWritesSoTheyAreThereAfterARestart() {
         var sheep = new MemoryHolder(UUID.randomUUID());
         try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
-            core.livestock().track(sheep);
+            core.livestock().add(sheep, Samples.founder(sheep.id()));
         }
 
         try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
