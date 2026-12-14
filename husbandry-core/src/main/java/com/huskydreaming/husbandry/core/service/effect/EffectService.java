@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.core.service.effect;
 
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
@@ -11,7 +12,8 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * What an animal's star grades do in the world: its size, its wool, meat, eggs and milk, and how soon it can breed
- * again. An animal Husbandry doesn't track behaves as in vanilla. Reading an animal here never starts tracking it.
+ * again. Only females give milk or lay eggs. An animal Husbandry doesn't track behaves as in vanilla. Reading an animal
+ * here never starts tracking it.
  */
 @RequiredArgsConstructor
 public final class EffectService {
@@ -28,6 +30,19 @@ public final class EffectService {
     /** How big an animal with these genes grows, for when its data has just been read anyway. */
     public double size(Livestock animal) {
         return grade(animal, Trait.SIZE).map(rules::size).orElse(1.0);
+    }
+
+    /** Whether it can give milk or lay eggs at all: only females can. An animal Husbandry doesn't track can. */
+    public boolean givesMilkOrEggs(AnimalHolder animal) {
+        if (!livestock.keeps(animal)) {
+            return true;
+        }
+        return livestock.find(animal).map(this::givesMilkOrEggs).orElse(true);
+    }
+
+    /** Whether an animal with these genes can give milk or lay eggs: whether it is female. */
+    public boolean givesMilkOrEggs(Livestock animal) {
+        return animal.sex() == Sex.FEMALE;
     }
 
     /**

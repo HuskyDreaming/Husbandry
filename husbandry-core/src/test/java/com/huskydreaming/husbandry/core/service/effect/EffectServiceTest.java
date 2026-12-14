@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.TestCores;
@@ -116,6 +117,18 @@ class EffectServiceTest {
     }
 
     /** A tracked sheep with this grade in every trait. */
+    @Test
+    void onlyFemalesGiveMilkOrLayEggs() {
+        var effects = core.effects();
+        var female = tracked(3);
+        var male = new MemoryHolder(UUID.randomUUID());
+        core.livestock().add(male, Samples.founder(male.id(), Sex.MALE));
+
+        assertThat(effects.givesMilkOrEggs(female)).isTrue();
+        assertThat(effects.givesMilkOrEggs(male)).isFalse();
+        assertThat(effects.givesMilkOrEggs(new MemoryHolder(UUID.randomUUID()))).isTrue();
+    }
+
     private MemoryHolder tracked(int grade) {
         var animal = new MemoryHolder(UUID.randomUUID());
         var genes = GenePair.of(grade, grade);

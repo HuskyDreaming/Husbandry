@@ -5,7 +5,8 @@ import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
-import com.huskydreaming.husbandry.paper.effect.ProduceListener;
+import com.huskydreaming.husbandry.paper.effect.Laying;
+import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.ledger.LedgerGuard;
 import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
@@ -51,7 +52,7 @@ public class HusbandryPlugin extends JavaPlugin {
         events.registerEvents(new NameListener(core.livestock(), holders), this);
         events.registerEvents(new LedgerListener(this, ledgerItem, core.ledger(), sizes, holders), this);
         events.registerEvents(new LedgerGuard(ledgerItem), this);
-        var arrivals = new ArrivalListener(core.livestock(), sizes, holders);
+        var arrivals = new ArrivalListener(core.livestock(), sizes, new Laying(core.effects()), holders);
         events.registerEvents(arrivals, this);
         events.registerEvents(new ProduceListener(this, core.effects(), holders), this);
         // Folia loads no chunks before plugins start, and has no main thread to walk the worlds from.

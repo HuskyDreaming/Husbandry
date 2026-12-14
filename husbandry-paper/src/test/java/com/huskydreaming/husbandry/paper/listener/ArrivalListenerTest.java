@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.listener;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Origin;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
@@ -11,10 +12,12 @@ import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.effect.Laying;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.List;
 import org.bukkit.Location;
+import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Villager;
@@ -87,6 +90,30 @@ class ArrivalListenerTest {
 
         assertThat(TestAnimals.genes(holders, sheep)).isEqualTo(genes);
         assertThat(TestAnimals.sizeModifier(plugin, sheep).getAmount()).isCloseTo(0.1, within(1e-9));
+    }
+
+    @Test
+    void aRoosterNeverLays() {
+        start();
+        var rooster = world.spawn(here(), Chicken.class);
+        TestAnimals.sex(holders, rooster, Sex.MALE);
+        rooster.setEggLayTime(6000);
+
+        load(rooster);
+
+        assertThat(rooster.getEggLayTime()).isEqualTo(Laying.NEVER);
+    }
+
+    @Test
+    void aHenKeepsLaying() {
+        start();
+        var hen = world.spawn(here(), Chicken.class);
+        TestAnimals.sex(holders, hen, Sex.FEMALE);
+        hen.setEggLayTime(6000);
+
+        load(hen);
+
+        assertThat(hen.getEggLayTime()).isEqualTo(6000);
     }
 
     @Test

@@ -2,17 +2,20 @@ package com.huskydreaming.husbandry.paper.effect;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.core.CoreSettings;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -21,6 +24,7 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Goat;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Rabbit;
 import org.bukkit.entity.Sheep;
@@ -223,6 +227,59 @@ class ProduceListenerTest {
 
             assertThat(count(Arrays.asList(player.getInventory().getContents()), Material.MILK_BUCKET)).isZero();
         }
+    }
+
+    @Test
+    void aBullGivesNoMilkAndThePlayerIsToldWhy() {
+        var bull = tracked(Cow.class, 5);
+        TestAnimals.sex(holders, bull, Sex.MALE);
+        player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET));
+        var milking = new PlayerInteractEntityEvent(player, bull, EquipmentSlot.HAND);
+
+        server.getPluginManager().callEvent(milking);
+
+        assertThat(milking.isCancelled()).isTrue();
+        assertThat(PlainTextComponentSerializer.plainText().serialize(player.nextActionBar()))
+                .isEqualTo("Bulls don't give milk.");
+    }
+
+    @Test
+    void aBillyGoatGivesNoMilkEither() {
+        var billy = tracked(Goat.class, 3);
+        TestAnimals.sex(holders, billy, Sex.MALE);
+        player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET));
+        var milking = new PlayerInteractEntityEvent(player, billy, EquipmentSlot.HAND);
+
+        server.getPluginManager().callEvent(milking);
+
+        assertThat(milking.isCancelled()).isTrue();
+        assertThat(PlainTextComponentSerializer.plainText().serialize(player.nextActionBar()))
+                .isEqualTo("Billy goats don't give milk.");
+    }
+
+    @Test
+    void aThreeStarCowGivesMilk() {
+        var cow = tracked(Cow.class, 3);
+        player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET));
+        var milking = new PlayerInteractEntityEvent(player, cow, EquipmentSlot.HAND);
+
+        server.getPluginManager().callEvent(milking);
+
+        assertThat(milking.isCancelled()).isFalse();
+    }
+
+    @Test
+    void aRoosterThatTriesToLayLaysNothingAndNeverTriesAgain() {
+        var rooster = tracked(Chicken.class, 3);
+        TestAnimals.sex(holders, rooster, Sex.MALE);
+        var egg = new EntityDropItemEvent(rooster, world.dropItem(rooster.getLocation(), ItemStack.of(Material.EGG)));
+
+        server.getPluginManager().callEvent(egg);
+        rooster.setEggLayTime(6000);
+        server.getScheduler().performOneTick();
+
+        assertThat(egg.isCancelled()).isTrue();
+        assertThat(rooster.getEggLayTime()).isEqualTo(Laying.NEVER);
     }
 
     /** A core whose chances always come out as this generator says, for the plugin's own animals. */

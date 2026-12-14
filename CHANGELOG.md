@@ -19,6 +19,16 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.6.1] - 2026-12-14
+
+### Changed
+
+- Only females give milk and lay eggs. Bulls and billy goats can't be milked, and a player who tries is told, such as
+  "Bulls don't give milk." Roosters never lay, and not even the laying sound plays: a rooster's egg timer is set so
+  far off that it never runs out, the moment it appears or its chunk loads. Wool and meat come from both sexes, as
+  before.
+- A male's Ledger page still shows his milk or egg stars, since that is what he passes on to his daughters.
+
 ## [0.6.0] - 2026-12-14
 
 ### Added

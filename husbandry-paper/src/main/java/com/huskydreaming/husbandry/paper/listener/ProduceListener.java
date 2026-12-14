@@ -1,8 +1,13 @@
-package com.huskydreaming.husbandry.paper.effect;
+package com.huskydreaming.husbandry.paper.listener;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.core.service.effect.EffectService;
+import com.huskydreaming.husbandry.paper.effect.Drops;
+import com.huskydreaming.husbandry.paper.effect.Laying;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.text.AnimalNouns;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -71,20 +76,40 @@ public final class ProduceListener implements Listener {
         }
     }
 
-    /** A chicken laying an egg. It picks the time to its next egg after this, so that time changes a tick later. */
+    /**
+     * A chicken laying an egg. It picks the time to its next egg after this, so that time changes a tick later. Roosters
+     * never get this far, as {@link Laying} stops their egg timer, but one whose timer something else set going lays
+     * nothing.
+     */
     @EventHandler(ignoreCancelled = true)
     public void onLay(EntityDropItemEvent event) {
-        if (event.getEntity() instanceof Chicken chicken
-                && EGGS.contains(event.getItemDrop().getItemStack().getType())) {
-            chicken.getScheduler().run(plugin, _ ->
-                    chicken.setEggLayTime(effects.eggTime(holders.animal(chicken), chicken.getEggLayTime())), null);
+        if (!(event.getEntity() instanceof Chicken chicken)
+                || !EGGS.contains(event.getItemDrop().getItemStack().getType())) {
+            return;
         }
+        var animal = holders.animal(chicken);
+        if (!effects.givesMilkOrEggs(animal)) {
+            event.setCancelled(true);
+            chicken.getScheduler().run(plugin, _ -> chicken.setEggLayTime(Laying.NEVER), null);
+            return;
+        }
+        chicken.getScheduler().run(plugin, _ ->
+                chicken.setEggLayTime(effects.eggTime(animal, chicken.getEggLayTime())), null);
     }
 
-    /** Runs before the game milks the animal, so a dry one gives nothing. */
+    /** Runs before the game milks the animal, so a male or a dry one gives nothing. */
     @EventHandler(ignoreCancelled = true)
     public void onMilk(PlayerInteractEntityEvent event) {
-        if (isMilking(event) && effects.milkRunsDry(holders.animal(event.getRightClicked()))) {
+        if (!isMilking(event)) {
+            return;
+        }
+        var animal = holders.animal(event.getRightClicked());
+        if (!effects.givesMilkOrEggs(animal)) {
+            event.setCancelled(true);
+            event.getPlayer().sendActionBar(Component.text(
+                    capitalized(AnimalNouns.plural(animal.species(), Sex.MALE)) + " don't give milk.",
+                    NamedTextColor.GRAY));
+        } else if (effects.milkRunsDry(animal)) {
             event.setCancelled(true);
             event.getPlayer().sendActionBar(DRY);
         }
@@ -113,6 +138,10 @@ public final class ProduceListener implements Listener {
         return MILKED.contains(animal.getType())
                 && !(animal instanceof Ageable young && !young.isAdult())
                 && event.getPlayer().getInventory().getItem(event.getHand()).getType() == Material.BUCKET;
+    }
+
+    private static String capitalized(String words) {
+        return words.substring(0, 1).toUpperCase(Locale.ROOT) + words.substring(1);
     }
 
     private static void fillAnotherBucket(Player player) {

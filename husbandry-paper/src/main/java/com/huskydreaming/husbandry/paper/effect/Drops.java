@@ -10,13 +10,13 @@ import org.bukkit.inventory.ItemStack;
 
 /** Changes how many of one kind of item a list of drops holds, such as the wool a sheep drops when sheared. */
 @UtilityClass
-class Drops {
+public class Drops {
 
     /**
      * The drops with as many of the counted items as {@code newCount} says, given how many there are now. Other
      * drops stay as they are. The counted items all become the kind of the first one, such as its wool colour.
      */
-    static List<ItemStack> recount(List<ItemStack> drops, Predicate<Material> counted, IntUnaryOperator newCount) {
+    public static List<ItemStack> recount(List<ItemStack> drops, Predicate<Material> counted, IntUnaryOperator newCount) {
         var kind = drops.stream().map(ItemStack::getType).filter(counted).findFirst();
         if (kind.isEmpty()) {
             return drops;

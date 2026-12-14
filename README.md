@@ -36,7 +36,9 @@ copies at random. A great copy can hide behind a weak one and turn up again gene
 shifts a grade up or down, so a patient breeder can end up with better animals than any they started with.
 
 **It takes a female and a male.** Every animal is one or the other, half and half. Two ewes or two rams fed together
-show hearts but have no lamb, and the player who fed them is told why.
+show hearts but have no lamb, and the player who fed them is told why. Only females give milk and lay eggs: bulls and
+billy goats can't be milked, and roosters never lay. A male's milk or egg stars are what he passes on to his
+daughters.
 
 **Breeding relatives costs you.** The young of siblings, or of a parent and its own young, often come out a grade
 weaker. Cousins and other distant kin are less risky, but not free.
