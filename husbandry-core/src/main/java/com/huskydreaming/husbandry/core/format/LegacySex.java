@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.core.format;
 
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.core.service.livestock.SpeciesIds;
 import java.util.UUID;
 import lombok.experimental.UtilityClass;
 
@@ -15,11 +16,14 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class LegacySex {
 
+    /** The bit of an id that decides the sex: random in every id the game gives an animal. */
+    private static final long SEX_BIT = 1;
+
     public static Sex of(UUID id, String species, Genome genome) {
         if (!genome.rareTraits().isEmpty()) {
             // Chickens were the only birds when sexes came in: roosters are the ones with two Z chromosomes.
-            return species.equals("chicken") ? Sex.MALE : Sex.FEMALE;
+            return species.equals(SpeciesIds.CHICKEN) ? Sex.MALE : Sex.FEMALE;
         }
-        return (id.getLeastSignificantBits() & 1) == 0 ? Sex.FEMALE : Sex.MALE;
+        return (id.getLeastSignificantBits() & SEX_BIT) == 0 ? Sex.FEMALE : Sex.MALE;
     }
 }

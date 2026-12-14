@@ -42,10 +42,14 @@ public final class Languages implements AutoCloseable {
     public static final String FOLDER = "lang";
     /** The language Husbandry comes with. */
     public static final String ENGLISH = "en_us";
+    /** The end of every language file's name. */
+    public static final String EXTENSION = ".yml";
     /** Where Husbandry keeps its English, in the plugin jar. */
-    public static final String ENGLISH_RESOURCE = FOLDER + "/" + ENGLISH + ".yml";
-
-    private static final String EXTENSION = ".yml";
+    public static final String ENGLISH_RESOURCE = FOLDER + "/" + ENGLISH + EXTENSION;
+    /** The setting in config.yml for the server's language. */
+    public static final String CONFIG_LANGUAGE = "language";
+    /** The setting in config.yml for whether players see their own language. */
+    public static final String CONFIG_PLAYER_LANGUAGES = "player-languages";
     private static final Key NAME = Key.key("husbandry", "languages");
     private static final Map<String, String> BUNDLED_ENGLISH = readBundledEnglish();
 

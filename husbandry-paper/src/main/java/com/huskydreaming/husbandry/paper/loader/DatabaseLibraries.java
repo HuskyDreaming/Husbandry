@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.paper.loader;
 
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.database.DatabaseType;
+import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -82,8 +83,8 @@ public final class DatabaseLibraries {
         try (var reader = Files.newBufferedReader(configFile, StandardCharsets.UTF_8)) {
             Object config = new Yaml(new SafeConstructor(new LoaderOptions())).load(reader);
             if (config instanceof Map<?, ?> root
-                    && root.get("database") instanceof Map<?, ?> database
-                    && database.get("type") instanceof String type) {
+                    && root.get(DatabaseConfig.SECTION) instanceof Map<?, ?> database
+                    && database.get(DatabaseConfig.TYPE) instanceof String type) {
                 return DatabaseType.fromId(type).orElse(fallback);
             }
             return fallback;

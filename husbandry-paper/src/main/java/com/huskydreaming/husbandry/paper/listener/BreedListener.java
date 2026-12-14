@@ -5,6 +5,7 @@ import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.text.Text;
+import com.huskydreaming.husbandry.paper.text.TextKeys;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.LivingEntity;
@@ -38,7 +39,7 @@ public final class BreedListener implements Listener {
         breeding.sharedSex(first, holders.animal(event.getFather())).ifPresent(sex -> {
             event.setCancelled(true);
             if (event.getBreeder() instanceof Player player) {
-                var message = Text.of("breeding.same-sex." + first.species() + "." + sex.id());
+                var message = Text.of(TextKeys.sameSex(first.species(), sex));
                 // On Folia the player may be in another region, so the message goes out on the player's own thread.
                 player.getScheduler().run(plugin, _ -> player.sendActionBar(message), null);
             }

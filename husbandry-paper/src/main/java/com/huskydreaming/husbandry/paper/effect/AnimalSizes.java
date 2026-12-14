@@ -16,6 +16,10 @@ import org.bukkit.plugin.Plugin;
  */
 public final class AnimalSizes {
 
+    /** The name of the attribute modifier that sets an animal's size. */
+    private static final String MODIFIER = "size";
+
+
     private final EffectService effects;
     private final PaperHolders holders;
     private final NamespacedKey modifier;
@@ -23,7 +27,7 @@ public final class AnimalSizes {
     public AnimalSizes(Plugin plugin, EffectService effects, PaperHolders holders) {
         this.effects = effects;
         this.holders = holders;
-        this.modifier = new NamespacedKey(plugin, "size");
+        this.modifier = new NamespacedKey(plugin, MODIFIER);
     }
 
     /** Sets the animal's size from the genes saved on it. */

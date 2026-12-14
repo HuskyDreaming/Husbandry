@@ -24,7 +24,12 @@ public final class HusbandryLoader implements PluginLoader {
 
     static final String CONFIG_FILE = "config.yml";
 
-    private static final List<Exclusion> NO_DEPENDENCIES = List.of(new Exclusion("*", "*", "*", "*"));
+    /** Matches every group, artifact, classifier and extension. */
+    private static final String ANY = "*";
+    private static final List<Exclusion> NO_DEPENDENCIES = List.of(new Exclusion(ANY, ANY, ANY, ANY));
+    /** Paper's mirror of Maven Central, under Maven Central's usual id and layout. */
+    private static final String REPOSITORY_ID = "central";
+    private static final String REPOSITORY_LAYOUT = "default";
 
     @Override
     public void classloader(PluginClasspathBuilder classpath) {
@@ -42,7 +47,7 @@ public final class HusbandryLoader implements PluginLoader {
         var resolver = new MavenLibraryResolver();
         // Paper asks plugins to download through its mirror of Maven Central, rather than from Maven Central itself.
         resolver.addRepository(new RemoteRepository.Builder(
-                "central", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
+                REPOSITORY_ID, REPOSITORY_LAYOUT, MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
         for (var coordinates : libraries) {
             resolver.addDependency(new Dependency(new DefaultArtifact(coordinates), null, false, NO_DEPENDENCIES));
         }

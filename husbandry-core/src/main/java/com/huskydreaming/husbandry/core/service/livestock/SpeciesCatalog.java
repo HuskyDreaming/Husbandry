@@ -14,12 +14,12 @@ public final class SpeciesCatalog {
 
     /** Common farm animals, each with a rare trait of its own. Chickens are birds; the rest are mammals. */
     public static final SpeciesCatalog DEFAULT = new SpeciesCatalog(List.of(
-            new Species("cow", "rich_milk", SexChromosomes.XY),
-            new Species("sheep", "golden_fleece", SexChromosomes.XY),
-            new Species("pig", "truffle_snout", SexChromosomes.XY),
-            new Species("chicken", "double_yolk", SexChromosomes.ZW),
-            new Species("goat", "sure_foot", SexChromosomes.XY),
-            new Species("rabbit", "lucky_foot", SexChromosomes.XY)));
+            new Species(SpeciesIds.COW, RareTraits.RICH_MILK, SexChromosomes.XY),
+            new Species(SpeciesIds.SHEEP, RareTraits.GOLDEN_FLEECE, SexChromosomes.XY),
+            new Species(SpeciesIds.PIG, RareTraits.TRUFFLE_SNOUT, SexChromosomes.XY),
+            new Species(SpeciesIds.CHICKEN, RareTraits.DOUBLE_YOLK, SexChromosomes.ZW),
+            new Species(SpeciesIds.GOAT, RareTraits.SURE_FOOT, SexChromosomes.XY),
+            new Species(SpeciesIds.RABBIT, RareTraits.LUCKY_FOOT, SexChromosomes.XY)));
 
     private final Map<String, Species> byId;
 

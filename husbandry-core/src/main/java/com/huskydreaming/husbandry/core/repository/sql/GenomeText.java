@@ -21,33 +21,50 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 class GenomeText {
 
+    /** Between the genes and the rare traits. */
+    private static final String SECTIONS = ";";
+    /** Between one gene or rare trait and the next. */
+    private static final String PAIRS = ",";
+    /** Between a gene's or rare trait's id and its value. */
+    private static final String ID_AND_VALUE = "=";
+    /** Between a gene's two copies. */
+    private static final String COPIES = "/";
+    /** An id and its value. */
+    private static final int PARTS_OF_A_PAIR = 2;
+    /** One copy of a gene from each parent. */
+    private static final int COPIES_OF_A_GENE = 2;
+    /** The genes, then the rare traits if it has any. */
+    private static final int MOST_SECTIONS = 2;
+    /** Makes {@link String#split(String, int)} keep empty parts, so a mistake in the text isn't silently dropped. */
+    private static final int KEEP_EMPTY_PARTS = -1;
+
     static String format(Genome genome) {
         var traits = Arrays.stream(Trait.values())
                 .filter(genome.traits()::containsKey)
                 .map(trait -> {
                     var gene = genome.traits().get(trait);
-                    return trait.id() + "=" + gene.first() + "/" + gene.second();
+                    return trait.id() + ID_AND_VALUE + gene.first() + COPIES + gene.second();
                 })
-                .collect(Collectors.joining(","));
+                .collect(Collectors.joining(PAIRS));
         if (genome.rareTraits().isEmpty()) {
             return traits;
         }
         var rareTraits = genome.rareTraits().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
-                .map(entry -> entry.getKey() + "=" + entry.getValue())
-                .collect(Collectors.joining(","));
-        return traits + ";" + rareTraits;
+                .map(entry -> entry.getKey() + ID_AND_VALUE + entry.getValue())
+                .collect(Collectors.joining(PAIRS));
+        return traits + SECTIONS + rareTraits;
     }
 
     static Genome parse(String text) {
-        var sections = text.split(";", -1);
-        if (sections.length > 2) {
-            throw new CorruptDataException("A genome has at most one ';', but got '" + text + "'");
+        var sections = text.split(SECTIONS, KEEP_EMPTY_PARTS);
+        if (sections.length > MOST_SECTIONS) {
+            throw new CorruptDataException("A genome has at most one '" + SECTIONS + "', but got '" + text + "'");
         }
         var genome = Genome.builder();
         forEachPair(sections[0], text, (id, value) ->
                 Trait.fromId(id).ifPresent(trait -> genome.trait(trait, parseGene(value, text))));
-        if (sections.length == 2) {
+        if (sections.length == MOST_SECTIONS) {
             forEachPair(sections[1], text, (id, value) -> genome.rareTrait(id, parseNumber(value, text)));
         }
         return genome.build();
@@ -57,19 +74,21 @@ class GenomeText {
         if (section.isEmpty()) {
             return;
         }
-        for (var pair : section.split(",")) {
-            var parts = pair.split("=", -1);
-            if (parts.length != 2) {
-                throw new CorruptDataException("Expected 'id=value' but got '" + pair + "' in genome '" + text + "'");
+        for (var pair : section.split(PAIRS)) {
+            var parts = pair.split(ID_AND_VALUE, KEEP_EMPTY_PARTS);
+            if (parts.length != PARTS_OF_A_PAIR) {
+                throw new CorruptDataException("Expected 'id" + ID_AND_VALUE + "value' but got '" + pair
+                        + "' in genome '" + text + "'");
             }
             action.accept(parts[0], parts[1]);
         }
     }
 
     private static GenePair parseGene(String value, String text) {
-        var copies = value.split("/", -1);
-        if (copies.length != 2) {
-            throw new CorruptDataException("Expected 'copy/copy' but got '" + value + "' in genome '" + text + "'");
+        var copies = value.split(COPIES, KEEP_EMPTY_PARTS);
+        if (copies.length != COPIES_OF_A_GENE) {
+            throw new CorruptDataException("Expected 'copy" + COPIES + "copy' but got '" + value + "' in genome '"
+                    + text + "'");
         }
         return GenePair.of(parseNumber(copies[0], text), parseNumber(copies[1], text));
     }

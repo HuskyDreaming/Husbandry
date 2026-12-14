@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
 import com.huskydreaming.husbandry.paper.text.Text;
+import com.huskydreaming.husbandry.paper.text.TextKeys;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -20,9 +21,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LedgerItem {
 
-    private static final String NAME_KEY = "ledger.item.name";
-    private static final Component NAME = Text.onItem(NAME_KEY);
-    private static final List<Component> LORE = List.of(Text.onItem("ledger.item.lore")
+    /** The name of the mark that makes a book a Ledger. */
+    private static final String TAG = "ledger";
+    private static final String RECIPE = "farmers_ledger";
+    private static final Component NAME = Text.onItem(TextKeys.LEDGER_NAME);
+    private static final List<Component> LORE = List.of(Text.onItem(TextKeys.LEDGER_LORE)
             .decoration(TextDecoration.ITALIC, false));
 
     /** Marks a book as a Ledger, so renaming it on an anvil keeps it one. */
@@ -30,8 +33,8 @@ public final class LedgerItem {
     private final NamespacedKey recipeKey;
 
     public LedgerItem(Plugin plugin) {
-        tag = new NamespacedKey(plugin, "ledger");
-        recipeKey = new NamespacedKey(plugin, "farmers_ledger");
+        tag = new NamespacedKey(plugin, TAG);
+        recipeKey = new NamespacedKey(plugin, RECIPE);
     }
 
     /** A new Ledger. */
@@ -55,7 +58,7 @@ public final class LedgerItem {
      */
     public boolean refresh(ItemStack ledger) {
         if (ledger.getItemMeta().itemName() instanceof TranslatableComponent name
-                && name.key().equals(Text.PREFIX + NAME_KEY)) {
+                && name.key().equals(Text.PREFIX + TextKeys.LEDGER_NAME)) {
             return false;
         }
         ledger.editMeta(meta -> {

@@ -19,6 +19,14 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.8.1] - 2026-12-14
+
+### Changed
+
+- Nothing is written straight into the code any more: every key in the language files, every setting's name in
+  `config.yml`, every species' and rare trait's id, the names Husbandry gives its saved data and recipe, and every
+  fixed number now has one named constant that all the code uses. Players and server owners see no difference.
+
 ## [0.8.0] - 2026-12-14
 
 ### Added

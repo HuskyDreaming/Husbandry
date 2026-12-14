@@ -17,6 +17,22 @@ public class DatabaseConfig {
     /** The section's name in config.yml. */
     public static final String SECTION = "database";
 
+    /** The keys of its settings, and of the {@code pool} section's. */
+    public static final String TYPE = "type";
+    private static final String FILE = "file";
+    private static final String HOST = "host";
+    private static final String PORT = "port";
+    private static final String NAME = "name";
+    private static final String USERNAME = "username";
+    private static final String PASSWORD = "password";
+    private static final String TABLE_PREFIX = "table-prefix";
+    private static final String POOL = "pool";
+    private static final String PROPERTIES = "properties";
+    private static final String MAXIMUM_SIZE = "maximum-size";
+    private static final String MINIMUM_IDLE = "minimum-idle";
+    private static final String CONNECTION_TIMEOUT_SECONDS = "connection-timeout-seconds";
+    private static final String MAX_LIFETIME_MINUTES = "max-lifetime-minutes";
+
     /**
      * @param section the {@code database} section, or null if config.yml has none
      * @throws IllegalArgumentException if a setting can't work, such as an unknown type or a port out of range
@@ -26,20 +42,20 @@ public class DatabaseConfig {
         if (section == null) {
             return defaults;
         }
-        var typeId = section.getString("type", defaults.type().id());
+        var typeId = section.getString(TYPE, defaults.type().id());
         var type = DatabaseType.fromId(typeId).orElseThrow(() -> new IllegalArgumentException(
-                "type must be " + DatabaseType.ids() + ", not '" + typeId + "'"));
+                TYPE + " must be " + DatabaseType.ids() + ", not '" + typeId + "'"));
         return new DatabaseSettings(
                 type,
-                section.getString("file", defaults.file()),
-                section.getString("host", defaults.host()),
-                section.getInt("port", defaults.port()),
-                section.getString("name", defaults.database()),
-                section.getString("username", defaults.username()),
-                section.getString("password", defaults.password()),
-                section.getString("table-prefix", defaults.tablePrefix()),
-                pool(section.getConfigurationSection("pool")),
-                properties(section.getConfigurationSection("properties")));
+                section.getString(FILE, defaults.file()),
+                section.getString(HOST, defaults.host()),
+                section.getInt(PORT, defaults.port()),
+                section.getString(NAME, defaults.database()),
+                section.getString(USERNAME, defaults.username()),
+                section.getString(PASSWORD, defaults.password()),
+                section.getString(TABLE_PREFIX, defaults.tablePrefix()),
+                pool(section.getConfigurationSection(POOL)),
+                properties(section.getConfigurationSection(PROPERTIES)));
     }
 
     private static PoolSettings pool(@Nullable ConfigurationSection section) {
@@ -48,11 +64,11 @@ public class DatabaseConfig {
             return defaults;
         }
         return new PoolSettings(
-                section.getInt("maximum-size", defaults.maximumSize()),
-                section.getInt("minimum-idle", defaults.minimumIdle()),
-                Duration.ofSeconds(section.getLong("connection-timeout-seconds",
+                section.getInt(MAXIMUM_SIZE, defaults.maximumSize()),
+                section.getInt(MINIMUM_IDLE, defaults.minimumIdle()),
+                Duration.ofSeconds(section.getLong(CONNECTION_TIMEOUT_SECONDS,
                         defaults.connectionTimeout().toSeconds())),
-                Duration.ofMinutes(section.getLong("max-lifetime-minutes", defaults.maxLifetime().toMinutes())));
+                Duration.ofMinutes(section.getLong(MAX_LIFETIME_MINUTES, defaults.maxLifetime().toMinutes())));
     }
 
     private static Map<String, String> properties(@Nullable ConfigurationSection section) {

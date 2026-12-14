@@ -33,6 +33,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class HusbandryPlugin extends JavaPlugin {
 
+    /** A class only Folia has. */
+    private static final String FOLIA_ONLY_CLASS = "io.papermc.paper.threadedregions.RegionizedServer";
+
     private @Nullable Languages languages;
     private @Nullable HusbandryCore core;
     private @Nullable LedgerItem ledgerItem;
@@ -91,12 +94,12 @@ public class HusbandryPlugin extends JavaPlugin {
     /** Puts the English Husbandry comes with in its lang folder, as a model for other languages, then reads them all. */
     private Languages startLanguages() {
         var folder = getDataFolder().toPath().resolve(Languages.FOLDER);
-        if (!Files.exists(folder.resolve(Languages.ENGLISH + ".yml"))) {
+        if (!Files.exists(folder.resolve(Languages.ENGLISH + Languages.EXTENSION))) {
             saveResource(Languages.ENGLISH_RESOURCE, false);
         }
         var config = getConfig();
-        return Languages.load(folder, config.getString("language", Languages.ENGLISH),
-                config.getBoolean("player-languages", true), getSLF4JLogger());
+        return Languages.load(folder, config.getString(Languages.CONFIG_LANGUAGE, Languages.ENGLISH),
+                config.getBoolean(Languages.CONFIG_PLAYER_LANGUAGES, true), getSLF4JLogger());
     }
 
     /**
@@ -123,7 +126,7 @@ public class HusbandryPlugin extends JavaPlugin {
 
     private static boolean isFolia() {
         try {
-            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            Class.forName(FOLIA_ONLY_CLASS);
             return true;
         } catch (ClassNotFoundException notFolia) {
             return false;

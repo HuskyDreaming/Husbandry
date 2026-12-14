@@ -12,6 +12,11 @@ import org.bukkit.persistence.PersistentDataContainer;
  */
 record PaperBlockHolder(Block block, PdcTrees trees) implements CropHolder {
 
+    private static final String SEPARATOR = ".";
+    /** Keeps the low 4 bits of a block's x or z: its place inside its 16-block-wide chunk. */
+    private static final int IN_CHUNK = 15;
+
+
     @Override
     public Optional<DataTree> read(String name) {
         return trees.read(chunkData(), positioned(name));
@@ -39,6 +44,7 @@ record PaperBlockHolder(Block block, PdcTrees trees) implements CropHolder {
 
     /** For example {@code strain.3.-60.12}: the name, then x, y and z inside the chunk. */
     private String positioned(String name) {
-        return name + "." + (block.getX() & 15) + "." + block.getY() + "." + (block.getZ() & 15);
+        return name + SEPARATOR + (block.getX() & IN_CHUNK) + SEPARATOR + block.getY() + SEPARATOR
+                + (block.getZ() & IN_CHUNK);
     }
 }

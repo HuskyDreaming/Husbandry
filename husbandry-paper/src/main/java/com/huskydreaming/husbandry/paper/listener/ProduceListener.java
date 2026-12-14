@@ -6,6 +6,7 @@ import com.huskydreaming.husbandry.paper.effect.Laying;
 import com.huskydreaming.husbandry.paper.effect.RichMilk;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.text.Text;
+import com.huskydreaming.husbandry.paper.text.TextKeys;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,8 +42,8 @@ public final class ProduceListener implements Listener {
     static final Set<Material> EGGS = Set.of(Material.EGG, Material.BLUE_EGG, Material.BROWN_EGG);
     private static final Set<EntityType> MILKED = Set.of(EntityType.COW, EntityType.GOAT);
 
-    private static final Component DRY = Text.of("milking.dry");
-    private static final Component EXTRA_MILK = Text.of("milking.extra-bucket");
+    private static final Component DRY = Text.of(TextKeys.MILKING_DRY);
+    private static final Component EXTRA_MILK = Text.of(TextKeys.MILKING_EXTRA_BUCKET);
 
     private final Plugin plugin;
     private final EffectService effects;
@@ -105,7 +106,7 @@ public final class ProduceListener implements Listener {
         var animal = holders.animal(event.getRightClicked());
         if (!effects.givesMilkOrEggs(animal)) {
             event.setCancelled(true);
-            event.getPlayer().sendActionBar(Text.of("milking.male." + animal.species()));
+            event.getPlayer().sendActionBar(Text.of(TextKeys.maleGivesNoMilk(animal.species())));
         } else if (effects.milkRunsDry(animal)) {
             event.setCancelled(true);
             event.getPlayer().sendActionBar(DRY);
