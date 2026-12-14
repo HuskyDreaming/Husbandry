@@ -8,7 +8,7 @@ dependencies {
     implementation(project(":husbandry-bukkit"))
     compileOnly(libs.paper.api)
 
-    testImplementation(libs.paper.api)
+    testImplementation(libs.paper.api.test)
     testImplementation(libs.mockbukkit)
     // HusbandryLoader's tests have HikariCP and the SQLite driver, as a Paper server does.
     testImplementation(libs.hikaricp) { isTransitive = false }

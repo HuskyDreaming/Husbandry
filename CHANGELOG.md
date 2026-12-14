@@ -19,6 +19,15 @@ and the jar's name, and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.13.0] - 2026-12-14
+
+### Changed
+
+- Husbandry is built for Minecraft 26.4 on Paper, Folia and Spigot. `plugin.yml` and `paper-plugin.yml` ask for API
+  version 26.4, so servers still on 26.3 won't load it.
+- It's compiled against Paper's 26.4 alpha builds, as Paper has no stable 26.4 yet, and Spigot's 26.4 API.
+- The tests still run on MockBukkit's 26.3 and the Paper API it was built for, as MockBukkit has no 26.4 yet.
+
 ## [0.12.0] - 2026-12-14
 
 ### Added

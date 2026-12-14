@@ -1,8 +1,11 @@
 [versions]
-paper = "26.3.build.277-stable"
+# Paper has only alpha builds of 26.4 so far.
+paper = "26.4.build.67-alpha"
+# What the tests run on: MockBukkit has no 26.4 yet, so they run on its 26.3 and the Paper it was built for.
+paper-test = "26.3.build.277-stable"
 # Spigot only publishes its API as snapshots.
-spigot = "26.3-R0.1-SNAPSHOT"
-# The Adventure that Paper 26.3 comes with. Spigot has none, so Spigot servers download this one (see plugin.yml).
+spigot = "26.4-R0.1-SNAPSHOT"
+# The Adventure that Paper 26.4 comes with. Spigot has none, so Spigot servers download this one (see plugin.yml).
 adventure = "5.2.0"
 lombok = "1.18.48"
 sqlite = "3.55.0.0"
@@ -19,6 +22,7 @@ testcontainers = "2.0.5"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+paper-api-test = { module = "io.papermc.paper:paper-api", version.ref = "paper-test" }
 spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot" }
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }

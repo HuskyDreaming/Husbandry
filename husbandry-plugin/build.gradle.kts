@@ -28,7 +28,7 @@ dependencies {
 
     testImplementation(testFixtures(project(":husbandry-api")))
     testImplementation(testFixtures(project(":husbandry-bukkit")))
-    testImplementation(libs.paper.api)
+    testImplementation(libs.paper.api.test)
     testImplementation(libs.mockbukkit)
     testImplementation(libs.hikaricp) { isTransitive = false }
     testImplementation(libs.sqlite.jdbc) { isTransitive = false }

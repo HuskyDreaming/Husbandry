@@ -6,7 +6,7 @@
 Animals and crops carry genes, pass them on, and get better the more carefully you breed them.
 
 [![Latest release](https://img.shields.io/github/v/release/HuskyDreaming/Husbandry?style=for-the-badge&label=release&color=2ea043)](https://github.com/HuskyDreaming/Husbandry/releases/latest)
-[![Paper 26.3](https://img.shields.io/badge/Paper-26.3-1e88e5?style=for-the-badge)](https://papermc.io)
+[![Paper 26.4](https://img.shields.io/badge/Paper-26.4-1e88e5?style=for-the-badge)](https://papermc.io)
 [![Folia supported](https://img.shields.io/badge/Folia-supported-8250df?style=for-the-badge)](https://papermc.io/software/folia)
 [![Spigot supported](https://img.shields.io/badge/Spigot-supported-ed8106?style=for-the-badge)](https://www.spigotmc.org)
 [![Java 25](https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net)
@@ -193,7 +193,7 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
 | Needs     | Supported                                                                                                                         |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------|
-| 🖥️ Server | [Paper](https://papermc.io), [Folia](https://papermc.io/software/folia) or [Spigot](https://www.spigotmc.org) for Minecraft 26.3 |
+| 🖥️ Server | [Paper](https://papermc.io), [Folia](https://papermc.io/software/folia) or [Spigot](https://www.spigotmc.org) for Minecraft 26.4 |
 | ☕ Java   | 25                                                                                                                                |
 
 1. Download `husbandry-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases). The same

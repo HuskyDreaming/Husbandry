@@ -13,7 +13,7 @@ dependencies {
     // MockBukkit is Paper, which still has Spigot's API, so these tests run the Spigot code on it.
     testImplementation(testFixtures(project(":husbandry-api")))
     testImplementation(testFixtures(project(":husbandry-bukkit")))
-    testImplementation(libs.paper.api)
+    testImplementation(libs.paper.api.test)
     testImplementation(libs.mockbukkit)
     // For a core with its database in memory.
     testImplementation(libs.hikaricp) { isTransitive = false }

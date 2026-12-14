@@ -17,11 +17,11 @@ dependencies {
 
     // The tests run on MockBukkit, which is Paper, so they also prove this code runs there.
     testImplementation(testFixtures(project(":husbandry-api")))
-    testImplementation(libs.paper.api)
+    testImplementation(libs.paper.api.test)
     testImplementation(libs.mockbukkit)
 
     testFixturesImplementation(testFixtures(project(":husbandry-api")))
-    testFixturesImplementation(libs.paper.api)
+    testFixturesImplementation(libs.paper.api.test)
     testFixturesImplementation(libs.mockbukkit)
     testFixturesCompileOnly(libs.lombok)
     testFixturesAnnotationProcessor(libs.lombok)
