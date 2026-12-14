@@ -46,6 +46,7 @@ data is stored changes, so an older plugin never misreads data from a newer one.
   - **Lucky foot:** a grown rabbit killed by a player drops a rabbit's foot at least half the time.
 - The language files have the rich milk bucket's name and description, and the double-yolked egg's description.
 
+## [0.7.0] - 2026-12-14
 
 ### Added
 
