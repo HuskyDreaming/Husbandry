@@ -1,5 +1,6 @@
 package com.huskydreaming.husbandry.core.service.soil;
 
+import com.huskydreaming.husbandry.core.rule.RuleChecks;
 import com.huskydreaming.husbandry.core.service.effect.PerGrade;
 import java.util.List;
 import lombok.With;
@@ -21,6 +22,8 @@ public record SoilRules(int sameCropWear, int otherCropWear, int recoveryPerDay,
 
     /** A Minecraft day: 20 minutes at 20 ticks a second. */
     public static final long TICKS_PER_DAY = 24_000;
+    /** Soil regains at least 1 fertility a day, and at most 1 every tick. */
+    private static final int SLOWEST_RECOVERY_PER_DAY = 1;
 
     /**
      * A field planted solid with one crop ripens about every 2.4 days, so growing that crop over and over wears its
@@ -30,13 +33,10 @@ public record SoilRules(int sameCropWear, int otherCropWear, int recoveryPerDay,
     public static final SoilRules DEFAULT = new SoilRules(20, 4, 5, 10, List.of(0.5, 0.65, 0.8, 0.9, 1.0));
 
     public SoilRules {
-        requireNotNegative(sameCropWear, "sameCropWear");
-        requireNotNegative(otherCropWear, "otherCropWear");
-        requireNotNegative(boneMeal, "boneMeal");
-        if (recoveryPerDay < 1 || recoveryPerDay > TICKS_PER_DAY) {
-            throw new IllegalArgumentException(
-                    "recoveryPerDay must be from 1 to " + TICKS_PER_DAY + ", but was " + recoveryPerDay);
-        }
+        RuleChecks.notNegative(sameCropWear, "sameCropWear");
+        RuleChecks.notNegative(otherCropWear, "otherCropWear");
+        RuleChecks.notNegative(boneMeal, "boneMeal");
+        RuleChecks.between(recoveryPerDay, SLOWEST_RECOVERY_PER_DAY, TICKS_PER_DAY, "recoveryPerDay");
         harvests = PerGrade.positive(harvests, "harvests");
     }
 
@@ -47,11 +47,5 @@ public record SoilRules(int sameCropWear, int otherCropWear, int recoveryPerDay,
 
     public double harvest(int grade) {
         return PerGrade.get(harvests, grade);
-    }
-
-    private static void requireNotNegative(int value, String name) {
-        if (value < 0) {
-            throw new IllegalArgumentException(name + " must not be below 0, but was " + value);
-        }
     }
 }

@@ -1,7 +1,7 @@
 package com.huskydreaming.husbandry.core.service.effect;
 
+import com.huskydreaming.husbandry.core.rule.RuleChecks;
 import java.time.Duration;
-import java.util.Objects;
 import lombok.With;
 
 /**
@@ -50,38 +50,17 @@ public record RareTraitRules(
             5, 6.0f);
 
     public RareTraitRules {
-        chance(goldenFleeceChance, "goldenFleeceChance");
-        atLeastOne(goldNuggets, "goldNuggets");
-        chance(doubleYolkChance, "doubleYolkChance");
-        chance(hatchChance, "hatchChance");
-        atLeastOne(chicks, "chicks");
-        chance(luckyFootChance, "luckyFootChance");
-        positive(digInterval, "digInterval");
-        chance(digChance, "digChance");
-        chance(treasureChance, "treasureChance");
-        positive(hornRegrowth, "hornRegrowth");
-        atLeastOne(richMilkNutrition, "richMilkNutrition");
-        if (!(richMilkSaturation >= 0)) {
-            throw new IllegalArgumentException("richMilkSaturation can't be below 0, but was " + richMilkSaturation);
-        }
-    }
-
-    private static void chance(double chance, String name) {
-        if (!(chance >= 0 && chance <= 1)) {
-            throw new IllegalArgumentException(name + " must be from 0 to 1, but was " + chance);
-        }
-    }
-
-    private static void atLeastOne(int count, String name) {
-        if (count < 1) {
-            throw new IllegalArgumentException(name + " must be at least 1, but was " + count);
-        }
-    }
-
-    private static void positive(Duration duration, String name) {
-        Objects.requireNonNull(duration, name);
-        if (duration.isNegative() || duration.isZero()) {
-            throw new IllegalArgumentException(name + " must be longer than 0, but was " + duration);
-        }
+        RuleChecks.chance(goldenFleeceChance, "goldenFleeceChance");
+        RuleChecks.atLeastOne(goldNuggets, "goldNuggets");
+        RuleChecks.chance(doubleYolkChance, "doubleYolkChance");
+        RuleChecks.chance(hatchChance, "hatchChance");
+        RuleChecks.atLeastOne(chicks, "chicks");
+        RuleChecks.chance(luckyFootChance, "luckyFootChance");
+        RuleChecks.longerThanZero(digInterval, "digInterval");
+        RuleChecks.chance(digChance, "digChance");
+        RuleChecks.chance(treasureChance, "treasureChance");
+        RuleChecks.longerThanZero(hornRegrowth, "hornRegrowth");
+        RuleChecks.atLeastOne(richMilkNutrition, "richMilkNutrition");
+        RuleChecks.notNegative(richMilkSaturation, "richMilkSaturation");
     }
 }

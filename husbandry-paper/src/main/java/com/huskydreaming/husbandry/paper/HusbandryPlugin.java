@@ -1,8 +1,10 @@
 package com.huskydreaming.husbandry.paper;
 
+import com.huskydreaming.husbandry.core.CoreSettings;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
+import com.huskydreaming.husbandry.paper.config.BalanceConfig;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import com.huskydreaming.husbandry.paper.crop.StrainedSeeds;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
@@ -24,7 +26,10 @@ import com.huskydreaming.husbandry.paper.listener.SoilListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import com.huskydreaming.husbandry.paper.text.Languages;
+import java.io.IOException;
 import java.nio.file.Files;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -121,11 +126,45 @@ public class HusbandryPlugin extends JavaPlugin {
                     DatabaseConfig.SECTION, exception.getMessage());
             return null;
         }
+        var settings = readBalance();
+        if (settings == null) {
+            return null;
+        }
         try {
-            return HusbandryCore.start(new PaperPlatform(this), database);
+            return HusbandryCore.start(new PaperPlatform(this), database, settings);
         } catch (DataAccessException exception) {
             getSLF4JLogger().error("Husbandry can't use its database, so it won't start: {}",
                     exception.getMessage(), exception);
+            return null;
+        }
+    }
+
+    /**
+     * Reads {@value BalanceConfig#FILE}, first writing the one Husbandry comes with if the server has none, so that
+     * servers which already have a config.yml get it too.
+     *
+     * @return the settings to play by, or null if the file can't be read or has a mistake, which is logged
+     */
+    private @Nullable CoreSettings readBalance() {
+        var path = getDataFolder().toPath().resolve(BalanceConfig.FILE);
+        if (!Files.exists(path)) {
+            saveResource(BalanceConfig.FILE, false);
+        }
+        var file = new YamlConfiguration();
+        try {
+            file.load(path.toFile());
+        } catch (IOException | InvalidConfigurationException exception) {
+            getSLF4JLogger().error("Husbandry can't read {}: {}. Fix it and restart the server.", BalanceConfig.FILE,
+                    exception.getMessage());
+            return null;
+        }
+        try {
+            return BalanceConfig.read(file, setting -> getSLF4JLogger().warn(
+                    "{} has '{}', which isn't one of Husbandry's settings, so it does nothing. Check its spelling.",
+                    BalanceConfig.FILE, setting));
+        } catch (IllegalArgumentException exception) {
+            getSLF4JLogger().error("{} has a mistake: {}. Fix it and restart the server.", BalanceConfig.FILE,
+                    exception.getMessage());
             return null;
         }
     }

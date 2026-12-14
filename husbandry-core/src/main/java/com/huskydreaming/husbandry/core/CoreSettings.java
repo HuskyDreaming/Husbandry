@@ -39,7 +39,7 @@ public record CoreSettings(
     /** Each thread rolls its own numbers, so no two threads ever share one generator. */
     private static final RandomGenerator THREAD_SAFE_RANDOM = () -> ThreadLocalRandom.current().nextLong();
 
-    /** The settings until there is a config file. */
+    /** The settings Husbandry comes with. A server's own balance starts from these. */
     public static final CoreSettings DEFAULT =
             new CoreSettings(Clock.systemUTC(), THREAD_SAFE_RANDOM, GeneticsRules.DEFAULT, SpeciesCatalog.DEFAULT,
                     EffectRules.DEFAULT, RareTraitRules.DEFAULT, CropRules.DEFAULT, SoilRules.DEFAULT);

@@ -1,5 +1,6 @@
 package com.huskydreaming.husbandry.core.genetics;
 
+import com.huskydreaming.husbandry.core.rule.RuleChecks;
 import lombok.With;
 
 /**
@@ -22,15 +23,9 @@ public record GeneticsRules(
     public static final GeneticsRules DEFAULT = new GeneticsRules(0.05, 0.5, 0.25, 0.1);
 
     public GeneticsRules {
-        requireChance(mutationChance, "mutationChance");
-        requireChance(closeKinPenalty, "closeKinPenalty");
-        requireChance(distantKinPenalty, "distantKinPenalty");
-        requireChance(founderCarrierChance, "founderCarrierChance");
-    }
-
-    private static void requireChance(double chance, String name) {
-        if (!(chance >= 0 && chance <= 1)) {
-            throw new IllegalArgumentException(name + " must be from 0 to 1, but was " + chance);
-        }
+        RuleChecks.chance(mutationChance, "mutationChance");
+        RuleChecks.chance(closeKinPenalty, "closeKinPenalty");
+        RuleChecks.chance(distantKinPenalty, "distantKinPenalty");
+        RuleChecks.chance(founderCarrierChance, "founderCarrierChance");
     }
 }

@@ -1,9 +1,14 @@
 package com.huskydreaming.husbandry.paper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
+import com.huskydreaming.husbandry.paper.config.BalanceConfig;
+import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.loader.HusbandryLoader;
+import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import com.huskydreaming.husbandry.paper.text.Text;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -12,7 +17,11 @@ import java.nio.file.Files;
 import java.util.Locale;
 import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.translation.GlobalTranslator;
+import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Sheep;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +60,63 @@ class HusbandryPluginTest {
         var plugin = MockBukkit.load(HusbandryPlugin.class);
 
         assertThat(plugin.getDataFolder().toPath().resolve("config.yml")).isRegularFile();
+    }
+
+    @Test
+    void writesTheDefaultBalanceForServerOwnersToEdit() {
+        var plugin = MockBukkit.load(HusbandryPlugin.class);
+
+        assertThat(plugin.getDataFolder().toPath().resolve(BalanceConfig.FILE)).isRegularFile();
+    }
+
+    @Test
+    void playsByItsBalance() throws IOException {
+        var world = server.addSimpleWorld("world");
+        var plugin = MockBukkit.load(HusbandryPlugin.class);
+        var pluginManager = server.getPluginManager();
+        pluginManager.disablePlugin(plugin);
+        Files.writeString(plugin.getDataFolder().toPath().resolve(BalanceConfig.FILE), """
+                animals:
+                  sizes: [0.5, 0.6, 0.7, 0.8, 0.9]
+                """);
+        pluginManager.enablePlugin(plugin);
+        var sheep = world.spawn(new Location(world, 0, 64, 0), Sheep.class);
+        TestAnimals.canScale(sheep);
+        TestAnimals.track(new PaperHolders(new PdcTrees(plugin)), sheep, 5);
+        var player = server.addPlayer();
+        player.getInventory().setItemInMainHand(new LedgerItem(plugin).create());
+
+        pluginManager.callEvent(new PlayerInteractEntityEvent(player, sheep, EquipmentSlot.HAND));
+
+        assertThat(TestAnimals.sizeModifier(plugin, sheep).getAmount()).as("a 5 star sheep at 90%% of its size")
+                .isCloseTo(-0.1, within(1e-9));
+    }
+
+    @Test
+    void aMistakeInTheBalanceStopsThePluginInsteadOfPlayingByIt() throws IOException {
+        var plugin = MockBukkit.load(HusbandryPlugin.class);
+        var pluginManager = server.getPluginManager();
+        pluginManager.disablePlugin(plugin);
+        Files.writeString(plugin.getDataFolder().toPath().resolve(BalanceConfig.FILE), """
+                breeding:
+                  mutation-chance: 2
+                """);
+
+        pluginManager.enablePlugin(plugin);
+
+        assertThat(plugin.isEnabled()).isFalse();
+    }
+
+    @Test
+    void aBalanceThatIsntYamlStopsThePlugin() throws IOException {
+        var plugin = MockBukkit.load(HusbandryPlugin.class);
+        var pluginManager = server.getPluginManager();
+        pluginManager.disablePlugin(plugin);
+        Files.writeString(plugin.getDataFolder().toPath().resolve(BalanceConfig.FILE), "breeding: [0.05\n");
+
+        pluginManager.enablePlugin(plugin);
+
+        assertThat(plugin.isEnabled()).isFalse();
     }
 
     @Test

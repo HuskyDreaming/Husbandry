@@ -19,7 +19,7 @@ class HusbandryCoreTest {
 
     @Test
     void keepsTheDatabaseInThePlatformsDataFolder() {
-        try (var _ = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
+        try (var _ = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT, CoreSettings.DEFAULT)) {
             assertThat(folder.resolve(DatabaseSettings.DEFAULT.file())).exists();
         }
     }
@@ -27,11 +27,11 @@ class HusbandryCoreTest {
     @Test
     void closingFinishesStudbookWritesSoTheyAreThereAfterARestart() {
         var sheep = new MemoryHolder(UUID.randomUUID());
-        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
+        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT, CoreSettings.DEFAULT)) {
             core.livestock().add(sheep, Samples.founder(sheep.id()));
         }
 
-        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT)) {
+        try (var core = HusbandryCore.start(platform(), DatabaseSettings.DEFAULT, CoreSettings.DEFAULT)) {
             assertThat(core.studbook().find(sheep.id()).join()).isPresent();
         }
     }

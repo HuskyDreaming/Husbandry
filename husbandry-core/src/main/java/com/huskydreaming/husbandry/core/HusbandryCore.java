@@ -63,14 +63,16 @@ public final class HusbandryCore implements AutoCloseable {
     }
 
     /**
-     * Connects to the database, brings its tables up to date, and builds everything with the default settings.
+     * Connects to the database, brings its tables up to date, and builds everything with these settings.
+     *
+     * @param settings the rules Husbandry plays by, such as {@link CoreSettings#DEFAULT} with a server's own balance
      *
      * @throws com.huskydreaming.husbandry.core.database.DataAccessException if the database can't be reached or is
      *         from a newer version. Better to stop the platform from starting than to fail in the middle of play.
      */
-    public static HusbandryCore start(Platform platform, DatabaseSettings database) {
+    public static HusbandryCore start(Platform platform, DatabaseSettings database, CoreSettings settings) {
         var connected = Database.connect(database, platform.dataFolder());
-        return new HusbandryCore(platform.logger(), platform.backgroundExecutor(), connected, CoreSettings.DEFAULT);
+        return new HusbandryCore(platform.logger(), platform.backgroundExecutor(), connected, settings);
     }
 
     /** Finishes the studbook changes already asked for, then closes the database. */

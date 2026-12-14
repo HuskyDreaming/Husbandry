@@ -19,6 +19,26 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.11.0] - 2026-12-14
+
+### Added
+
+- `plugins/Husbandry/balance.yml` holds every number Husbandry plays by: the chances behind breeding, what an
+  animal's and a crop's stars do, what each rare trait does, and how soil wears out, recovers and changes harvests.
+  Husbandry writes it the first time it starts, so servers that already have a `config.yml` get it too, with a comment
+  on every setting. It is read as the server starts, and a setting it leaves out keeps the value Husbandry comes with.
+- A setting that can't work, such as a chance above 1, a list without a value for each star grade, or text where a
+  number belongs, stops Husbandry from starting rather than letting it play by numbers nobody meant. The log names the
+  setting and what is wrong, such as `'breeding.mutation-chance' must be from 0 to 1, but was 1.5`. A file that isn't
+  YAML stops it too.
+- A setting Husbandry doesn't have, such as a misspelt one, is named in a warning as the server starts, and does
+  nothing.
+
+### Changed
+
+- The core starts with the settings it is given, rather than always with its own, and its rules check their values
+  the same way everywhere, naming the rule and the problem apart, so a settings file can name its own setting instead.
+
 ## [0.10.1] - 2026-12-14
 
 ### Fixed

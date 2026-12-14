@@ -1,4 +1,5 @@
 # Husbandry's settings. Restart the server after changing them.
+# How Husbandry plays, such as its chances and what star grades do, is in balance.yml.
 
 # The language Husbandry speaks: a file in the lang folder, named after the language's code in Minecraft, such as
 # en_us for English or de_de for German. Husbandry comes with English, and lang/en_us.yml says how to add others.

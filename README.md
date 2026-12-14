@@ -12,7 +12,8 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 [![License: MIT](https://img.shields.io/badge/license-MIT-0969da?style=for-the-badge)](LICENSE)
 
 [Features](#-features) · [Animals](#-animals) · [Crops](#-crops) · [Soil](#-soil) · [Ledger](#-the-farmers-ledger) ·
-[Installing](#-installing) · [Languages](#-languages) · [Database](#-database) · [Building](#-building)
+[Installing](#-installing) · [Balance](#%EF%B8%8F-balance) · [Languages](#-languages) · [Database](#-database) ·
+[Building](#-building)
 
 <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
 
@@ -27,7 +28,8 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 - 💎 **Rare traits.** Each species has one, hidden on the X chromosome, with an effect of its own.
 - 🌾 **Crop strains.** Seeds carry their strain, and strains grown side by side cross.
 - 🪱 **Soil.** Farmland wears out as you harvest it. Rotate crops, rest it or spread bone meal to keep it rich.
-- 📖 **The Farmer's Ledger.** Right-click any animal or crop to read its page.
+- 📖 **The Farmer's Ledger.** Right-click any animal, crop or farmland to read its page.
+- ⚖️ **Your own balance.** Every chance and number Husbandry plays by can be changed in one file.
 - 🌍 **Every language.** Each player reads Husbandry in their own Minecraft language.
 - ⚡ **No setup.** No commands or permissions, and a SQLite studbook out of the box. Folia works too.
 
@@ -198,6 +200,33 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
 > [!TIP]
 > There are no commands or permissions. Everything happens in the world.
+
+## ⚖️ Balance
+
+Every number Husbandry plays by is in `plugins/Husbandry/balance.yml`, with a comment on each: the chances behind
+breeding, what an animal's and a crop's stars do, what each rare trait does, and how soil wears out and recovers. The
+numbers in this README are the ones Husbandry comes with.
+
+```yaml
+breeding:
+  mutation-chance: 0.05                  # how often a gene shifts a grade up or down
+animals:
+  sizes: [0.85, 0.925, 1.0, 1.05, 1.1]   # ★ to ★★★★★, as a multiple of normal size
+soil:
+  same-crop-wear: 20                     # fertility taken by growing the same crop again
+```
+
+1. Change the numbers. Chances run from 0 (never) to 1 (always), and lists have one value for each star grade,
+   1 star first.
+2. Restart the server.
+
+> [!IMPORTANT]
+> A setting that can't work, such as a chance above 1, stops Husbandry from starting, and the server log says which
+> setting and why. A setting with a misspelt name only gets a warning, and does nothing.
+
+> [!TIP]
+> Take out a setting to go back to Husbandry's own value. Delete the whole file to get it back as it came, comments
+> and all, the next time the server starts.
 
 ## 🌍 Languages
 
