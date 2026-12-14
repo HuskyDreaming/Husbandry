@@ -1,147 +1,207 @@
-# Husbandry
+<div align="center">
 
-Selective breeding for Paper servers. Every cow, sheep, pig, chicken, goat and rabbit carries genes that it passes on
-to its young, and better animals really are better: bigger, more productive and quicker to breed. Wheat, carrots,
-potatoes and beetroots come in strains that players can cross and improve too. The Farmer's Ledger shows players what
-they're breeding, in plain stars.
+# 🐑 Husbandry
 
-<p align="center">
-  <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
-</p>
+**Selective breeding for Paper servers.**<br>
+Animals and crops carry genes, pass them on, and get better the more carefully you breed them.
 
-## How it works
+[![Latest release](https://img.shields.io/github/v/release/HuskyDreaming/Husbandry?style=for-the-badge&label=release&color=2ea043)](https://github.com/HuskyDreaming/Husbandry/releases/latest)
+[![Paper 26.3](https://img.shields.io/badge/Paper-26.3-1e88e5?style=for-the-badge)](https://papermc.io)
+[![Folia supported](https://img.shields.io/badge/Folia-supported-8250df?style=for-the-badge)](https://papermc.io/software/folia)
+[![Java 25](https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0969da?style=for-the-badge)](LICENSE)
 
-**Every animal has three traits**, each graded from 1 to 5 stars.
+[Features](#-features) · [Animals](#-animals) · [Crops](#-crops) · [Ledger](#-the-farmers-ledger) ·
+[Installing](#-installing) · [Languages](#-languages) · [Database](#-database) · [Building](#-building)
 
-| Trait     | What it means                             |
-|-----------|-------------------------------------------|
-| Size      | How large it grows                        |
-| Yield     | Its wool, milk, eggs or meat              |
-| Fertility | How soon it can breed again               |
+<img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
 
-**Three stars is vanilla.** Better and worse animals differ like this:
+</div>
 
-|                        | ★                     | ★★★ (vanilla)  | ★★★★★                       |
-|------------------------|-----------------------|----------------|-----------------------------|
-| Size                   | 85%                   | 100%           | 110%                        |
-| Wool when sheared      | 2 less, at least 1    | 1 to 3         | 2 more                      |
-| Pork and rabbit meat   | 2 less, at least 1    | as vanilla     | 2 more                      |
-| Time between eggs      | 50% longer            | 5 to 10 min    | 40% shorter                 |
-| Milk                   | dry half the time     | every time     | a second bucket half the time |
-| Wait to breed again    | 10 min                | 5 min          | 2.5 min                     |
+## ✨ Features
 
-Two and four stars fall in between. Even the biggest cow, sheep or pig still walks through a 1-block gap.
+- 🧬 **Real genetics.** Every animal and crop has two copies of each gene and passes one on, so strong genes can hide
+  and turn up again generations later.
+- ⭐ **Stars, not numbers.** Players only ever see grades from 1 to 5 stars. Three stars is vanilla.
+- ♀️ **Females and males.** It takes one of each to breed, and only females give milk and lay eggs.
+- 💎 **Rare traits.** Each species has one, hidden on the X chromosome, with an effect of its own.
+- 🌾 **Crop strains.** Seeds carry their strain, and strains grown side by side cross.
+- 📖 **The Farmer's Ledger.** Right-click any animal or crop to read its page.
+- 🌍 **Every language.** Each player reads Husbandry in their own Minecraft language.
+- ⚡ **No setup.** No commands or permissions, and a SQLite studbook out of the box. Folia works too.
 
-**Young inherit from both parents.** An animal has two copies of every gene, and each parent passes on one of its
-copies at random. A great copy can hide behind a weak one and turn up again generations later. Now and then a copy
-shifts a grade up or down, so a patient breeder can end up with better animals than any they started with.
+## 🐄 Animals
 
-**It takes a female and a male.** Every animal is one or the other, half and half. Two ewes or two rams fed together
-show hearts but have no lamb, and the player who fed them is told why. Only females give milk and lay eggs: bulls and
-billy goats can't be milked, and roosters never lay. A male's milk or egg stars are what he passes on to his
-daughters.
+Cows, sheep, pigs, chickens, goats and rabbits all carry genes.
 
-**Breeding relatives costs you.** The young of siblings, or of a parent and its own young, often come out a grade
-weaker. Cousins and other distant kin are less risky, but not free.
+### ⭐ Three traits
 
-**Every species has a rare trait**, carried on the X chromosome, or the Z for chickens. About one in ten of the
-females already in your world secretly carries it (roosters, for chickens). Males have only one X, so a carrier's sons
-show the trait half the time, while her daughters need it from both parents. Chickens are the other way round: hens
-show it from one copy, and roosters carry it hidden.
+| Trait            | What it means                |
+|------------------|------------------------------|
+| 📏 **Size**      | How large it grows           |
+| 🧺 **Yield**     | Its wool, milk, eggs or meat |
+| 💞 **Fertility** | How soon it can breed again  |
 
-An animal that shows its species' rare trait has something its herd doesn't:
+### 📊 What the stars do
 
-| Animal  | Rare trait    | What it does                                                                                |
-|---------|---------------|---------------------------------------------------------------------------------------------|
-| Cow     | Rich milk     | Its milk fills hunger when drunk, as well as clearing effects                               |
-| Sheep   | Golden fleece | Shearing it drops 1 to 3 gold nuggets with the wool, half the time                          |
-| Pig     | Truffle snout | Now and then digs up a mushroom from dirt or grass, or rarely an emerald                    |
-| Chicken | Double yolk   | Lays double-yolked eggs, sometimes two at once, which hatch more often and into more chicks |
-| Goat    | Sure foot     | Never takes fall damage, and regrows the horns it sheds                                     |
-| Rabbit  | Lucky foot    | Drops a rabbit's foot at least half the time when a player kills it                         |
+|                      | ★                  | ★★★ (vanilla) | ★★★★★                         |
+|----------------------|--------------------|---------------|-------------------------------|
+| Size                 | 85%                | 100%          | 110%                          |
+| Wool when sheared    | 2 less, at least 1 | 1 to 3        | 2 more                        |
+| Pork and rabbit meat | 2 less, at least 1 | as vanilla    | 2 more                        |
+| Time between eggs    | 50% longer         | 5 to 10 min   | 40% shorter                   |
+| Milk                 | dry half the time  | every time    | a second bucket half the time |
+| Wait to breed again  | 10 min             | 5 min         | 2.5 min                       |
 
-**The studbook remembers every family.** An animal joins it when it is born on the farm, has young or gets a name,
-and its parents, grandparents and name are kept there even after it dies. Every animal gets its genes the moment it
-appears, and animals that were around before Husbandry get theirs the first time their chunk loads. Animals not bred
-on the farm become founders with random genes: most are average, and a few are great. Wild animals nobody breeds or
-names never reach the studbook, so it stays small.
+Two and four stars fall in between.
 
-## Crops
+> [!TIP]
+> Even the biggest cow, sheep or pig still walks through a 1-block gap.
 
-**Wheat, carrots, potatoes and beetroots come in strains**, and each strain has two traits, graded from 1 to 5 stars
-like an animal's. Seeds show their strain's stars.
+### 🧬 How young inherit
 
-|                               | ★               | ★★★ (vanilla) | ★★★★★              |
-|-------------------------------|-----------------|---------------|--------------------|
-| Yield: harvest of a ripe crop | 60%, at least 1 | as vanilla    | 150%               |
-| Growth: how fast it grows     | half as fast    | as vanilla    | half as fast again |
+- An animal has **two copies of every gene**, and each parent passes on one of its copies at random.
+- A great copy can **hide behind a weak one** and turn up again generations later.
+- Now and then a copy **shifts a grade up or down**, so a patient breeder can end up with better animals than any
+  they started with.
+
+### ♀️ Females and males
+
+Every animal is one or the other, half and half. Two ewes or two rams fed together show hearts but have no lamb, and
+the player who fed them is told why.
+
+> [!IMPORTANT]
+> Only females give milk and lay eggs. Bulls and billy goats can't be milked, and roosters never lay. A male's milk
+> or egg stars are what he passes on to his daughters.
+
+> [!WARNING]
+> **Breeding relatives costs you.** The young of siblings, or of a parent and its own young, often come out a grade
+> weaker. Cousins and other distant kin are less risky, but not free.
+
+### 💎 Rare traits
+
+Every species has a rare trait, carried on the X chromosome, or the Z for chickens. About one in ten of the females
+already in your world secretly carries it (roosters, for chickens). Males have only one X, so a carrier's sons show
+the trait half the time, while her daughters need it from both parents. Chickens are the other way round: hens show
+it from one copy, and roosters carry it hidden.
+
+| Animal     | Rare trait       | What it does                                                                |
+|------------|------------------|-----------------------------------------------------------------------------|
+| 🐄 Cow     | 🥛 Rich milk     | Its milk fills hunger when drunk, as well as clearing effects               |
+| 🐑 Sheep   | ✨ Golden fleece | Shearing it drops 1 to 3 gold nuggets with the wool, half the time          |
+| 🐖 Pig     | 🍄 Truffle snout | Now and then digs up a mushroom from dirt or grass, or rarely an emerald    |
+| 🐔 Chicken | 🥚 Double yolk   | Lays double-yolked eggs, sometimes two at once, that hatch into more chicks |
+| 🐐 Goat    | 🪨 Sure foot     | Never takes fall damage, and regrows the horns it sheds                     |
+| 🐇 Rabbit  | 🍀 Lucky foot    | Drops a rabbit's foot at least half the time when a player kills it         |
+
+### 📚 The studbook
+
+The studbook remembers every family. An animal joins it when it is born on the farm, has young or gets a name, and its
+parents, grandparents and name are kept there even after it dies.
+
+- Every animal gets its genes **the moment it appears**. Animals that were around before Husbandry get theirs the
+  first time their chunk loads.
+- Animals not bred on the farm become **founders** with random genes: most are average, and a few are great.
+- Wild animals nobody breeds or names never reach the studbook, so it stays small.
+
+## 🌾 Crops
+
+Wheat, carrots, potatoes and beetroots come in **strains**. Seeds show their strain's stars.
+
+### ⭐ Two traits
+
+|                                      | ★               | ★★★ (vanilla) | ★★★★★              |
+|--------------------------------------|-----------------|---------------|--------------------|
+| 🧺 **Yield:** harvest of a ripe crop | 60%, at least 1 | as vanilla    | 150%               |
+| 🌱 **Growth:** how fast it grows     | half as fast    | as vanilla    | half as fast again |
 
 Yield changes the wheat, carrots, potatoes or beetroots a ripe crop gives, not its seeds.
 
-**A strain starts when you plant ordinary seeds.** The first crop you plant from a stack of ordinary seeds starts a
-new strain with random genes, and the rest of the stack becomes that strain too. So a field planted from one stack is
-one strain, and its seeds stack together.
+### 🌱 How strains work
 
-**Seeds keep their strain.** Harvesting a ripe crop gives seeds of its strain, and planting them grows it again.
-Breaking a crop that isn't ripe gives its seeds back, as they were.
+1. **Plant ordinary seeds to start a strain.** The first crop you plant from a stack of ordinary seeds starts a new
+   strain with random genes, and the rest of the stack becomes that strain too. A field planted from one stack is one
+   strain, and its seeds stack together.
+2. **Harvest to keep it.** A ripe crop gives seeds of its strain, and planting them grows it again. Breaking a crop
+   that isn't ripe gives its seeds back as they were.
+3. **Grow strains side by side to cross them.** A ripe crop with a crop of another strain growing next to it, to the
+   north, south, east or west, gives seeds that are a cross of the two. Like an animal's young, they get one copy of
+   each gene from each plant, and now and then a copy shifts a grade.
 
-**Crops beside each other cross.** A ripe crop with a crop of another strain growing next to it, to the north, south,
-east or west, gives seeds that are a cross of the two: like an animal's young, they get one copy of each gene from each
-plant, and now and then a copy shifts a grade. Plant your best strains side by side to breed better ones.
+> [!TIP]
+> Plant your best strains side by side to breed better ones.
 
-Crops no player planted, such as a village's, have no strain, and nor do crops planted before Husbandry. Their seeds
-are ordinary until you plant them. A crop knocked off trampled farmland, or harvested by a villager, gives ordinary
-seeds.
+> [!NOTE]
+> Crops no player planted, such as a village's, have no strain, and nor do crops planted before Husbandry. Their seeds
+> are ordinary until you plant them. A crop knocked off trampled farmland, or harvested by a villager, gives ordinary
+> seeds.
 
-## The Farmer's Ledger
+## 📖 The Farmer's Ledger
 
 Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
-Right-click an animal with the Ledger to open its page:
+| Right-click…     | to see                                                                                     |
+|------------------|--------------------------------------------------------------------------------------------|
+| 🐄 **an animal** | its name, ♂ or ♀, and its generation (or *Founder*)<br>a star grade for each trait<br>its mother and father by name, marked *(died)* if they're gone<br>**✦ Carries a hidden trait**, or the trait's name once it shows |
+| 🌾 **a crop**    | its strain's stars, or that it has no known strain                                         |
 
-- its name, ♂ or ♀, and its generation (or *Founder* if its parents are unknown)
-- a star grade for each trait
-- its mother and father by name, marked *(died)* if they're gone
-- **✦ Carries a hidden trait** if it carries its species' rare trait, or the trait's name once it shows
+> [!NOTE]
+> Players only ever see stars and names, never the genes behind them.
 
-Right-click a planted crop with it to see its strain's stars.
+## 📦 Installing
 
-Players only ever see stars and names, never the genes behind them.
+| Needs     | Supported                                                |
+|-----------|----------------------------------------------------------|
+| 🖥️ Server | [Paper](https://papermc.io) for Minecraft 26.3, or Folia |
+| ☕ Java   | 25                                                       |
 
-## Coming next
-
-- Soil that wears out and recovers, and animal mood, all in the Ledger.
-
-## Installing
-
-1. You need a [Paper](https://papermc.io) server for Minecraft 26.3, on Java 25. Folia works too.
-2. Download `husbandry-paper-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases) and put it in your `plugins` folder.
+1. Download `husbandry-paper-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases).
+2. Put it in your server's `plugins` folder.
 3. Start the server. That's it.
 
-There are no commands or permissions. Everything happens in the world.
+> [!TIP]
+> There are no commands or permissions. Everything happens in the world.
 
-## Languages
+## 🌍 Languages
 
-Husbandry comes in English, and every word players see can be translated: messages, the Ledger's name and its pages.
-Each player sees Husbandry in their own Minecraft language when there is a file for it.
+Husbandry comes in English, and every word players see can be translated: messages, the Ledger's name and its pages,
+and the names of the items it adds. Each player sees Husbandry in their own Minecraft language when there is a file
+for it.
 
-To add a language, copy `plugins/Husbandry/lang/en_us.yml` to a file named after the language's code in Minecraft,
-such as `de_de.yml` for German, translate the words in quotes and restart the server. One file serves the whole
-language, so Austrian and Swiss players get `de_de.yml` too unless they have files of their own. The words are
-[MiniMessage](https://docs.papermc.io/adventure/minimessage/format/), so colors and styles can be changed as well.
+**To add a language:**
 
-Players whose language has no file see the language `config.yml` sets, English to begin with:
+1. Copy `plugins/Husbandry/lang/en_us.yml` to a file named after the language's code in Minecraft, such as
+   `de_de.yml` for German.
+2. Translate the words in quotes.
+3. Restart the server.
+
+One file serves the whole language, so Austrian and Swiss players get `de_de.yml` too unless they have files of their
+own. Players whose language has no file see the language `config.yml` sets, English to begin with:
 
 ```yaml
 language: en_us
 player-languages: true   # false shows every player the language above
 ```
 
-## Database
+> [!TIP]
+> The words are [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/), so you can change their colors
+> and styles too.
 
-Husbandry keeps the studbook in a SQLite file in `plugins/Husbandry`, and that needs no setup. To use a database you
-already run, or to share one studbook between several servers, change `database` in `plugins/Husbandry/config.yml`
-and restart:
+## 💾 Database
+
+Husbandry keeps the studbook in a **SQLite** file in `plugins/Husbandry`, and that needs no setup. To use a database
+you already run, or to share one studbook between several servers, change `database` in
+`plugins/Husbandry/config.yml` and restart.
+
+| Database      | Driver                                              |
+|---------------|-----------------------------------------------------|
+| SQLite        | comes with Paper                                    |
+| MySQL 8.0.19+ | comes with Paper                                    |
+| MariaDB       | downloaded the first time the server starts with it |
+| PostgreSQL    | downloaded the first time the server starts with it |
+
+<details>
+<summary><b>Example: MySQL</b></summary>
 
 ```yaml
 database:
@@ -154,10 +214,12 @@ database:
   table-prefix: husbandry_
 ```
 
-MySQL needs version 8.0.19 or newer. Husbandry creates and upgrades its own tables. Paper already comes with the
-SQLite and MySQL drivers, and the MariaDB or PostgreSQL driver is downloaded the first time the server starts with it.
+</details>
 
-## Building
+> [!NOTE]
+> Husbandry creates and upgrades its own tables.
+
+## 🔨 Building
 
 You need JDK 25. Gradle can download it for you.
 
@@ -165,17 +227,33 @@ You need JDK 25. Gradle can download it for you.
 ./gradlew build
 ```
 
-The plugin ends up in `husbandry-paper/build/libs`. The MySQL, MariaDB and PostgreSQL tests run in Docker, and are
-skipped when Docker isn't running.
+The plugin ends up in `husbandry-paper/build/libs`.
 
-| Module            | What's in it                                                         |
-|-------------------|----------------------------------------------------------------------|
-| `husbandry-api`   | The data model: genes, animals and the studbook                      |
-| `husbandry-core`  | Breeding, the Ledger and the database, the same on every platform    |
-| `husbandry-paper` | The Paper plugin                                                     |
+| Module            | What's in it                                                    |
+|-------------------|-----------------------------------------------------------------|
+| `husbandry-api`   | The data model: genes, animals, crops and the studbook          |
+| `husbandry-core`  | Breeding, crops, the Ledger and the database, on every platform |
+| `husbandry-paper` | The Paper plugin                                                |
 
-Versions follow [Semantic Versioning](https://semver.org). See the [changelog](CHANGELOG.md) for what changed.
+> [!NOTE]
+> The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running.
 
-## License
+Versions follow [Semantic Versioning](https://semver.org). The [changelog](CHANGELOG.md) says what changed in each.
 
-[MIT](LICENSE)
+## 🚧 Coming next
+
+- 🪱 Soil that wears out and recovers
+- 😊 Animal mood
+
+Both will show in the Ledger.
+
+## 📜 License
+
+Husbandry is released under the [MIT License](LICENSE).
+
+<div align="center">
+<br>
+
+[Report an issue](https://github.com/HuskyDreaming/Husbandry/issues) · [Releases](https://github.com/HuskyDreaming/Husbandry/releases) · [Changelog](CHANGELOG.md)
+
+</div>
