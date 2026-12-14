@@ -4,6 +4,7 @@ import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
+import com.huskydreaming.husbandry.paper.crop.StrainedSeeds;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.effect.DoubleYolks;
 import com.huskydreaming.husbandry.paper.effect.Laying;
@@ -14,6 +15,7 @@ import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
 import com.huskydreaming.husbandry.paper.listener.ArrivalListener;
 import com.huskydreaming.husbandry.paper.listener.BreedListener;
+import com.huskydreaming.husbandry.paper.listener.CropListener;
 import com.huskydreaming.husbandry.paper.listener.DeathListener;
 import com.huskydreaming.husbandry.paper.listener.NameListener;
 import com.huskydreaming.husbandry.paper.listener.ProduceListener;
@@ -69,6 +71,8 @@ public class HusbandryPlugin extends JavaPlugin {
         events.registerEvents(arrivals, this);
         events.registerEvents(new ProduceListener(this, core.effects(), richMilk, holders), this);
         events.registerEvents(new RareTraitListener(core.rareTraits(), richMilk, new DoubleYolks(this), holders), this);
+        events.registerEvents(new CropListener(this, core.crops(), new StrainedSeeds(core.crops(), holders), holders),
+                this);
         // Folia loads no chunks before plugins start, and has no main thread to walk the worlds from.
         if (!isFolia()) {
             arrivals.welcome(getServer().getWorlds());

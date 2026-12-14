@@ -1,15 +1,16 @@
 package com.huskydreaming.husbandry.core;
 
+import com.huskydreaming.husbandry.core.database.Database;
+import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.genetics.Inheritance;
 import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.SoilRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderCropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
-import com.huskydreaming.husbandry.core.database.Database;
-import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.repository.sql.SqlStudbookRepository;
 import com.huskydreaming.husbandry.core.service.breeding.BreedingService;
+import com.huskydreaming.husbandry.core.service.crop.CropService;
 import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitService;
 import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
@@ -38,6 +39,7 @@ public final class HusbandryCore implements AutoCloseable {
     private final StudbookService studbook;
     private final LivestockService livestock;
     private final BreedingService breeding;
+    private final CropService crops;
     private final LedgerService ledger;
     private final EffectService effects;
     private final RareTraitService rareTraits;
@@ -54,7 +56,8 @@ public final class HusbandryCore implements AutoCloseable {
         livestock = new LivestockService(settings.species(), new HolderLivestockRepository(decoder), studbook,
                 inheritance, settings.clock());
         breeding = new BreedingService(settings.species(), livestock, inheritance, settings.clock());
-        ledger = new LedgerService(settings.species(), livestock, studbook);
+        crops = new CropService(cropStrains, inheritance, settings.crops(), settings.random());
+        ledger = new LedgerService(settings.species(), livestock, studbook, crops);
         effects = new EffectService(livestock, settings.effects(), settings.random());
         rareTraits = new RareTraitService(settings.species(), livestock, settings.rareTraits(), settings.random());
     }

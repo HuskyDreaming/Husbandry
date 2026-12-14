@@ -19,6 +19,27 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.9.0] - 2026-12-14
+
+### Added
+
+- Wheat, carrots, potatoes and beetroots come in strains. A strain has two traits, graded from 1 to 5 stars: yield,
+  how much a ripe crop gives (from 60% to 150% of vanilla, at least 1), and growth, how fast it grows (from half as
+  fast to half as fast again). Three stars is vanilla.
+- The first crop planted from a stack of ordinary seeds starts a new strain with random genes, and the rest of the
+  stack becomes that strain too, so a field planted from one stack is one strain.
+- Seeds carry their strain and show its stars, so seeds of one strain stack together and apart from any other.
+  Harvesting a ripe crop gives seeds of its strain, and breaking an unripe one gives its seeds back as they were.
+- A ripe crop with a crop of another strain beside it, to the north, south, east or west, gives crossed seeds: one
+  copy of each gene from each plant, with the same small chance of a copy shifting a grade as an animal's young.
+- Right-clicking a planted crop with the Farmer's Ledger shows its strain's stars, or that it has no known strain.
+- The language files have the crop page's words, and the Ledger's description mentions crops.
+
+### Changed
+
+- Crops no player planted, such as a village's, crops planted before this version, and crops harvested by villagers
+  or knocked off trampled farmland give ordinary seeds, as in vanilla.
+
 ## [0.8.1] - 2026-12-14
 
 ### Changed

@@ -1,8 +1,9 @@
 # Husbandry
 
 Selective breeding for Paper servers. Every cow, sheep, pig, chicken, goat and rabbit carries genes that it passes on
-to its young, and better animals really are better: bigger, more productive and quicker to breed. The Farmer's Ledger
-shows players what they're breeding, in plain stars.
+to its young, and better animals really are better: bigger, more productive and quicker to breed. Wheat, carrots,
+potatoes and beetroots come in strains that players can cross and improve too. The Farmer's Ledger shows players what
+they're breeding, in plain stars.
 
 <p align="center">
   <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
@@ -65,6 +66,33 @@ appears, and animals that were around before Husbandry get theirs the first time
 on the farm become founders with random genes: most are average, and a few are great. Wild animals nobody breeds or
 names never reach the studbook, so it stays small.
 
+## Crops
+
+**Wheat, carrots, potatoes and beetroots come in strains**, and each strain has two traits, graded from 1 to 5 stars
+like an animal's. Seeds show their strain's stars.
+
+|                               | ★               | ★★★ (vanilla) | ★★★★★              |
+|-------------------------------|-----------------|---------------|--------------------|
+| Yield: harvest of a ripe crop | 60%, at least 1 | as vanilla    | 150%               |
+| Growth: how fast it grows     | half as fast    | as vanilla    | half as fast again |
+
+Yield changes the wheat, carrots, potatoes or beetroots a ripe crop gives, not its seeds.
+
+**A strain starts when you plant ordinary seeds.** The first crop you plant from a stack of ordinary seeds starts a
+new strain with random genes, and the rest of the stack becomes that strain too. So a field planted from one stack is
+one strain, and its seeds stack together.
+
+**Seeds keep their strain.** Harvesting a ripe crop gives seeds of its strain, and planting them grows it again.
+Breaking a crop that isn't ripe gives its seeds back, as they were.
+
+**Crops beside each other cross.** A ripe crop with a crop of another strain growing next to it, to the north, south,
+east or west, gives seeds that are a cross of the two: like an animal's young, they get one copy of each gene from each
+plant, and now and then a copy shifts a grade. Plant your best strains side by side to breed better ones.
+
+Crops no player planted, such as a village's, have no strain, and nor do crops planted before Husbandry. Their seeds
+are ordinary until you plant them. A crop knocked off trampled farmland, or harvested by a villager, gives ordinary
+seeds.
+
 ## The Farmer's Ledger
 
 Craft one from a **book** and **wheat**. It's in every player's recipe book.
@@ -76,11 +104,13 @@ Right-click an animal with the Ledger to open its page:
 - its mother and father by name, marked *(died)* if they're gone
 - **✦ Carries a hidden trait** if it carries its species' rare trait, or the trait's name once it shows
 
+Right-click a planted crop with it to see its strain's stars.
+
 Players only ever see stars and names, never the genes behind them.
 
 ## Coming next
 
-- Seeds with their own strains, soil that wears out and recovers, and animal mood, all in the Ledger.
+- Soil that wears out and recovers, and animal mood, all in the Ledger.
 
 ## Installing
 

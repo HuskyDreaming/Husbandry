@@ -3,8 +3,14 @@ package com.huskydreaming.husbandry.paper.ledger;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.huskydreaming.husbandry.api.model.crop.CropStrain;
+import com.huskydreaming.husbandry.api.model.genetics.GenePair;
+import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
+import com.huskydreaming.husbandry.core.repository.holder.HolderCropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
@@ -16,10 +22,15 @@ import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Sheep;
 import org.bukkit.entity.Villager;
+import org.bukkit.event.Event;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -36,6 +47,7 @@ class LedgerListenerTest {
     private static final int MAX_TICKS = 200;
 
     private final LivestockRepository livestock = new HolderLivestockRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
+    private final CropStrainRepository crops = new HolderCropStrainRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
 
     private ServerMock server;
     private WorldMock world;
@@ -119,6 +131,57 @@ class LedgerListenerTest {
 
         assertThat(event.isCancelled()).isFalse();
         assertThat(villager.getPersistentDataContainer().getKeys()).isEmpty();
+    }
+
+    @Test
+    void readingACropOpensItsPage() {
+        var wheat = crop(Material.WHEAT);
+        crops.save(holders.crop(wheat), new CropStrain("wheat", Genome.builder()
+                .trait(Trait.YIELD, GenePair.of(4, 4))
+                .trait(Trait.GROWTH, GenePair.of(2, 2))
+                .build()));
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        var event = rightClick(wheat, EquipmentSlot.HAND);
+
+        assertThat(event.useInteractedBlock()).isEqualTo(Event.Result.DENY);
+        assertThat(page(reader.openedBook())).isEqualTo("Wheat Crops\n\nYield ★★★★☆\nGrowth ★★☆☆☆\n");
+    }
+
+    @Test
+    void readingACropWithoutAStrainSaysSo() {
+        var carrots = crop(Material.CARROTS);
+        reader.getInventory().setItemInOffHand(ledgerItem.create());
+
+        rightClick(carrots, EquipmentSlot.OFF_HAND);
+
+        assertThat(page(reader.openedBook())).startsWith("Carrots\n\nNo known strain");
+    }
+
+    @Test
+    void otherBlocksHaveNoPage() {
+        var farmland = world.getBlockAt(0, 63, 0);
+        farmland.setType(Material.FARMLAND);
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        var event = rightClick(farmland, EquipmentSlot.HAND);
+
+        assertThat(event.useInteractedBlock()).isNotEqualTo(Event.Result.DENY);
+        assertThat(reader.openedBook()).isNull();
+    }
+
+    private Block crop(Material crop) {
+        world.getBlockAt(0, 63, 0).setType(Material.FARMLAND);
+        var block = world.getBlockAt(0, 64, 0);
+        block.setType(crop);
+        return block;
+    }
+
+    private PlayerInteractEvent rightClick(Block block, EquipmentSlot hand) {
+        var item = reader.getInventory().getItem(hand);
+        var event = new PlayerInteractEvent(reader, Action.RIGHT_CLICK_BLOCK, item, block, BlockFace.UP, hand);
+        server.getPluginManager().callEvent(event);
+        return event;
     }
 
     private <T extends Entity> T spawn(Class<T> type) {

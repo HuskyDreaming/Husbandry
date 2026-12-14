@@ -1,16 +1,19 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
 import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
+import com.huskydreaming.husbandry.paper.crop.CropType;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.Plugin;
 
-/** Opens an animal's page when a player right-clicks it with the Farmer's Ledger. */
+/** Opens an animal's or a crop's page when a player right-clicks it with the Farmer's Ledger. */
 @RequiredArgsConstructor
 public final class LedgerListener implements Listener {
 
@@ -49,6 +52,28 @@ public final class LedgerListener implements Listener {
             // Folia is the thread of the region they are in.
             player.getScheduler().run(plugin, _ -> player.openBook(LedgerBook.render(page)), null);
         });
+    }
+
+    /** A crop's page is on its own chunk, which the player's thread owns, so it opens straight away. */
+    @EventHandler(ignoreCancelled = true)
+    public void onReadCrop(PlayerInteractEvent event) {
+        var hand = event.getHand();
+        var item = event.getItem();
+        var block = event.getClickedBlock();
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || hand == null || block == null
+                || !ledgerItem.isLedger(item)) {
+            return;
+        }
+        var crop = CropType.ofBlock(block.getType());
+        if (crop.isEmpty()) {
+            return;
+        }
+        event.setCancelled(true);
+        var player = event.getPlayer();
+        if (ledgerItem.refresh(item)) {
+            player.getInventory().setItem(hand, item);
+        }
+        player.openBook(LedgerBook.render(ledger.read(holders.crop(block), crop.get().id())));
     }
 
     /** Puts the Ledger in every player's recipe book, so they can find out how to make one. */

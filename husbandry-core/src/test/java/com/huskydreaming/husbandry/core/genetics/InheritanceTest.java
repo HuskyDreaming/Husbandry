@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.core.genetics;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.huskydreaming.husbandry.api.model.crop.CropStrain;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
@@ -191,6 +192,31 @@ class InheritanceTest {
         assertThat(fives / (double) copies).isBetween(0.04, 0.06);
     }
 
+    @Test
+    void aNewCropStrainHasEveryCropTrait() {
+        var strain = inheritance(TestCores.NO_CHANCE).founderStrain();
+
+        assertThat(strain.traits().keySet()).containsExactlyInAnyOrderElementsOf(CropStrain.TRAITS);
+        assertThat(strain.rareTraits()).isEmpty();
+    }
+
+    @Test
+    void crossedSeedsGetOneCopyOfEachGeneFromEachPlant() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+
+        var seeds = inheritance.cross(crop(5, 5), crop(1, 1));
+
+        assertThat(seeds.gene(Trait.YIELD)).contains(GenePair.of(5, 1));
+        assertThat(seeds.gene(Trait.GROWTH)).contains(GenePair.of(5, 1));
+    }
+
+    @Test
+    void crossingCropsNeverCostsAGradeTheWayBreedingKinDoes() {
+        var inheritance = inheritance(TestCores.NO_CHANCE.withCloseKinPenalty(1).withDistantKinPenalty(1));
+
+        assertThat(inheritance.cross(crop(5, 5), crop(5, 5))).isEqualTo(crop(5, 5));
+    }
+
     private static Inheritance inheritance(GeneticsRules rules) {
         return new Inheritance(rules, new SplittableRandom(42));
     }
@@ -206,6 +232,14 @@ class InheritanceTest {
 
     private static Genome carrying(int copies) {
         return size(3, 3).toBuilder().rareTrait("golden_fleece", copies).build();
+    }
+
+    /** A crop's genes, with both copies of yield at one grade and both of growth at the other. */
+    private static Genome crop(int yield, int growth) {
+        return Genome.builder()
+                .trait(Trait.YIELD, GenePair.of(yield, yield))
+                .trait(Trait.GROWTH, GenePair.of(growth, growth))
+                .build();
     }
 
     private static GenePair sizeOf(Genome genome) {

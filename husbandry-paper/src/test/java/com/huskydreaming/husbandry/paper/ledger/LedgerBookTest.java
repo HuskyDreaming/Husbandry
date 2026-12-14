@@ -6,6 +6,7 @@ import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
+import com.huskydreaming.husbandry.core.service.ledger.CropPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
 import com.huskydreaming.husbandry.core.service.ledger.RareTraitState;
 import com.huskydreaming.husbandry.paper.TestText;
@@ -122,6 +123,30 @@ class LedgerBookTest {
 
         assertThat(MiniMessage.miniMessage().serialize(rendered))
                 .contains("<#A8326E>♀", "<dark_gray>Founder", "<dark_purple>✦ Carries a hidden trait");
+    }
+
+    @Test
+    void aCropsPageShowsItsStrainsStars() {
+        var page = new CropPage("wheat", Map.of(Trait.YIELD, 4, Trait.GROWTH, 2));
+
+        assertThat(text(LedgerBook.render(page))).isEqualTo("""
+                Wheat Crops
+
+                Yield ★★★★☆
+                Growth ★★☆☆☆
+                """);
+    }
+
+    @Test
+    void aCropWithoutAStrainSaysSo() {
+        var page = new CropPage("carrots", Map.of());
+
+        assertThat(text(LedgerBook.render(page))).isEqualTo("""
+                Carrots
+
+                No known strain
+
+                Its seeds will be ordinary. Crops you plant yourself have a strain of their own.""");
     }
 
     private static String text(Book book) {

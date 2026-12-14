@@ -7,10 +7,12 @@ import com.huskydreaming.husbandry.api.model.livestock.FounderOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
+import com.huskydreaming.husbandry.core.service.crop.CropService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
+import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -21,13 +23,14 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** Writes the Farmer's Ledger's pages: what a player sees when they read an animal with it. */
+/** Writes the Farmer's Ledger's pages: what a player sees when they read an animal or a crop with it. */
 @RequiredArgsConstructor
 public final class LedgerService {
 
     private final SpeciesCatalog catalog;
     private final LivestockService livestock;
     private final StudbookService studbook;
+    private final CropService crops;
 
     /** Whether the Ledger has a page for this animal: whether Husbandry keeps its species. */
     public boolean hasPage(AnimalHolder animal) {
@@ -51,6 +54,18 @@ public final class LedgerService {
         livestock.recordName(animal, name);
         return studbook.findAll(tracked.origin().parents())
                 .thenApply(parents -> page(tracked, name, species, parents));
+    }
+
+    /**
+     * Reads a planted crop's page: its strain's grades, if it has a strain. Call it on the thread that owns the crop.
+     *
+     * @param cropId the crop's block type, such as {@code wheat}
+     */
+    public CropPage read(CropHolder crop, String cropId) {
+        var grades = new EnumMap<Trait, Integer>(Trait.class);
+        crops.find(crop, cropId).ifPresent(strain ->
+                strain.genome().traits().forEach((trait, gene) -> grades.put(trait, gene.grade())));
+        return new CropPage(cropId, grades);
     }
 
     private static AnimalPage page(Livestock animal, @Nullable String name, Species species,

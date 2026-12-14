@@ -1,24 +1,24 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
-import com.huskydreaming.husbandry.api.model.genetics.GenePair;
+import com.huskydreaming.husbandry.api.model.crop.CropStrain;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
+import com.huskydreaming.husbandry.core.service.ledger.CropPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesIds;
+import com.huskydreaming.husbandry.paper.text.Stars;
 import com.huskydreaming.husbandry.paper.text.Text;
 import com.huskydreaming.husbandry.paper.text.TextKeys;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws an animal's page the way players see it: star grades and plain facts, never genes. Its words come from the
- * language files, in the reader's own language. In English:
+ * Draws an animal's or a crop's page the way players see it: star grades and plain facts, never genes. Its words come
+ * from the language files, in the reader's own language. An animal's, in English:
  *
  * <pre>
  * Bramble ♀
@@ -33,6 +33,15 @@ import org.jspecify.annotations.Nullable;
  *
  * ✦ Carries a hidden trait
  * </pre>
+ *
+ * <p>And a crop's:
+ *
+ * <pre>
+ * Wheat
+ *
+ * Yield ★★★★☆
+ * Growth ★★☆☆☆
+ * </pre>
  */
 @UtilityClass
 public class LedgerBook {
@@ -43,12 +52,8 @@ public class LedgerBook {
 
     /** The game's own key for each species' name, ahead of the species' id. */
     private static final String GAME_SPECIES_NAME = "entity.minecraft.";
-    private static final String STAR = "★";
-    private static final String NO_STAR = "☆";
-
-    /** A darker gold than Minecraft's, which is hard to read on a book's pale page. */
-    private static final TextColor STAR_COLOR = TextColor.color(0xB07800);
-    private static final TextColor NO_STAR_COLOR = NamedTextColor.GRAY;
+    /** The game's own key for each crop's name, ahead of the crop's id. */
+    private static final String GAME_BLOCK_NAME = "block.minecraft.";
 
     public static Book render(AnimalPage page) {
         var text = Component.text()
@@ -58,7 +63,7 @@ public class LedgerBook {
         for (var trait : Species.TRAITS) {
             text.append(Text.of(traitKey(trait, page.species())))
                     .append(Component.space())
-                    .append(stars(page.grade(trait)))
+                    .append(Stars.onPage(page.grade(trait)))
                     .appendNewline();
         }
         text.appendNewline();
@@ -72,7 +77,31 @@ public class LedgerBook {
         if (rareTrait != null) {
             text.appendNewline().appendNewline().append(rareTrait);
         }
-        return Book.builder().title(TITLE).author(AUTHOR).addPage(text.build()).build();
+        return book(text.build());
+    }
+
+    public static Book render(CropPage page) {
+        var name = Component.translatable(GAME_BLOCK_NAME + page.crop());
+        var text = Component.text()
+                .append(Text.of(TextKeys.CROP_TITLE, Argument.component(TextKeys.TAG_CROP, name))).appendNewline()
+                .appendNewline();
+        if (!page.knownStrain()) {
+            return book(text.append(Text.of(TextKeys.CROP_NO_STRAIN)).appendNewline()
+                    .appendNewline()
+                    .append(Text.of(TextKeys.CROP_NO_STRAIN_HELP))
+                    .build());
+        }
+        for (var trait : CropStrain.TRAITS) {
+            text.append(Text.of(TextKeys.trait(trait)))
+                    .append(Component.space())
+                    .append(Stars.onPage(page.grade(trait)))
+                    .appendNewline();
+        }
+        return book(text.build());
+    }
+
+    private static Book book(Component page) {
+        return Book.builder().title(TITLE).author(AUTHOR).addPage(page).build();
     }
 
     /** The animal's name, or its species if it has none, and its sex. */
@@ -105,25 +134,15 @@ public class LedgerBook {
     /** Yield is named after what the species gives. */
     private static String traitKey(Trait trait, String species) {
         return switch (trait) {
-            case SIZE -> TextKeys.TRAIT_SIZE;
+            case SIZE, FERTILITY, GROWTH -> TextKeys.trait(trait);
             case YIELD -> switch (species) {
                 case SpeciesIds.SHEEP -> TextKeys.TRAIT_WOOL;
                 case SpeciesIds.COW, SpeciesIds.GOAT -> TextKeys.TRAIT_MILK;
                 case SpeciesIds.CHICKEN -> TextKeys.TRAIT_EGGS;
                 case SpeciesIds.PIG, SpeciesIds.RABBIT -> TextKeys.TRAIT_MEAT;
-                default -> TextKeys.TRAIT_YIELD;
+                default -> TextKeys.trait(trait);
             };
-            case FERTILITY -> TextKeys.TRAIT_FERTILITY;
-            case GROWTH -> TextKeys.TRAIT_GROWTH;
         };
-    }
-
-    private static Component stars(int grade) {
-        var filled = Math.clamp(grade, 0, GenePair.MAX_GRADE);
-        return Component.text()
-                .append(Component.text(STAR.repeat(filled), STAR_COLOR))
-                .append(Component.text(NO_STAR.repeat(GenePair.MAX_GRADE - filled), NO_STAR_COLOR))
-                .build();
     }
 
     /** @param role the key of the line for a mother or a father */

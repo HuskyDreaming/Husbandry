@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import com.huskydreaming.husbandry.api.model.Samples;
+import com.huskydreaming.husbandry.api.model.crop.CropStrain;
+import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class LedgerServiceTest {
+
+    private static final String WHEAT = "wheat";
 
     private final HusbandryCore core = TestCores.inMemory();
     private final LedgerService ledger = core.ledger();
@@ -158,5 +162,29 @@ class LedgerServiceTest {
         var holder = new MemoryHolder(animal.id());
         core.livestock().add(holder, animal);
         return holder;
+    }
+
+    @Test
+    void aCropsPageShowsItsStrainsGrades() {
+        var crop = new MemoryHolder(UUID.randomUUID());
+        core.crops().give(crop, new CropStrain(WHEAT, Genome.builder()
+                .trait(Trait.YIELD, GenePair.of(5, 4))
+                .trait(Trait.GROWTH, GenePair.of(2, 1))
+                .build()));
+
+        var page = ledger.read(crop, WHEAT);
+
+        assertThat(page.crop()).isEqualTo(WHEAT);
+        assertThat(page.knownStrain()).isTrue();
+        assertThat(page.grade(Trait.YIELD)).isEqualTo(5);
+        assertThat(page.grade(Trait.GROWTH)).isEqualTo(2);
+    }
+
+    @Test
+    void aCropWithoutAStrainHasAPageSayingSo() {
+        var page = ledger.read(new MemoryHolder(UUID.randomUUID()), WHEAT);
+
+        assertThat(page.knownStrain()).isFalse();
+        assertThat(page.grade(Trait.YIELD)).isZero();
     }
 }

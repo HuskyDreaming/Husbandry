@@ -12,7 +12,7 @@ ledger:
   # The Ledger in a player's hand and in the recipe book.
   item:
     name: "Farmer's Ledger"
-    lore: "<gray>Right-click an animal to read its page."
+    lore: "<gray>Right-click an animal or a crop to read its page."
 
   # An animal's page in the Ledger.
   page:
@@ -44,6 +44,14 @@ ledger:
     # The last line, for an animal that carries its species' rare trait or shows it.
     hidden-trait: "<dark_purple>✦ Carries a hidden trait"
     rare-trait: "<dark_purple>✦ <trait>"
+
+  # A crop's page in the Ledger. Its stars use the trait names above.
+  crop:
+    # The first line: the crop's name.
+    title: "<b><crop>"
+    # For a crop with no strain, such as one in a village or one planted before Husbandry.
+    no-strain: "<dark_gray>No known strain"
+    no-strain-help: "Its seeds will be ordinary. Crops you plant yourself have a strain of their own."
 
 # Each species' rare trait, named on the page of an animal that shows it.
 rare-traits:

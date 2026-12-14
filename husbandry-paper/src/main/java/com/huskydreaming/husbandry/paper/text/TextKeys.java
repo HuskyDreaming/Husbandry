@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.paper.text;
 
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -39,6 +40,11 @@ public class TextKeys {
     public static final String TRAIT_FERTILITY = TRAITS + "fertility";
     public static final String TRAIT_GROWTH = TRAITS + "growth";
 
+    private static final String CROP = "ledger.crop.";
+    public static final String CROP_TITLE = CROP + "title";
+    public static final String CROP_NO_STRAIN = CROP + "no-strain";
+    public static final String CROP_NO_STRAIN_HELP = CROP + "no-strain-help";
+
     private static final String RARE_TRAITS = "rare-traits.";
     private static final String SAME_SEX = "breeding.same-sex.";
 
@@ -59,6 +65,17 @@ public class TextKeys {
     public static final String TAG_AGE = "age";
     public static final String TAG_GENERATION = "generation";
     public static final String TAG_TRAIT = "trait";
+    public static final String TAG_CROP = "crop";
+
+    /** A trait's name in front of its stars. An animal's yield has a name of its own, after what its species gives. */
+    public static String trait(Trait trait) {
+        return switch (trait) {
+            case SIZE -> TRAIT_SIZE;
+            case YIELD -> TRAIT_YIELD;
+            case FERTILITY -> TRAIT_FERTILITY;
+            case GROWTH -> TRAIT_GROWTH;
+        };
+    }
 
     /** The symbol for a sex, on an animal's page. */
     public static String sex(Sex sex) {

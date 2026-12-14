@@ -51,7 +51,7 @@ class LedgerItemTest {
         assertThat(TestText.english(meta.itemName())).isEqualTo("Farmer's Ledger");
         assertThat(meta.lore()).singleElement()
                 .extracting(TestText::english)
-                .isEqualTo("Right-click an animal to read its page.");
+                .isEqualTo("Right-click an animal or a crop to read its page.");
     }
 
     @Test
