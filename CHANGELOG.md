@@ -19,6 +19,14 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.10.1] - 2026-12-14
+
+### Fixed
+
+- The Farmer's Ledger showed its pages as keys, such as `husbandry.ledger.page.title`, instead of words, ever since
+  0.7.0. Paper sends the text of a book just as it is, and no player's game knows Husbandry's keys, so a page now has
+  its words put in, in the reader's own language, before it opens.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added

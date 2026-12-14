@@ -1,12 +1,16 @@
 package com.huskydreaming.husbandry.paper.text;
 
+import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.translation.GlobalTranslator;
 
 /**
  * Husbandry's text, as keys into the language files (see {@link Languages}). Paper puts in the words from each
- * player's own language as it sends the text to them.
+ * player's own language as it sends most text to them, such as messages, but never text in an item: an item's name and
+ * lore fall back on English (see {@link #onItem}), and a book's pages need their words put in before it opens (see
+ * {@link #in}).
  */
 @UtilityClass
 public class Text {
@@ -23,6 +27,14 @@ public class Text {
      */
     public static Component of(String key, ComponentLike... arguments) {
         return Component.translatable(PREFIX + key, arguments);
+    }
+
+    /**
+     * This text with Husbandry's words put in, in the language it speaks to a player whose game is in this locale. The
+     * game's own words, such as an item's name, stay keys that the player's game puts in itself.
+     */
+    public static Component in(Locale locale, Component text) {
+        return GlobalTranslator.render(text, locale);
     }
 
     /**

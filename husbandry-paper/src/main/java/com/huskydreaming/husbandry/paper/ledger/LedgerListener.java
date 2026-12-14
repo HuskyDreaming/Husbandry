@@ -4,12 +4,14 @@ import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
 import com.huskydreaming.husbandry.paper.crop.CropType;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.text.Text;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.inventory.Book;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -55,7 +57,7 @@ public final class LedgerListener implements Listener {
             }
             // The page is finished in the background. A book can only be opened on the player's own thread, which on
             // Folia is the thread of the region they are in.
-            player.getScheduler().run(plugin, _ -> player.openBook(LedgerBook.render(page)), null);
+            player.getScheduler().run(plugin, _ -> open(player, LedgerBook.render(page)), null);
         });
     }
 
@@ -81,7 +83,16 @@ public final class LedgerListener implements Listener {
         if (ledgerItem.refresh(item)) {
             player.getInventory().setItem(hand, item);
         }
-        player.openBook(page.get());
+        open(player, page.get());
+    }
+
+    /**
+     * Opens a page in the reader's own language. Paper sends the text of a book just as it is, so the words have to be
+     * put in first, or the reader would see their keys.
+     */
+    private static void open(Player reader, Book page) {
+        var locale = reader.locale();
+        reader.openBook(page.pages(page.pages().stream().map(text -> Text.in(locale, text)).toList()));
     }
 
     /** A crop's page, with the soil of the farmland under it, or bare farmland's. Other blocks have none. */

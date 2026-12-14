@@ -21,8 +21,17 @@ import com.huskydreaming.husbandry.paper.TestAnimals;
 import com.huskydreaming.husbandry.paper.TestText;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
+import com.huskydreaming.husbandry.paper.text.Languages;
+import com.huskydreaming.husbandry.paper.text.Text;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -48,6 +57,7 @@ class LedgerListenerTest {
 
     /** Ticks to wait for a page, which is finished in the background. */
     private static final int MAX_TICKS = 200;
+    private static final String GERMAN = "de_de";
 
     private final LivestockRepository livestock = new HolderLivestockRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
     private final CropStrainRepository crops = new HolderCropStrainRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
@@ -100,6 +110,17 @@ class LedgerListenerTest {
         rightClick(sheep, EquipmentSlot.HAND);
 
         assertThat(TestAnimals.sizeModifier(plugin, sheep).getAmount()).isCloseTo(0.1, within(1e-9));
+    }
+
+    @Test
+    void anAnimalsPageOpensWithItsWordsPutIn() {
+        var sheep = spawn(Sheep.class);
+        TestAnimals.sex(holders, sheep, Sex.FEMALE);
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        rightClick(sheep, EquipmentSlot.HAND);
+
+        assertThat(husbandryKeys(awaitBook().pages().getFirst())).isEmpty();
     }
 
     @Test
@@ -177,6 +198,44 @@ class LedgerListenerTest {
     }
 
     @Test
+    void aCropsPageOpensWithItsWordsPutIn() {
+        var wheat = crop(Material.WHEAT);
+        crops.save(holders.crop(wheat), new CropStrain("wheat", Genome.builder()
+                .trait(Trait.YIELD, GenePair.of(4, 4))
+                .trait(Trait.GROWTH, GenePair.of(2, 2))
+                .build()));
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        rightClick(wheat, EquipmentSlot.HAND);
+
+        assertThat(husbandryKeys(reader.openedBook().pages().getFirst())).isEmpty();
+    }
+
+    @Test
+    void pagesOpenInTheReadersOwnLanguage() throws IOException {
+        var pluginManager = server.getPluginManager();
+        pluginManager.disablePlugin(plugin);
+        var german = plugin.getDataFolder().toPath().resolve(Languages.FOLDER).resolve(GERMAN + Languages.EXTENSION);
+        Files.writeString(german, """
+                ledger:
+                  soil:
+                    stars: "Boden"
+                """);
+        pluginManager.enablePlugin(plugin);
+        reader.setLocale(Locale.GERMANY);
+        var farmland = world.getBlockAt(0, 63, 0);
+        farmland.setType(Material.FARMLAND);
+        farmed(farmland, 30, "carrots");
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        rightClick(farmland, EquipmentSlot.HAND);
+
+        var page = reader.openedBook().pages().getFirst();
+        assertThat(husbandryKeys(page)).isEmpty();
+        assertThat(PlainTextComponentSerializer.plainText().serialize(page)).contains("Boden ★★☆☆☆");
+    }
+
+    @Test
     void readingACropWithoutAStrainSaysSo() {
         var carrots = crop(Material.CARROTS);
         reader.getInventory().setItemInOffHand(ledgerItem.create());
@@ -238,5 +297,21 @@ class LedgerListenerTest {
 
     private static String page(Book book) {
         return TestText.english(book.pages().getFirst());
+    }
+
+    /**
+     * The keys of Husbandry's words left in the text. Paper sends a book's text just as it is, and no player's game
+     * knows Husbandry's keys, so a page with any would show them instead of words.
+     */
+    private static List<String> husbandryKeys(Component text) {
+        var keys = new ArrayList<String>();
+        if (text instanceof TranslatableComponent translatable) {
+            if (translatable.key().startsWith(Text.PREFIX)) {
+                keys.add(translatable.key());
+            }
+            translatable.arguments().forEach(argument -> keys.addAll(husbandryKeys(argument.asComponent())));
+        }
+        text.children().forEach(child -> keys.addAll(husbandryKeys(child)));
+        return keys;
     }
 }
