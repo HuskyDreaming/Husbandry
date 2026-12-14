@@ -3,6 +3,9 @@ package com.huskydreaming.husbandry.paper.ledger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.TestText;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
@@ -39,6 +42,36 @@ class LedgerItemTest {
         assertThat(ledger.getType()).isEqualTo(Material.BOOK);
         assertThat(ledger.getMaxStackSize()).isOne();
         assertThat(ledger.getItemMeta().hasLore()).isTrue();
+    }
+
+    @Test
+    void aLedgersNameAndLoreAreInEachPlayersLanguage() {
+        var meta = ledgerItem.create().getItemMeta();
+
+        assertThat(TestText.english(meta.itemName())).isEqualTo("Farmer's Ledger");
+        assertThat(meta.lore()).singleElement()
+                .extracting(TestText::english)
+                .isEqualTo("Right-click an animal to read its page.");
+    }
+
+    @Test
+    void aLedgerKeepsItsEnglishNameShouldHusbandryBeRemoved() {
+        var name = ledgerItem.create().getItemMeta().itemName();
+
+        assertThat(name).isInstanceOfSatisfying(TranslatableComponent.class,
+                translatable -> assertThat(translatable.fallback()).isEqualTo("Farmer's Ledger"));
+    }
+
+    @Test
+    void aLedgerMadeBeforeLanguagesGetsTheNameANewOneHas() {
+        var old = ItemStack.of(Material.BOOK);
+        old.editMeta(meta -> meta.itemName(Component.text("Farmer's Ledger")));
+        var current = ledgerItem.create();
+
+        assertThat(ledgerItem.refresh(old)).isTrue();
+        assertThat(old.getItemMeta().itemName()).isEqualTo(current.getItemMeta().itemName());
+        assertThat(old.getItemMeta().lore()).isEqualTo(current.getItemMeta().lore());
+        assertThat(ledgerItem.refresh(current)).isFalse();
     }
 
     @Test

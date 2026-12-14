@@ -6,7 +6,6 @@ import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.effect.Laying;
-import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.ledger.LedgerGuard;
 import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
@@ -14,8 +13,11 @@ import com.huskydreaming.husbandry.paper.listener.ArrivalListener;
 import com.huskydreaming.husbandry.paper.listener.BreedListener;
 import com.huskydreaming.husbandry.paper.listener.DeathListener;
 import com.huskydreaming.husbandry.paper.listener.NameListener;
+import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
+import com.huskydreaming.husbandry.paper.text.Languages;
+import java.nio.file.Files;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -27,12 +29,14 @@ import org.jspecify.annotations.Nullable;
  */
 public class HusbandryPlugin extends JavaPlugin {
 
+    private @Nullable Languages languages;
     private @Nullable HusbandryCore core;
     private @Nullable LedgerItem ledgerItem;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        languages = startLanguages();
         var core = startCore();
         if (core == null) {
             getServer().getPluginManager().disablePlugin(this);
@@ -71,6 +75,21 @@ public class HusbandryPlugin extends JavaPlugin {
             core.close();
             core = null;
         }
+        if (languages != null) {
+            languages.close();
+            languages = null;
+        }
+    }
+
+    /** Puts the English Husbandry comes with in its lang folder, as a model for other languages, then reads them all. */
+    private Languages startLanguages() {
+        var folder = getDataFolder().toPath().resolve(Languages.FOLDER);
+        if (!Files.exists(folder.resolve(Languages.ENGLISH + ".yml"))) {
+            saveResource(Languages.ENGLISH_RESOURCE, false);
+        }
+        var config = getConfig();
+        return Languages.load(folder, config.getString("language", Languages.ENGLISH),
+                config.getBoolean("player-languages", true), getSLF4JLogger());
     }
 
     /**

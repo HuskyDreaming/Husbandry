@@ -23,7 +23,9 @@ public final class LedgerListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onRead(PlayerInteractEntityEvent event) {
         var player = event.getPlayer();
-        if (!ledgerItem.isLedger(player.getInventory().getItem(event.getHand()))) {
+        var inventory = player.getInventory();
+        var item = inventory.getItem(event.getHand());
+        if (!ledgerItem.isLedger(item)) {
             return;
         }
         var animal = holders.animal(event.getRightClicked());
@@ -32,6 +34,9 @@ public final class LedgerListener implements Listener {
         }
         // Reading takes the place of whatever the click would have done, such as tying a lead.
         event.setCancelled(true);
+        if (ledgerItem.refresh(item)) {
+            inventory.setItem(event.getHand(), item);
+        }
         var reading = ledger.read(animal);
         // Animals get their genes as they appear, but one Husbandry missed gets them from reading, and its size too.
         sizes.update(event.getRightClicked());

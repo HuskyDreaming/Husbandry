@@ -1,5 +1,12 @@
 # Husbandry's settings. Restart the server after changing them.
 
+# The language Husbandry speaks: a file in the lang folder, named after the language's code in Minecraft, such as
+# en_us for English or de_de for German. Husbandry comes with English, and lang/en_us.yml says how to add others.
+language: en_us
+# Whether each player sees Husbandry in their own Minecraft language when the lang folder has it. Players whose
+# language it hasn't got see the language above. Set it to false to show every player the language above.
+player-languages: true
+
 database:
   # Where Husbandry keeps the studbook: sqlite, mysql, mariadb or postgresql.
   # sqlite needs no setup. Pick one of the others to share one studbook between several servers.

@@ -12,10 +12,10 @@ import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.TestText;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.Set;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Sheep;
@@ -94,7 +94,7 @@ class BreedListenerTest {
 
         assertThat(event.isCancelled()).isTrue();
         assertThat(TestAnimals.genes(holders, lamb)).isEqualTo(lambsOwnGenes);
-        assertThat(PlainTextComponentSerializer.plainText().serialize(farmer.nextActionBar()))
+        assertThat(TestText.english(farmer.nextActionBar()))
                 .isEqualTo("Two rams can't have young.");
         assertThat(SavedStudbook.stopAndRead(plugin, ram.getUniqueId(), otherRam.getUniqueId())).isEmpty();
     }

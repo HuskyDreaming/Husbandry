@@ -8,6 +8,7 @@ import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.TestText;
 import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.random.RandomGenerator;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -239,7 +239,7 @@ class ProduceListenerTest {
         server.getPluginManager().callEvent(milking);
 
         assertThat(milking.isCancelled()).isTrue();
-        assertThat(PlainTextComponentSerializer.plainText().serialize(player.nextActionBar()))
+        assertThat(TestText.english(player.nextActionBar()))
                 .isEqualTo("Bulls don't give milk.");
     }
 
@@ -253,7 +253,7 @@ class ProduceListenerTest {
         server.getPluginManager().callEvent(milking);
 
         assertThat(milking.isCancelled()).isTrue();
-        assertThat(PlainTextComponentSerializer.plainText().serialize(player.nextActionBar()))
+        assertThat(TestText.english(player.nextActionBar()))
                 .isEqualTo("Billy goats don't give milk.");
     }
 

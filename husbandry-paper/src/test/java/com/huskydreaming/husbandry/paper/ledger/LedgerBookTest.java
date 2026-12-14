@@ -8,13 +8,32 @@ import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
 import com.huskydreaming.husbandry.core.service.ledger.RareTraitState;
+import com.huskydreaming.husbandry.paper.TestText;
+import com.huskydreaming.husbandry.paper.text.Languages;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.inventory.Book;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class LedgerBookTest {
+
+    private Languages languages;
+
+    @BeforeEach
+    void setUp() {
+        languages = Languages.english();
+    }
+
+    @AfterEach
+    void tearDown() {
+        languages.close();
+    }
 
     private static final Map<Trait, Integer> GRADES = Map.of(Trait.SIZE, 4, Trait.YIELD, 3, Trait.FERTILITY, 5);
 
@@ -86,7 +105,26 @@ class LedgerBookTest {
         assertThat(text(book)).contains("Meat ★★★☆☆");
     }
 
+    @Test
+    void aNameIsShownAsThePlayerWroteItAndNeverReadForColors() {
+        var page = new AnimalPage(UUID.randomUUID(), "<red>Bob</red>", "sheep", Sex.MALE, 0, GRADES, null, null,
+                "golden_fleece", RareTraitState.NONE);
+
+        assertThat(text(LedgerBook.render(page))).startsWith("<red>Bob</red> ♂\nSheep · Founder");
+    }
+
+    @Test
+    void theWordsKeepTheColorsTheLanguageFileGivesThem() {
+        var page = new AnimalPage(UUID.randomUUID(), null, "sheep", Sex.FEMALE, 0, GRADES, null, null,
+                "golden_fleece", RareTraitState.CARRIED);
+
+        var rendered = GlobalTranslator.render(LedgerBook.render(page).pages().getFirst(), Locale.US);
+
+        assertThat(MiniMessage.miniMessage().serialize(rendered))
+                .contains("<#A8326E>♀", "<dark_gray>Founder", "<dark_purple>✦ Carries a hidden trait");
+    }
+
     private static String text(Book book) {
-        return PlainTextComponentSerializer.plainText().serialize(book.pages().getFirst());
+        return TestText.english(book.pages().getFirst());
     }
 }

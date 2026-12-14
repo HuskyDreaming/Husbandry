@@ -1,8 +1,9 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
+import com.huskydreaming.husbandry.paper.text.Text;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -19,9 +20,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LedgerItem {
 
-    private static final Component NAME = Component.text("Farmer's Ledger");
-    private static final List<Component> LORE = List.of(Component.text("Right-click an animal to read its page.")
-            .color(NamedTextColor.GRAY)
+    private static final String NAME_KEY = "ledger.item.name";
+    private static final Component NAME = Text.onItem(NAME_KEY);
+    private static final List<Component> LORE = List.of(Text.onItem("ledger.item.lore")
             .decoration(TextDecoration.ITALIC, false));
 
     /** Marks a book as a Ledger, so renaming it on an anvil keeps it one. */
@@ -44,6 +45,24 @@ public final class LedgerItem {
             meta.getPersistentDataContainer().set(tag, PersistentDataType.BOOLEAN, true);
         });
         return ledger;
+    }
+
+    /**
+     * Gives a Ledger made before Husbandry spoke other languages the name and lore a new one gets, which read in each
+     * player's own language.
+     *
+     * @return whether the Ledger changed
+     */
+    public boolean refresh(ItemStack ledger) {
+        if (ledger.getItemMeta().itemName() instanceof TranslatableComponent name
+                && name.key().equals(Text.PREFIX + NAME_KEY)) {
+            return false;
+        }
+        ledger.editMeta(meta -> {
+            meta.itemName(NAME);
+            meta.lore(LORE);
+        });
+        return true;
     }
 
     public boolean isLedger(@Nullable ItemStack item) {

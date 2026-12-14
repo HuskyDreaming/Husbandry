@@ -9,11 +9,11 @@ import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockReposit
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.TestText;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
@@ -142,6 +142,6 @@ class LedgerListenerTest {
     }
 
     private static String page(Book book) {
-        return PlainTextComponentSerializer.plainText().serialize(book.pages().getFirst());
+        return TestText.english(book.pages().getFirst());
     }
 }

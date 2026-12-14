@@ -89,6 +89,23 @@ Players only ever see stars and names, never the genes behind them.
 
 There are no commands or permissions. Everything happens in the world.
 
+## Languages
+
+Husbandry comes in English, and every word players see can be translated: messages, the Ledger's name and its pages.
+Each player sees Husbandry in their own Minecraft language when there is a file for it.
+
+To add a language, copy `plugins/Husbandry/lang/en_us.yml` to a file named after the language's code in Minecraft,
+such as `de_de.yml` for German, translate the words in quotes and restart the server. One file serves the whole
+language, so Austrian and Swiss players get `de_de.yml` too unless they have files of their own. The words are
+[MiniMessage](https://docs.papermc.io/adventure/minimessage/format/), so colors and styles can be changed as well.
+
+Players whose language has no file see the language `config.yml` sets, English to begin with:
+
+```yaml
+language: en_us
+player-languages: true   # false shows every player the language above
+```
+
 ## Database
 
 Husbandry keeps the studbook in a SQLite file in `plugins/Husbandry`, and that needs no setup. To use a database you

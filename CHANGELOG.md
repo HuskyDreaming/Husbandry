@@ -19,6 +19,26 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.7.0] - 2026-12-14
+
+### Added
+
+- Every word players see can be translated: the messages, the Ledger's name, its description and recipe-book entry,
+  and every line of its pages. Husbandry writes its English to `plugins/Husbandry/lang/en_us.yml`. To add a language,
+  copy that file to one named after the language's code in Minecraft, such as `de_de.yml`, and translate it.
+- Each player sees Husbandry in their own Minecraft language when the `lang` folder has it. A language's file also
+  serves its other countries, so `de_de.yml` covers Austrian and Swiss players too, unless they have a file of their
+  own.
+- New settings in `config.yml`: `language` picks the language for players whose own language has no file, English to
+  begin with, and `player-languages: false` shows every player that language.
+- Language files are MiniMessage, so server owners can change the colors and styles of Husbandry's text too. Anything
+  a file leaves out comes from the server's language, then from English, so a file can stay short.
+
+### Changed
+
+- A Ledger crafted before this version gets its new name and description the next time it is used, so it reads in its
+  holder's language. A Ledger also keeps its English name in case Husbandry is ever removed.
+
 ## [0.6.1] - 2026-12-14
 
 ### Changed
