@@ -7,11 +7,15 @@ import com.huskydreaming.husbandry.api.model.crop.CropStrain;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.core.CoreSettings;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.core.genetics.GeneticsRules;
+import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
 import com.huskydreaming.husbandry.core.service.crop.CropService;
+import com.huskydreaming.husbandry.core.service.soil.SoilService;
+import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.crop.CropType;
 import com.huskydreaming.husbandry.paper.crop.StrainedSeeds;
@@ -25,6 +29,7 @@ import java.util.random.RandomGenerator;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Item;
@@ -63,6 +68,7 @@ class CropListenerTest {
     private PlayerMock player;
     private final List<HusbandryCore> cores = new ArrayList<>();
     private CropService crops;
+    private SoilService soil;
     private StrainedSeeds seeds;
     private CropListener listener;
 
@@ -159,6 +165,70 @@ class CropListenerTest {
 
         assertThat(count(drops, Material.CARROT)).isEqualTo(3);
         assertThat(seedStrains(drops, CropType.CARROTS)).containsOnly(Optional.of(strain));
+    }
+
+    @Test
+    void harvestingARipeCropWearsItsSoil() {
+        var crop = ripe(0, CropType.WHEAT, strain(CropType.WHEAT, 3, 3));
+
+        harvest(crop, ItemStack.of(Material.WHEAT), ItemStack.of(Material.WHEAT_SEEDS));
+
+        assertThat(soilUnder(crop).fertility()).isEqualTo(96);
+        assertThat(soilUnder(crop).findLastCrop()).contains(CropType.WHEAT.id());
+    }
+
+    @Test
+    void anUnripeCropLeavesItsSoilAsItWas() {
+        var crop = grown(0, CropType.WHEAT, YOUNG, strain(CropType.WHEAT, 3, 3));
+
+        harvest(crop, ItemStack.of(Material.WHEAT_SEEDS));
+
+        assertThat(soilUnder(crop).untouched()).isTrue();
+    }
+
+    @Test
+    void aCropWithoutAStrainWearsItsSoilToo() {
+        var crop = grown(0, CropType.WHEAT, maxAge(CropType.WHEAT), null);
+
+        harvest(crop, ItemStack.of(Material.WHEAT), ItemStack.of(Material.WHEAT_SEEDS));
+
+        assertThat(soilUnder(crop).fertility()).isEqualTo(96);
+    }
+
+    @Test
+    void wornSoilHalvesTheHarvestButNotTheSeeds() {
+        var crop = ripe(0, CropType.WHEAT, strain(CropType.WHEAT, 3, 3));
+        wornOut(crop);
+
+        var drops = harvest(crop, ItemStack.of(Material.WHEAT, 4), ItemStack.of(Material.WHEAT_SEEDS, 2));
+
+        assertThat(count(drops, Material.WHEAT)).isEqualTo(2);
+        assertThat(count(drops, Material.WHEAT_SEEDS)).isEqualTo(2);
+    }
+
+    @Test
+    void wheatInWornSoilCanGiveNoWheatButStillGivesItsSeeds() {
+        listener = listener(NEVER);
+        var strain = strain(CropType.WHEAT, 3, 3);
+        var crop = ripe(0, CropType.WHEAT, strain);
+        wornOut(crop);
+
+        var drops = harvest(crop, ItemStack.of(Material.WHEAT), ItemStack.of(Material.WHEAT_SEEDS, 2));
+
+        assertThat(count(drops, Material.WHEAT)).isZero();
+        assertThat(count(drops, Material.WHEAT_SEEDS)).isEqualTo(2);
+        assertThat(seedStrains(drops, CropType.WHEAT)).containsOnly(Optional.of(strain));
+    }
+
+    @Test
+    void carrotsInWornSoilAlwaysLeaveOneToPlant() {
+        listener = listener(NEVER);
+        var crop = ripe(0, CropType.CARROTS, strain(CropType.CARROTS, 3, 3));
+        wornOut(crop);
+
+        var drops = harvest(crop, ItemStack.of(Material.CARROT));
+
+        assertThat(count(drops, Material.CARROT)).isOne();
     }
 
     @Test
@@ -278,14 +348,27 @@ class CropListenerTest {
         assertThat(strainOf(crop, CropType.CARROTS)).isPresent();
     }
 
+    /** The soil of the farmland under the crop, as it is now. */
+    private SoilPatch soilUnder(Block crop) {
+        return soil.find(holders.soil(crop.getRelative(BlockFace.DOWN)), world.getGameTime());
+    }
+
+    /** Wears the soil under the crop all the way out, its last crop wheat. */
+    private void wornOut(Block crop) {
+        var farmland = holders.soil(crop.getRelative(BlockFace.DOWN));
+        new HolderSoilRepository(new SafeDecoder(NOPLogger.NOP_LOGGER))
+                .save(farmland, new SoilPatch(SoilPatch.MIN_FERTILITY, CropType.WHEAT.id(), world.getGameTime()));
+    }
+
     /** A listener whose core rolls with this randomness. */
     private CropListener listener(RandomGenerator random) {
         var core = new HusbandryCore(NOPLogger.NOP_LOGGER, Runnable::run, Database.inMemory(),
                 CoreSettings.DEFAULT.withRandom(random).withGenetics(NO_MUTATIONS));
         cores.add(core);
         crops = core.crops();
+        soil = core.soil();
         seeds = new StrainedSeeds(crops, holders);
-        return new CropListener(plugin, crops, seeds, holders);
+        return new CropListener(plugin, crops, soil, seeds, holders);
     }
 
     private Block plant(int x, CropType crop, ItemStack hand) {

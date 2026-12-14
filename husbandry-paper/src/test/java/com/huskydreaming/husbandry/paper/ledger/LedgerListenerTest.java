@@ -8,10 +8,13 @@ import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
+import com.huskydreaming.husbandry.core.repository.SoilRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderCropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
+import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
@@ -48,6 +51,7 @@ class LedgerListenerTest {
 
     private final LivestockRepository livestock = new HolderLivestockRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
     private final CropStrainRepository crops = new HolderCropStrainRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
+    private final SoilRepository soils = new HolderSoilRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
 
     private ServerMock server;
     private WorldMock world;
@@ -145,7 +149,31 @@ class LedgerListenerTest {
         var event = rightClick(wheat, EquipmentSlot.HAND);
 
         assertThat(event.useInteractedBlock()).isEqualTo(Event.Result.DENY);
-        assertThat(page(reader.openedBook())).isEqualTo("Wheat Crops\n\nYield ★★★★☆\nGrowth ★★☆☆☆\n");
+        assertThat(page(reader.openedBook())).isEqualTo("Wheat Crops\n\nYield ★★★★☆\nGrowth ★★☆☆☆\n\nSoil ★★★★★\n");
+    }
+
+    @Test
+    void aCropsPageShowsTheSoilUnderIt() {
+        var carrots = crop(Material.CARROTS);
+        farmed(carrots.getRelative(BlockFace.DOWN), 50, "wheat");
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        rightClick(carrots, EquipmentSlot.HAND);
+
+        assertThat(page(reader.openedBook())).endsWith("\n\nSoil ★★★☆☆\nLast crop Wheat\n");
+    }
+
+    @Test
+    void readingFarmlandOpensItsSoilsPage() {
+        var farmland = world.getBlockAt(0, 63, 0);
+        farmland.setType(Material.FARMLAND);
+        farmed(farmland, 30, "carrots");
+        reader.getInventory().setItemInMainHand(ledgerItem.create());
+
+        var event = rightClick(farmland, EquipmentSlot.HAND);
+
+        assertThat(event.useInteractedBlock()).isEqualTo(Event.Result.DENY);
+        assertThat(page(reader.openedBook())).startsWith("Farmland\n\nSoil ★★☆☆☆\nLast crop Carrot\n\n");
     }
 
     @Test
@@ -160,14 +188,18 @@ class LedgerListenerTest {
 
     @Test
     void otherBlocksHaveNoPage() {
-        var farmland = world.getBlockAt(0, 63, 0);
-        farmland.setType(Material.FARMLAND);
+        var dirt = world.getBlockAt(0, 63, 0);
+        dirt.setType(Material.DIRT);
         reader.getInventory().setItemInMainHand(ledgerItem.create());
 
-        var event = rightClick(farmland, EquipmentSlot.HAND);
+        var event = rightClick(dirt, EquipmentSlot.HAND);
 
         assertThat(event.useInteractedBlock()).isNotEqualTo(Event.Result.DENY);
         assertThat(reader.openedBook()).isNull();
+    }
+
+    private void farmed(Block farmland, int fertility, String lastCrop) {
+        soils.save(holders.soil(farmland), new SoilPatch(fertility, lastCrop, world.getGameTime()));
     }
 
     private Block crop(Material crop) {

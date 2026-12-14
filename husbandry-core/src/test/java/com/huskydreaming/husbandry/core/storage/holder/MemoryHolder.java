@@ -9,10 +9,10 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Keeps data trees in memory, standing in for an animal, chunk, crop or seed in tests. Its species only matters when it
- * stands in for an animal.
+ * Keeps data trees in memory, standing in for an animal, crop, seed or block of farmland in tests. Its species only
+ * matters when it stands in for an animal.
  */
-public final class MemoryHolder implements AnimalHolder, ChunkHolder, CropHolder {
+public final class MemoryHolder implements AnimalHolder, CropHolder, SoilHolder {
 
     private final UUID id;
     private final String species;

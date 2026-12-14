@@ -11,12 +11,14 @@ import java.util.Objects;
  * @param crop   the crop's block type, such as {@code wheat}
  * @param grades each trait's grade, from {@value GenePair#MIN_GRADE} to {@value GenePair#MAX_GRADE} stars. Empty for a
  *               crop with no known strain, such as one a villager planted.
+ * @param soil   the soil it grows in
  */
-public record CropPage(String crop, Map<Trait, Integer> grades) {
+public record CropPage(String crop, Map<Trait, Integer> grades, SoilPage soil) {
 
     public CropPage {
         Objects.requireNonNull(crop, "crop");
         grades = Map.copyOf(grades);
+        Objects.requireNonNull(soil, "soil");
     }
 
     /** Whether the crop has a strain Husbandry knows, and so grades to show. */

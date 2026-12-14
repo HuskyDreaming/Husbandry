@@ -10,9 +10,11 @@ import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
 import com.huskydreaming.husbandry.core.service.crop.CropService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
+import com.huskydreaming.husbandry.core.service.soil.SoilService;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
 import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
+import com.huskydreaming.husbandry.core.storage.holder.SoilHolder;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +25,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
-/** Writes the Farmer's Ledger's pages: what a player sees when they read an animal or a crop with it. */
+/** Writes the Farmer's Ledger's pages: what a player sees when they read an animal, a crop or farmland with it. */
 @RequiredArgsConstructor
 public final class LedgerService {
 
@@ -31,6 +33,7 @@ public final class LedgerService {
     private final LivestockService livestock;
     private final StudbookService studbook;
     private final CropService crops;
+    private final SoilService soil;
 
     /** Whether the Ledger has a page for this animal: whether Husbandry keeps its species. */
     public boolean hasPage(AnimalHolder animal) {
@@ -57,15 +60,29 @@ public final class LedgerService {
     }
 
     /**
-     * Reads a planted crop's page: its strain's grades, if it has a strain. Call it on the thread that owns the crop.
+     * Reads a planted crop's page: its strain's grades, if it has a strain, and the soil it grows in. Call it on the
+     * thread that owns the crop.
      *
-     * @param cropId the crop's block type, such as {@code wheat}
+     * @param cropId   the crop's block type, such as {@code wheat}
+     * @param farmland the farmland the crop grows in
+     * @param now      the game time in the crop's world, in ticks
      */
-    public CropPage read(CropHolder crop, String cropId) {
+    public CropPage read(CropHolder crop, String cropId, SoilHolder farmland, long now) {
         var grades = new EnumMap<Trait, Integer>(Trait.class);
         crops.find(crop, cropId).ifPresent(strain ->
                 strain.genome().traits().forEach((trait, gene) -> grades.put(trait, gene.grade())));
-        return new CropPage(cropId, grades);
+        return new CropPage(cropId, grades, read(farmland, now));
+    }
+
+    /**
+     * Reads the soil of a block of farmland, for its own page or a crop's. Call it on the thread that owns the
+     * farmland.
+     *
+     * @param now the game time in the farmland's world, in ticks
+     */
+    public SoilPage read(SoilHolder farmland, long now) {
+        var found = soil.find(farmland, now);
+        return new SoilPage(soil.grade(found), found.lastCrop());
     }
 
     private static AnimalPage page(Livestock animal, @Nullable String name, Species species,

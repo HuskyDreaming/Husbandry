@@ -20,6 +20,7 @@ import com.huskydreaming.husbandry.paper.listener.DeathListener;
 import com.huskydreaming.husbandry.paper.listener.NameListener;
 import com.huskydreaming.husbandry.paper.listener.ProduceListener;
 import com.huskydreaming.husbandry.paper.listener.RareTraitListener;
+import com.huskydreaming.husbandry.paper.listener.SoilListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import com.huskydreaming.husbandry.paper.text.Languages;
@@ -71,8 +72,9 @@ public class HusbandryPlugin extends JavaPlugin {
         events.registerEvents(arrivals, this);
         events.registerEvents(new ProduceListener(this, core.effects(), richMilk, holders), this);
         events.registerEvents(new RareTraitListener(core.rareTraits(), richMilk, new DoubleYolks(this), holders), this);
-        events.registerEvents(new CropListener(this, core.crops(), new StrainedSeeds(core.crops(), holders), holders),
-                this);
+        var seeds = new StrainedSeeds(core.crops(), holders);
+        events.registerEvents(new CropListener(this, core.crops(), core.soil(), seeds, holders), this);
+        events.registerEvents(new SoilListener(core.soil(), holders), this);
         // Folia loads no chunks before plugins start, and has no main thread to walk the worlds from.
         if (!isFolia()) {
             arrivals.welcome(getServer().getWorlds());

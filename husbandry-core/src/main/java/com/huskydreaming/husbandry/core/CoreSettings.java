@@ -5,6 +5,7 @@ import com.huskydreaming.husbandry.core.service.crop.CropRules;
 import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitRules;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
+import com.huskydreaming.husbandry.core.service.soil.SoilRules;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -22,6 +23,7 @@ import lombok.With;
  * @param effects    what each star grade does for animals
  * @param rareTraits what each rare trait does in the world
  * @param crops      what each star grade does for crops
+ * @param soil       how soil wears out and recovers, and what its grades do
  */
 @With
 public record CoreSettings(
@@ -31,7 +33,8 @@ public record CoreSettings(
         SpeciesCatalog species,
         EffectRules effects,
         RareTraitRules rareTraits,
-        CropRules crops) {
+        CropRules crops,
+        SoilRules soil) {
 
     /** Each thread rolls its own numbers, so no two threads ever share one generator. */
     private static final RandomGenerator THREAD_SAFE_RANDOM = () -> ThreadLocalRandom.current().nextLong();
@@ -39,7 +42,7 @@ public record CoreSettings(
     /** The settings until there is a config file. */
     public static final CoreSettings DEFAULT =
             new CoreSettings(Clock.systemUTC(), THREAD_SAFE_RANDOM, GeneticsRules.DEFAULT, SpeciesCatalog.DEFAULT,
-                    EffectRules.DEFAULT, RareTraitRules.DEFAULT, CropRules.DEFAULT);
+                    EffectRules.DEFAULT, RareTraitRules.DEFAULT, CropRules.DEFAULT, SoilRules.DEFAULT);
 
     public CoreSettings {
         Objects.requireNonNull(clock, "clock");
@@ -49,5 +52,6 @@ public record CoreSettings(
         Objects.requireNonNull(effects, "effects");
         Objects.requireNonNull(rareTraits, "rareTraits");
         Objects.requireNonNull(crops, "crops");
+        Objects.requireNonNull(soil, "soil");
     }
 }

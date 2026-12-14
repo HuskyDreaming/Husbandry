@@ -6,7 +6,9 @@ import com.huskydreaming.husbandry.api.model.livestock.Species;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
 import com.huskydreaming.husbandry.core.service.ledger.CropPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
+import com.huskydreaming.husbandry.core.service.ledger.SoilPage;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesIds;
+import com.huskydreaming.husbandry.paper.crop.CropType;
 import com.huskydreaming.husbandry.paper.text.Stars;
 import com.huskydreaming.husbandry.paper.text.Text;
 import com.huskydreaming.husbandry.paper.text.TextKeys;
@@ -14,11 +16,12 @@ import lombok.experimental.UtilityClass;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.translation.Argument;
+import org.bukkit.Material;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws an animal's or a crop's page the way players see it: star grades and plain facts, never genes. Its words come
- * from the language files, in the reader's own language. An animal's, in English:
+ * Draws an animal's, a crop's or farmland's page the way players see it: star grades and plain facts, never genes.
+ * Its words come from the language files, in the reader's own language. An animal's, in English:
  *
  * <pre>
  * Bramble ♀
@@ -34,14 +37,19 @@ import org.jspecify.annotations.Nullable;
  * ✦ Carries a hidden trait
  * </pre>
  *
- * <p>And a crop's:
+ * <p>A crop's:
  *
  * <pre>
- * Wheat
+ * Wheat Crops
  *
  * Yield ★★★★☆
  * Growth ★★☆☆☆
+ *
+ * Soil ★★★☆☆
+ * Last crop Carrot
  * </pre>
+ *
+ * <p>And bare farmland's, which ends with how to look after soil.
  */
 @UtilityClass
 public class LedgerBook {
@@ -54,6 +62,8 @@ public class LedgerBook {
     private static final String GAME_SPECIES_NAME = "entity.minecraft.";
     /** The game's own key for each crop's name, ahead of the crop's id. */
     private static final String GAME_BLOCK_NAME = "block.minecraft.";
+    /** The start of the game's own translation key for an item's name. */
+    private static final String GAME_ITEM_NAME = "item.minecraft.";
 
     public static Book render(AnimalPage page) {
         var text = Component.text()
@@ -85,19 +95,50 @@ public class LedgerBook {
         var text = Component.text()
                 .append(Text.of(TextKeys.CROP_TITLE, Argument.component(TextKeys.TAG_CROP, name))).appendNewline()
                 .appendNewline();
-        if (!page.knownStrain()) {
-            return book(text.append(Text.of(TextKeys.CROP_NO_STRAIN)).appendNewline()
+        if (page.knownStrain()) {
+            for (var trait : CropStrain.TRAITS) {
+                text.append(Text.of(TextKeys.trait(trait)))
+                        .append(Component.space())
+                        .append(Stars.onPage(page.grade(trait)))
+                        .appendNewline();
+            }
+        } else {
+            text.append(Text.of(TextKeys.CROP_NO_STRAIN)).appendNewline()
                     .appendNewline()
-                    .append(Text.of(TextKeys.CROP_NO_STRAIN_HELP))
-                    .build());
+                    .append(Text.of(TextKeys.CROP_NO_STRAIN_HELP)).appendNewline();
         }
-        for (var trait : CropStrain.TRAITS) {
-            text.append(Text.of(TextKeys.trait(trait)))
-                    .append(Component.space())
-                    .append(Stars.onPage(page.grade(trait)))
-                    .appendNewline();
-        }
-        return book(text.build());
+        return book(text.appendNewline().append(soil(page.soil())).build());
+    }
+
+    /** Bare farmland's page: its soil, and how to look after it. */
+    public static Book render(SoilPage page) {
+        var name = Component.translatable(GAME_BLOCK_NAME + Material.FARMLAND.key().value());
+        return book(Component.text()
+                .append(Text.of(TextKeys.SOIL_TITLE, Argument.component(TextKeys.TAG_BLOCK, name))).appendNewline()
+                .appendNewline()
+                .append(soil(page)).appendNewline()
+                .append(Text.of(TextKeys.SOIL_HELP))
+                .build());
+    }
+
+    /** The soil's stars, then the crop last harvested there, if any. */
+    private static Component soil(SoilPage soil) {
+        var text = Component.text()
+                .append(Text.of(TextKeys.SOIL_STARS))
+                .append(Component.space())
+                .append(Stars.onPage(soil.grade()))
+                .appendNewline();
+        soil.findLastCrop().ifPresent(crop -> text
+                .append(Text.of(TextKeys.SOIL_LAST_CROP, Argument.component(TextKeys.TAG_CROP, harvestName(crop))))
+                .appendNewline());
+        return text.build();
+    }
+
+    /** What a crop gives, such as Wheat or Carrot, which names it better than its block, Wheat Crops or Carrots. */
+    private static Component harvestName(String crop) {
+        return CropType.ofId(crop)
+                .map(type -> Component.translatable(GAME_ITEM_NAME + type.harvest().key().value()))
+                .orElseGet(() -> Component.translatable(GAME_BLOCK_NAME + crop));
     }
 
     private static Book book(Component page) {

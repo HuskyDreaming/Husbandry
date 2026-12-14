@@ -19,6 +19,31 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.10.0] - 2026-12-14
+
+### Added
+
+- Every block of farmland has soil, graded from 1 to 5 stars, with 0 to 100 fertility. Untouched soil is as rich as it
+  gets.
+- A ripe crop a player harvests takes 4 fertility from its soil, or 20 when it is the same crop as the last one
+  harvested there, so crops that take turns spare the soil. Soil regains 5 fertility every Minecraft day, with or
+  without a crop growing in it.
+- Worn soil gives smaller harvests: 5 star soil gives a ripe crop's whole harvest, 4 stars 90%, 3 stars 80%, 2 stars
+  65% and 1 star 50%, on top of the strain's yield. Seeds that aren't also the harvest come as usual, and carrots and
+  potatoes always leave one to plant again.
+- Bone meal on bare farmland adds 10 fertility, and isn't used on soil that is already as rich as it gets.
+- A crop's page in the Farmer's Ledger ends with its soil's stars and the crop last harvested there, and right-clicking
+  bare farmland with the Ledger opens a page for its soil.
+- The language files have the soil's words, and the Ledger's description mentions farmland.
+
+### Changed
+
+- A strain's yield still never takes a harvest below 1, but worn soil can, so a crop in poor soil sometimes gives no
+  wheat or beetroot at all. Its seeds come as usual.
+- Soil is kept for each block of farmland rather than for each chunk, with the game time it was last brought up to
+  date. Farmland keeps its soil when it dries out or is trampled into dirt and is tilled again. No soil was stored
+  before this version, so nothing needs upgrading.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added

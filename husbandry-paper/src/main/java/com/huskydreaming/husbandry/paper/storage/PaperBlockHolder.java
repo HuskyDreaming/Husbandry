@@ -1,16 +1,17 @@
 package com.huskydreaming.husbandry.paper.storage;
 
 import com.huskydreaming.husbandry.core.storage.holder.CropHolder;
+import com.huskydreaming.husbandry.core.storage.holder.SoilHolder;
 import com.huskydreaming.husbandry.core.storage.tree.DataTree;
 import java.util.Optional;
 import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataContainer;
 
 /**
- * A planted crop on Paper. Blocks can't hold data of their own, so the data is stored on the block's chunk, under a
- * name that includes the block's position inside the chunk.
+ * A planted crop or a block of farmland on Paper. Blocks can't hold data of their own, so the data is stored on the
+ * block's chunk, under a name that includes the block's position inside the chunk.
  */
-record PaperBlockHolder(Block block, PdcTrees trees) implements CropHolder {
+record PaperBlockHolder(Block block, PdcTrees trees) implements CropHolder, SoilHolder {
 
     private static final String SEPARATOR = ".";
     /** Keeps the low 4 bits of a block's x or z: its place inside its 16-block-wide chunk. */

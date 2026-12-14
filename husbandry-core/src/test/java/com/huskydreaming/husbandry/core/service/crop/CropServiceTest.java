@@ -11,6 +11,7 @@ import com.huskydreaming.husbandry.core.TestCores;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
@@ -21,6 +22,9 @@ class CropServiceTest {
     private static final String WHEAT = "wheat";
     private static final String CARROTS = "carrots";
     private static final int TRIES = 2000;
+    /** Soil that gives a crop's whole harvest, and soil worn down to give half. */
+    private static final double FRESH_SOIL = 1;
+    private static final double HALF_SOIL = 0.5;
 
     private final HusbandryCore core = TestCores.inMemory(TestCores.settings().withGenetics(TestCores.NO_CHANCE));
     private final CropService crops = core.crops();
@@ -109,24 +113,60 @@ class CropServiceTest {
 
     @Test
     void yieldStarsChangeTheHarvest() {
-        assertThat(crops.harvest(strain(WHEAT, 5, 3), 2)).isEqualTo(3);
-        assertThat(crops.harvest(strain(WHEAT, 3, 3), 2)).isEqualTo(2);
-        assertThat(crops.harvest(strain(WHEAT, 1, 3), 5)).isEqualTo(3);
+        assertThat(harvest(strain(WHEAT, 5, 3), 2)).isEqualTo(3);
+        assertThat(harvest(strain(WHEAT, 3, 3), 2)).isEqualTo(2);
+        assertThat(harvest(strain(WHEAT, 1, 3), 5)).isEqualTo(3);
     }
 
     @Test
     void aPoorCropStillGivesSomethingWhenVanillaWould() {
-        assertThat(crops.harvest(strain(WHEAT, 1, 3), 1)).isEqualTo(1);
-        assertThat(crops.harvest(strain(WHEAT, 5, 3), 0)).isZero();
+        assertThat(harvest(strain(WHEAT, 1, 3), 1)).isEqualTo(1);
+        assertThat(harvest(strain(WHEAT, 5, 3), 0)).isZero();
     }
 
     @Test
     void anUnevenHarvestComesOutRightOnAverage() {
         var strain = strain(WHEAT, 4, 3);
 
-        double average = IntStream.range(0, TRIES).map(_ -> crops.harvest(strain, 2)).average().orElseThrow();
+        double average = IntStream.range(0, TRIES).map(_ -> harvest(strain, 2)).average().orElseThrow();
 
         assertThat(average).isBetween(2.4, 2.6);
+    }
+
+    @Test
+    void aCropWithoutAStrainGivesAsInVanillaInFreshSoil() {
+        assertThat(crops.harvest(Optional.empty(), FRESH_SOIL, 3, false)).isEqualTo(3);
+    }
+
+    @Test
+    void wornSoilShrinksTheHarvestOnTopOfTheStrain() {
+        var strong = Optional.of(strain(WHEAT, 5, 3));
+
+        double ordinary = IntStream.range(0, TRIES)
+                .map(_ -> crops.harvest(Optional.empty(), HALF_SOIL, 4, false)).average().orElseThrow();
+        double strained = IntStream.range(0, TRIES)
+                .map(_ -> crops.harvest(strong, HALF_SOIL, 2, false)).average().orElseThrow();
+
+        assertThat(ordinary).isEqualTo(2);
+        assertThat(strained).isBetween(1.4, 1.6);
+    }
+
+    /** Wheat always gives one wheat in vanilla, so worn soil could do nothing to it if it always gave at least one. */
+    @Test
+    void wornSoilSometimesTakesAWholeHarvest() {
+        var poor = Optional.of(strain(WHEAT, 1, 3));
+
+        var harvests = IntStream.range(0, TRIES).map(_ -> crops.harvest(poor, HALF_SOIL, 1, false)).boxed().toList();
+
+        assertThat(harvests).contains(0, 1);
+        assertThat(harvests.stream().mapToInt(Integer::intValue).average().orElseThrow()).isBetween(0.45, 0.55);
+    }
+
+    @Test
+    void aHarvestThatIsItsOwnSeedsAlwaysLeavesOneToPlant() {
+        var harvests = IntStream.range(0, TRIES).map(_ -> crops.harvest(Optional.empty(), HALF_SOIL, 1, true));
+
+        assertThat(harvests.min().orElseThrow()).isOne();
     }
 
     @Test
@@ -147,8 +187,13 @@ class CropServiceTest {
     void aStrainWithoutATraitIsVanillaInIt() {
         var noGenes = new CropStrain(WHEAT, Genome.EMPTY);
 
-        assertThat(crops.harvest(noGenes, 3)).isEqualTo(3);
+        assertThat(harvest(noGenes, 3)).isEqualTo(3);
         assertThat(crops.growthStages(noGenes)).isOne();
+    }
+
+    /** A strain's harvest in fresh soil, of a crop whose harvest isn't its seeds. */
+    private int harvest(CropStrain strain, int vanillaCount) {
+        return crops.harvest(Optional.of(strain), FRESH_SOIL, vanillaCount, false);
     }
 
     private static MemoryHolder holder() {

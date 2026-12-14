@@ -74,13 +74,28 @@ class PaperHoldersTest {
     }
 
     @Test
-    void storesSoilOnTheChunk() {
-        var farmed = new SoilPatch(60, "wheat");
+    void eachBlockOfFarmlandKeepsItsOwnSoil() {
+        var farmed = new SoilPatch(60, "wheat", 24_000);
+        var farmland = world.getBlockAt(1, 63, 1);
 
-        soil.save(holders.chunk(world.getChunkAt(0, 0)), farmed);
+        soil.save(holders.soil(farmland), farmed);
 
-        assertThat(soil.find(holders.chunk(world.getChunkAt(0, 0)))).isEqualTo(farmed);
-        assertThat(soil.find(holders.chunk(world.getChunkAt(1, 0)))).isEqualTo(SoilPatch.UNTOUCHED);
+        assertThat(soil.find(holders.soil(farmland))).isEqualTo(farmed);
+        assertThat(soil.find(holders.soil(world.getBlockAt(2, 63, 1)))).isEqualTo(SoilPatch.UNTOUCHED);
+    }
+
+    @Test
+    void aCropsStrainAndTheSoilUnderItAreKeptApart() {
+        var farmland = world.getBlockAt(1, 63, 1);
+        var crop = world.getBlockAt(1, 64, 1);
+        var farmed = new SoilPatch(60, "wheat", 24_000);
+
+        soil.save(holders.soil(farmland), farmed);
+        strains.save(holders.crop(crop), Samples.wheat());
+
+        assertThat(soil.find(holders.soil(farmland))).isEqualTo(farmed);
+        assertThat(strains.find(holders.crop(crop))).contains(Samples.wheat());
+        assertThat(strains.find(holders.crop(farmland))).isEmpty();
     }
 
     @Test

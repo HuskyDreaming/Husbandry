@@ -11,7 +11,7 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 [![Java 25](https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0969da?style=for-the-badge)](LICENSE)
 
-[Features](#-features) · [Animals](#-animals) · [Crops](#-crops) · [Ledger](#-the-farmers-ledger) ·
+[Features](#-features) · [Animals](#-animals) · [Crops](#-crops) · [Soil](#-soil) · [Ledger](#-the-farmers-ledger) ·
 [Installing](#-installing) · [Languages](#-languages) · [Database](#-database) · [Building](#-building)
 
 <img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
@@ -26,6 +26,7 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 - ♀️ **Females and males.** It takes one of each to breed, and only females give milk and lay eggs.
 - 💎 **Rare traits.** Each species has one, hidden on the X chromosome, with an effect of its own.
 - 🌾 **Crop strains.** Seeds carry their strain, and strains grown side by side cross.
+- 🪱 **Soil.** Farmland wears out as you harvest it. Rotate crops, rest it or spread bone meal to keep it rich.
 - 📖 **The Farmer's Ledger.** Right-click any animal or crop to read its page.
 - 🌍 **Every language.** Each player reads Husbandry in their own Minecraft language.
 - ⚡ **No setup.** No commands or permissions, and a SQLite studbook out of the box. Folia works too.
@@ -136,6 +137,41 @@ Yield changes the wheat, carrots, potatoes or beetroots a ripe crop gives, not i
 > are ordinary until you plant them. A crop knocked off trampled farmland, or harvested by a villager, gives ordinary
 > seeds.
 
+## 🪱 Soil
+
+Every block of farmland has soil, graded from 1 to 5 stars. Untouched soil has 5, as rich as it gets.
+
+### ⛏️ How soil wears out and recovers
+
+Soil has 0 to 100 fertility, and each star stands for 20 of it.
+
+|                                            | Fertility |
+|--------------------------------------------|-----------|
+| Harvesting a different crop from last time | −4        |
+| Harvesting the same crop as last time      | −20       |
+| Every Minecraft day (20 minutes)           | +5        |
+| Bone meal on bare farmland                 | +10       |
+
+A crop ripens in one to two and a half Minecraft days, so soil that grows the same crop over and over wears out over a
+few hours of play, while soil whose crops take turns stays rich.
+
+### 📊 What the stars do
+
+|         | ★   | ★★  | ★★★ | ★★★★ | ★★★★★ |
+|---------|-----|-----|-----|------|-------|
+| Harvest | 50% | 65% | 80% | 90%  | 100%  |
+
+Soil changes the wheat, carrots, potatoes or beetroots a ripe crop gives, on top of its strain's yield, not its seeds.
+In poor soil a wheat or beetroot crop sometimes gives no wheat or beetroot at all, while carrots and potatoes always
+leave one to plant again.
+
+> [!TIP]
+> Take turns: wheat, then carrots, then wheat again. Leave worn soil empty for a while, or spread bone meal on it.
+
+> [!NOTE]
+> Only ripe crops that players harvest wear soil out, and only theirs are smaller. Soil stays with its place, so
+> farmland that dries out or is trampled into dirt, then tilled again, keeps its soil.
+
 ## 📖 The Farmer's Ledger
 
 Craft one from a **book** and **wheat**. It's in every player's recipe book.
@@ -143,7 +179,8 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 | Right-click…     | to see                                                                                     |
 |------------------|--------------------------------------------------------------------------------------------|
 | 🐄 **an animal** | its name, ♂ or ♀, and its generation (or *Founder*)<br>a star grade for each trait<br>its mother and father by name, marked *(died)* if they're gone<br>**✦ Carries a hidden trait**, or the trait's name once it shows |
-| 🌾 **a crop**    | its strain's stars, or that it has no known strain                                         |
+| 🌾 **a crop**    | its strain's stars, or that it has no known strain<br>its soil's stars and the crop last harvested there |
+| 🪱 **farmland**  | its soil's stars and the crop last harvested there                                         |
 
 > [!NOTE]
 > Players only ever see stars and names, never the genes behind them.
@@ -229,11 +266,11 @@ You need JDK 25. Gradle can download it for you.
 
 The plugin ends up in `husbandry-paper/build/libs`.
 
-| Module            | What's in it                                                    |
-|-------------------|-----------------------------------------------------------------|
-| `husbandry-api`   | The data model: genes, animals, crops and the studbook          |
-| `husbandry-core`  | Breeding, crops, the Ledger and the database, on every platform |
-| `husbandry-paper` | The Paper plugin                                                |
+| Module            | What's in it                                                          |
+|-------------------|-----------------------------------------------------------------------|
+| `husbandry-api`   | The data model: genes, animals, crops, soil and the studbook          |
+| `husbandry-core`  | Breeding, crops, soil, the Ledger and the database, on every platform |
+| `husbandry-paper` | The Paper plugin                                                      |
 
 > [!NOTE]
 > The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running.
@@ -242,10 +279,7 @@ Versions follow [Semantic Versioning](https://semver.org). The [changelog](CHANG
 
 ## 🚧 Coming next
 
-- 🪱 Soil that wears out and recovers
-- 😊 Animal mood
-
-Both will show in the Ledger.
+- 😊 Animal mood, shown in the Ledger
 
 ## 📜 License
 

@@ -36,4 +36,14 @@ public enum CropType {
     public static Optional<CropType> ofBlock(Material block) {
         return Arrays.stream(values()).filter(crop -> crop.block == block).findFirst();
     }
+
+    /** The crop with this {@link #id()}, such as {@code wheat}. */
+    public static Optional<CropType> ofId(String id) {
+        return Arrays.stream(values()).filter(crop -> crop.id().equals(id)).findFirst();
+    }
+
+    /** Whether its harvest is also its seeds, as with carrots and potatoes. */
+    public boolean harvestIsSeeds() {
+        return harvest == seeds;
+    }
 }

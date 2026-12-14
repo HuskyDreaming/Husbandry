@@ -1,13 +1,16 @@
 package com.huskydreaming.husbandry.core.repository;
 
 import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
-import com.huskydreaming.husbandry.core.storage.holder.ChunkHolder;
+import com.huskydreaming.husbandry.core.storage.holder.SoilHolder;
 
-/** The soil of each chunk, stored on the chunk. */
+/** The soil of each block of farmland, stored on it. */
 public interface SoilRepository {
 
-    /** The chunk's soil. Every chunk has soil: one never farmed, or with damaged data, is {@link SoilPatch#UNTOUCHED}. */
-    SoilPatch find(ChunkHolder chunk);
+    /**
+     * The farmland's soil as it was last saved. Every block of farmland has soil: one nobody has harvested, or with
+     * damaged data, is {@link SoilPatch#UNTOUCHED}.
+     */
+    SoilPatch find(SoilHolder farmland);
 
-    void save(ChunkHolder chunk, SoilPatch soil);
+    void save(SoilHolder farmland, SoilPatch soil);
 }

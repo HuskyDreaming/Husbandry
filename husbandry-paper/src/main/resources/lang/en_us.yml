@@ -12,7 +12,7 @@ ledger:
   # The Ledger in a player's hand and in the recipe book.
   item:
     name: "Farmer's Ledger"
-    lore: "<gray>Right-click an animal or a crop to read its page."
+    lore: "<gray>Right-click an animal, a crop or farmland to read its page."
 
   # An animal's page in the Ledger.
   page:
@@ -52,6 +52,17 @@ ledger:
     # For a crop with no strain, such as one in a village or one planted before Husbandry.
     no-strain: "<dark_gray>No known strain"
     no-strain-help: "Its seeds will be ordinary. Crops you plant yourself have a strain of their own."
+
+  # The soil of a block of farmland: at the bottom of the page of a crop growing in it, and on bare farmland's own page.
+  soil:
+    # The first line of bare farmland's page: the block's name.
+    title: "<b><block>"
+    # In front of the soil's stars.
+    stars: "Soil"
+    # The crop most recently harvested there, left out until there is one.
+    last-crop: "<dark_gray>Last crop</dark_gray> <crop>"
+    # The end of bare farmland's page.
+    help: "Harvests wear soil out, faster when the same crop is grown again. Rest and bone meal bring it back."
 
 # Each species' rare trait, named on the page of an animal that shows it.
 rare-traits:

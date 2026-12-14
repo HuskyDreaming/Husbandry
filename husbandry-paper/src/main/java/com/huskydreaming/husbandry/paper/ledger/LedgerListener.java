@@ -4,7 +4,12 @@ import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
 import com.huskydreaming.husbandry.paper.crop.CropType;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.inventory.Book;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -54,9 +59,12 @@ public final class LedgerListener implements Listener {
         });
     }
 
-    /** A crop's page is on its own chunk, which the player's thread owns, so it opens straight away. */
+    /**
+     * Reads a planted crop, or the soil of bare farmland. Its page is on its own chunk, which the player's thread owns,
+     * so it opens straight away.
+     */
     @EventHandler(ignoreCancelled = true)
-    public void onReadCrop(PlayerInteractEvent event) {
+    public void onReadBlock(PlayerInteractEvent event) {
         var hand = event.getHand();
         var item = event.getItem();
         var block = event.getClickedBlock();
@@ -64,8 +72,8 @@ public final class LedgerListener implements Listener {
                 || !ledgerItem.isLedger(item)) {
             return;
         }
-        var crop = CropType.ofBlock(block.getType());
-        if (crop.isEmpty()) {
+        var page = pageOf(block);
+        if (page.isEmpty()) {
             return;
         }
         event.setCancelled(true);
@@ -73,7 +81,21 @@ public final class LedgerListener implements Listener {
         if (ledgerItem.refresh(item)) {
             player.getInventory().setItem(hand, item);
         }
-        player.openBook(LedgerBook.render(ledger.read(holders.crop(block), crop.get().id())));
+        player.openBook(page.get());
+    }
+
+    /** A crop's page, with the soil of the farmland under it, or bare farmland's. Other blocks have none. */
+    private Optional<Book> pageOf(Block block) {
+        long now = block.getWorld().getGameTime();
+        var crop = CropType.ofBlock(block.getType());
+        if (crop.isPresent()) {
+            var farmland = holders.soil(block.getRelative(BlockFace.DOWN));
+            return Optional.of(LedgerBook.render(ledger.read(holders.crop(block), crop.get().id(), farmland, now)));
+        }
+        if (block.getType() == Material.FARMLAND) {
+            return Optional.of(LedgerBook.render(ledger.read(holders.soil(block), now)));
+        }
+        return Optional.empty();
     }
 
     /** Puts the Ledger in every player's recipe book, so they can find out how to make one. */

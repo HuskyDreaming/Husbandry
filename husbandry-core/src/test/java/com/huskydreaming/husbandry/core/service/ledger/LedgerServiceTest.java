@@ -11,21 +11,27 @@ import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
+import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.TestCores;
+import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
+import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.helpers.NOPLogger;
 
 class LedgerServiceTest {
 
     private static final String WHEAT = "wheat";
+    private static final String CARROTS = "carrots";
+    private static final long NOW = 240_000;
 
     private final HusbandryCore core = TestCores.inMemory();
     private final LedgerService ledger = core.ledger();
@@ -172,7 +178,7 @@ class LedgerServiceTest {
                 .trait(Trait.GROWTH, GenePair.of(2, 1))
                 .build()));
 
-        var page = ledger.read(crop, WHEAT);
+        var page = ledger.read(crop, WHEAT, new MemoryHolder(UUID.randomUUID()), NOW);
 
         assertThat(page.crop()).isEqualTo(WHEAT);
         assertThat(page.knownStrain()).isTrue();
@@ -182,9 +188,31 @@ class LedgerServiceTest {
 
     @Test
     void aCropWithoutAStrainHasAPageSayingSo() {
-        var page = ledger.read(new MemoryHolder(UUID.randomUUID()), WHEAT);
+        var page = ledger.read(new MemoryHolder(UUID.randomUUID()), WHEAT, new MemoryHolder(UUID.randomUUID()), NOW);
 
         assertThat(page.knownStrain()).isFalse();
         assertThat(page.grade(Trait.YIELD)).isZero();
+    }
+
+    @Test
+    void aCropsPageShowsTheSoilItGrowsIn() {
+        var farmland = farmed(50, CARROTS);
+
+        var page = ledger.read(new MemoryHolder(UUID.randomUUID()), WHEAT, farmland, NOW);
+
+        assertThat(page.soil()).isEqualTo(new SoilPage(3, CARROTS));
+    }
+
+    @Test
+    void farmlandsPageShowsItsSoil() {
+        assertThat(ledger.read(farmed(50, CARROTS), NOW)).isEqualTo(new SoilPage(3, CARROTS));
+        assertThat(ledger.read(new MemoryHolder(UUID.randomUUID()), NOW)).isEqualTo(new SoilPage(5, null));
+    }
+
+    private static MemoryHolder farmed(int fertility, String lastCrop) {
+        var farmland = new MemoryHolder(UUID.randomUUID());
+        new HolderSoilRepository(new SafeDecoder(NOPLogger.NOP_LOGGER))
+                .save(farmland, new SoilPatch(fertility, lastCrop, NOW));
+        return farmland;
     }
 }

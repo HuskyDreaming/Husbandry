@@ -12,35 +12,44 @@ import org.slf4j.helpers.NOPLogger;
 class HolderSoilRepositoryTest {
 
     private final HolderSoilRepository repository = new HolderSoilRepository(new SafeDecoder(NOPLogger.NOP_LOGGER));
-    private final MemoryHolder chunk = new MemoryHolder(UUID.randomUUID());
+    private final MemoryHolder farmland = new MemoryHolder(UUID.randomUUID());
 
     @Test
-    void aChunkNobodyFarmedHasUntouchedSoil() {
-        assertThat(repository.find(chunk)).isEqualTo(SoilPatch.UNTOUCHED);
+    void farmlandNobodyHarvestedHasUntouchedSoil() {
+        assertThat(repository.find(farmland)).isEqualTo(SoilPatch.UNTOUCHED);
     }
 
     @Test
     void findsFarmedSoil() {
-        var farmed = new SoilPatch(60, "wheat");
+        var farmed = new SoilPatch(60, "wheat", 24_000);
 
-        repository.save(chunk, farmed);
+        repository.save(farmland, farmed);
 
-        assertThat(repository.find(chunk)).isEqualTo(farmed);
+        assertThat(repository.find(farmland)).isEqualTo(farmed);
+    }
+
+    @Test
+    void richSoilStillRemembersItsLastCrop() {
+        var rested = new SoilPatch(SoilPatch.MAX_FERTILITY, "wheat", 24_000);
+
+        repository.save(farmland, rested);
+
+        assertThat(repository.find(farmland)).isEqualTo(rested);
     }
 
     @Test
     void untouchedSoilIsNotStored() {
-        repository.save(chunk, new SoilPatch(60, "wheat"));
+        repository.save(farmland, new SoilPatch(60, "wheat", 24_000));
 
-        repository.save(chunk, SoilPatch.UNTOUCHED);
+        repository.save(farmland, SoilPatch.UNTOUCHED.withUpdatedAt(48_000));
 
-        assertThat(chunk.trees()).isEmpty();
+        assertThat(farmland.trees()).isEmpty();
     }
 
     @Test
     void damagedSoilDataCountsAsUntouched() {
-        chunk.damage();
+        farmland.damage();
 
-        assertThat(repository.find(chunk)).isEqualTo(SoilPatch.UNTOUCHED);
+        assertThat(repository.find(farmland)).isEqualTo(SoilPatch.UNTOUCHED);
     }
 }

@@ -45,6 +45,12 @@ public class TextKeys {
     public static final String CROP_NO_STRAIN = CROP + "no-strain";
     public static final String CROP_NO_STRAIN_HELP = CROP + "no-strain-help";
 
+    private static final String SOIL = "ledger.soil.";
+    public static final String SOIL_TITLE = SOIL + "title";
+    public static final String SOIL_STARS = SOIL + "stars";
+    public static final String SOIL_LAST_CROP = SOIL + "last-crop";
+    public static final String SOIL_HELP = SOIL + "help";
+
     private static final String RARE_TRAITS = "rare-traits.";
     private static final String SAME_SEX = "breeding.same-sex.";
 
@@ -66,6 +72,7 @@ public class TextKeys {
     public static final String TAG_GENERATION = "generation";
     public static final String TAG_TRAIT = "trait";
     public static final String TAG_CROP = "crop";
+    public static final String TAG_BLOCK = "block";
 
     /** A trait's name in front of its stars. An animal's yield has a name of its own, after what its species gives. */
     public static String trait(Trait trait) {

@@ -9,6 +9,7 @@ import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
 import com.huskydreaming.husbandry.core.service.ledger.CropPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
 import com.huskydreaming.husbandry.core.service.ledger.RareTraitState;
+import com.huskydreaming.husbandry.core.service.ledger.SoilPage;
 import com.huskydreaming.husbandry.paper.TestText;
 import com.huskydreaming.husbandry.paper.text.Languages;
 import java.util.Locale;
@@ -23,6 +24,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class LedgerBookTest {
+
+    private static final String SOIL_HELP =
+            "Harvests wear soil out, faster when the same crop is grown again. Rest and bone meal bring it back.";
 
     private Languages languages;
 
@@ -127,26 +131,44 @@ class LedgerBookTest {
 
     @Test
     void aCropsPageShowsItsStrainsStars() {
-        var page = new CropPage("wheat", Map.of(Trait.YIELD, 4, Trait.GROWTH, 2));
+        var page = new CropPage("wheat", Map.of(Trait.YIELD, 4, Trait.GROWTH, 2), new SoilPage(3, "carrots"));
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
                 Wheat Crops
 
                 Yield ★★★★☆
                 Growth ★★☆☆☆
+
+                Soil ★★★☆☆
+                Last crop Carrot
                 """);
     }
 
     @Test
     void aCropWithoutAStrainSaysSo() {
-        var page = new CropPage("carrots", Map.of());
+        var page = new CropPage("carrots", Map.of(), new SoilPage(5, null));
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
                 Carrots
 
                 No known strain
 
-                Its seeds will be ordinary. Crops you plant yourself have a strain of their own.""");
+                Its seeds will be ordinary. Crops you plant yourself have a strain of their own.
+
+                Soil ★★★★★
+                """);
+    }
+
+    @Test
+    void farmlandsPageShowsItsSoilAndHowToLookAfterIt() {
+        var page = new SoilPage(2, "wheat");
+
+        assertThat(text(LedgerBook.render(page))).isEqualTo("Farmland\n\nSoil ★★☆☆☆\nLast crop Wheat\n\n" + SOIL_HELP);
+    }
+
+    @Test
+    void aLastCropHusbandryDoesntKnowIsNamedByItsBlock() {
+        assertThat(text(LedgerBook.render(new SoilPage(2, "melon_stem")))).contains("Last crop Melon Stem");
     }
 
     private static String text(Book book) {

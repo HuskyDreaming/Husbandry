@@ -4,7 +4,6 @@ import com.huskydreaming.husbandry.core.database.Database;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.genetics.Inheritance;
 import com.huskydreaming.husbandry.core.repository.CropStrainRepository;
-import com.huskydreaming.husbandry.core.repository.SoilRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderCropStrainRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
@@ -15,6 +14,7 @@ import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitService;
 import com.huskydreaming.husbandry.core.service.ledger.LedgerService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
+import com.huskydreaming.husbandry.core.service.soil.SoilService;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import java.util.concurrent.Executor;
@@ -35,11 +35,11 @@ public final class HusbandryCore implements AutoCloseable {
     @Getter(AccessLevel.NONE)
     private final Database database;
     private final CropStrainRepository cropStrains;
-    private final SoilRepository soil;
     private final StudbookService studbook;
     private final LivestockService livestock;
     private final BreedingService breeding;
     private final CropService crops;
+    private final SoilService soil;
     private final LedgerService ledger;
     private final EffectService effects;
     private final RareTraitService rareTraits;
@@ -51,13 +51,13 @@ public final class HusbandryCore implements AutoCloseable {
         var inheritance = new Inheritance(settings.genetics(), settings.random());
 
         cropStrains = new HolderCropStrainRepository(decoder);
-        soil = new HolderSoilRepository(decoder);
         studbook = new StudbookService(new SqlStudbookRepository(database, decoder), background, logger);
         livestock = new LivestockService(settings.species(), new HolderLivestockRepository(decoder), studbook,
                 inheritance, settings.clock());
         breeding = new BreedingService(settings.species(), livestock, inheritance, settings.clock());
         crops = new CropService(cropStrains, inheritance, settings.crops(), settings.random());
-        ledger = new LedgerService(settings.species(), livestock, studbook, crops);
+        soil = new SoilService(new HolderSoilRepository(decoder), settings.soil());
+        ledger = new LedgerService(settings.species(), livestock, studbook, crops, soil);
         effects = new EffectService(livestock, settings.effects(), settings.random());
         rareTraits = new RareTraitService(settings.species(), livestock, settings.rareTraits(), settings.random());
     }
