@@ -15,7 +15,7 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 [Installing](#-installing) · [Balance](#%EF%B8%8F-balance) · [Languages](#-languages) · [Database](#-database) ·
 [Building](#-building)
 
-<img src="docs/ledger.png" alt="The Farmer's Ledger open on a cow's page" width="520">
+<img src="docs/screenshots/ledger-sheep.png" alt="The Farmer's Ledger open on a ewe's page, with her stars and her mother and father" width="300">
 
 </div>
 
@@ -36,6 +36,10 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 ## 🐄 Animals
 
 Cows, sheep, pigs, chickens, goats and rabbits all carry genes.
+
+<p align="center">
+<img src="docs/screenshots/sheep-in-field.png" alt="A sheep named Sarah in a field, with her flock behind her" width="600">
+</p>
 
 ### ⭐ Three traits
 
@@ -111,6 +115,10 @@ parents, grandparents and name are kept there even after it dies.
 
 Wheat, carrots, potatoes and beetroots come in **strains**. Seeds show their strain's stars.
 
+<p align="center">
+<img src="docs/screenshots/wheat-seeds.png" alt="Wheat seeds in a player's inventory, showing their strain's yield and growth stars" width="360">
+</p>
+
 ### ⭐ Two traits
 
 |                                      | ★               | ★★★ (vanilla) | ★★★★★              |
@@ -142,6 +150,10 @@ Yield changes the wheat, carrots, potatoes or beetroots a ripe crop gives, not i
 ## 🪱 Soil
 
 Every block of farmland has soil, graded from 1 to 5 stars. Untouched soil has 5, as rich as it gets.
+
+<p align="center">
+<img src="docs/screenshots/ledger-farmland.png" alt="The Farmer's Ledger open on a block of farmland's page, with its soil's stars" width="260">
+</p>
 
 ### ⛏️ How soil wears out and recovers
 
