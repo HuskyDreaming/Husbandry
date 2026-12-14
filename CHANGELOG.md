@@ -13,11 +13,42 @@ Husbandry uses [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 - Every commit that changes the plugin raises the version and adds its section here, in the same commit.
 - A published version is tagged `vX.Y.Z` on the commit that has it.
 
-The version is written in one place, `gradle.properties`. The build copies it into `plugin.yml` and the jar's name,
-and fails if this file has no section for it.
+The version is written in one place, `gradle.properties`. The build copies it into `plugin.yml`, `paper-plugin.yml`
+and the jar's name, and fails if this file has no section for it.
 
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
+
+## [0.12.0] - 2026-12-14
+
+### Added
+
+- Husbandry runs on Spigot 26.3 as well as on Paper and Folia, from the same jar, now named `husbandry-<version>.jar`.
+  Spigot reads `plugin.yml` and Paper and Folia read the new `paper-plugin.yml`, so each server takes the one meant for
+  it.
+- On Spigot, the server downloads Adventure, HikariCP and the MariaDB and PostgreSQL drivers from Maven Central the
+  first time it starts, through `plugin.yml`'s `libraries`. Paper and Folia still download only HikariCP and the one
+  driver `config.yml` names, and only if the server hasn't got them.
+- The log says which kind of server Husbandry is running on as it starts.
+
+### Changed
+
+- A few things work differently on Spigot, which lacks some of Paper's API:
+  - The names and lore of Husbandry's items are in the server's language rather than each player's, as Spigot keeps an
+    item's text as plain words. Messages and the Ledger's pages are still in each player's own language.
+  - Spigot can't change when a chicken lays, so a hen lays at vanilla's times, and her Yield changes how many eggs she
+    lays at once instead: sometimes two for a fast layer, sometimes none for a slow one, so that on average she lays as
+    often as on Paper. A rooster's eggs are taken away as they come, rather than its egg timer being stopped.
+  - A name tag is noticed a tick after it is used, once the animal has its new name.
+  - The wool a shorn sheep drops is caught and dropped again a tick later with its Yield's count, as Spigot's shear
+    events don't say what falls. A golden fleece's gold comes either way.
+  - A double-yolked egg shot from a dispenser hatches like any other egg, as Spigot has no event for it. One a player
+    throws hatches as on Paper.
+  - A crop broken without a player, such as one washed away, leaves its strain stored where it stood until something
+    is planted there. Nothing reads it in the meantime.
+- The project has new modules: `husbandry-bukkit` holds everything Paper and Spigot share, `husbandry-paper` and
+  `husbandry-spigot` what each does its own way, and `husbandry-plugin` the plugin class and the jar. The plugin class
+  is now `com.huskydreaming.husbandry.plugin.HusbandryPlugin`.
 
 ## [0.11.0] - 2026-12-14
 

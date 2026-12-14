@@ -7,5 +7,8 @@ rootProject.name = "Husbandry"
 
 // api: the data model, plain Java.
 // core: everything that works the same on every server platform.
-// paper: the Paper and Folia plugin. A Sponge module would sit beside it, built on core the same way.
-include("husbandry-api", "husbandry-core", "husbandry-paper")
+// bukkit: what works the same on every Bukkit server: the listeners, the items and the Ledger.
+// paper and spigot: what Paper and Folia, and Spigot, each do their own way.
+// plugin: the one plugin jar, holding all of the above, for Paper, Folia and Spigot alike.
+// A Sponge module would sit beside bukkit, built on core the same way.
+include("husbandry-api", "husbandry-core", "husbandry-bukkit", "husbandry-paper", "husbandry-spigot", "husbandry-plugin")

@@ -11,8 +11,9 @@ import org.eclipse.aether.repository.RemoteRepository;
 
 /**
  * Downloads HikariCP and the driver for the database in config.yml before the plugin loads, so the plugin jar stays
- * small and a server only downloads the one driver it uses. Paper runs it because plugin.yml names it as
- * {@code paper-plugin-loader}. A server that changes its database type gets the new driver on its next start.
+ * small and a server only downloads the one driver it uses. Paper and Folia run it because paper-plugin.yml names it
+ * as the {@code loader}; Spigot never sees it. A server that changes its database type gets the new driver on its next
+ * start.
  *
  * <p>A library the server already has isn't downloaded: the server's classes come before a plugin's, so the copy
  * would never be used. Paper ships MySQL and SQLite drivers, so only MariaDB and PostgreSQL need one downloaded.

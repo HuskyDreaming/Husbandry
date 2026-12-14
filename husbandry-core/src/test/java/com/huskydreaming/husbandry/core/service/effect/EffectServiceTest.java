@@ -106,6 +106,24 @@ class EffectServiceTest {
     }
 
     @Test
+    void aHenLayingAtVanillaTimesLaysAsManyEggsOnAverageAsHerYieldSays() {
+        useRandom(ALWAYS);
+        assertThat(core.effects().eggsAtVanillaTimes(tracked(1), 1)).isEqualTo(1);
+        assertThat(core.effects().eggsAtVanillaTimes(tracked(5), 1)).isEqualTo(2);
+
+        useRandom(NEVER);
+        assertThat(core.effects().eggsAtVanillaTimes(tracked(1), 1)).isZero();
+        assertThat(core.effects().eggsAtVanillaTimes(tracked(5), 1)).isEqualTo(1);
+    }
+
+    @Test
+    void anAverageOrUntrackedHenLaysAtVanillaTimesAsInVanilla() {
+        useRandom(ALWAYS);
+        assertThat(core.effects().eggsAtVanillaTimes(tracked(3), 1)).isEqualTo(1);
+        assertThat(core.effects().eggsAtVanillaTimes(new MemoryHolder(UUID.randomUUID()), 1)).isEqualTo(1);
+    }
+
+    @Test
     void anAnimalMissingATraitBehavesAsInVanillaForIt() {
         var animal = new MemoryHolder(UUID.randomUUID());
         core.livestock().add(animal, Samples.founder(animal.id()).toBuilder()

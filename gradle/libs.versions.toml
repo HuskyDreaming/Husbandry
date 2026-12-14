@@ -1,5 +1,9 @@
 [versions]
 paper = "26.3.build.277-stable"
+# Spigot only publishes its API as snapshots.
+spigot = "26.3-R0.1-SNAPSHOT"
+# The Adventure that Paper 26.3 comes with. Spigot has none, so Spigot servers download this one (see plugin.yml).
+adventure = "5.2.0"
 lombok = "1.18.48"
 sqlite = "3.55.0.0"
 hikaricp = "7.1.0"
@@ -15,6 +19,9 @@ testcontainers = "2.0.5"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot" }
+adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
+adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }

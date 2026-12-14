@@ -1,0 +1,9 @@
+# Paper and Folia read this file. Spigot reads plugin.yml instead.
+name: Husbandry
+version: '${version}'
+main: com.huskydreaming.husbandry.plugin.HusbandryPlugin
+api-version: '26.3'
+folia-supported: true
+description: Animal genetics, crop strains and soil care.
+# Downloads HikariCP and the driver for the database in config.yml when the server starts.
+loader: com.huskydreaming.husbandry.paper.loader.HusbandryLoader

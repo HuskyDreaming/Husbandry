@@ -1,0 +1,14 @@
+# Spigot reads this file. Paper and Folia read paper-plugin.yml instead.
+name: Husbandry
+version: '${version}'
+main: com.huskydreaming.husbandry.plugin.HusbandryPlugin
+api-version: '26.3'
+description: Animal genetics, crop strains and soil care.
+# Spigot downloads these from Maven Central when the server starts. It has no Adventure, which Husbandry's text is
+# written in, so that comes too. MySQL and SQLite drivers come with the server.
+libraries:
+  - ${hikaricp}
+  - ${mariadb}
+  - ${postgresql}
+  - ${adventure}
+  - ${minimessage}

@@ -2,12 +2,13 @@
 
 # 🐑 Husbandry
 
-**Selective breeding for Paper servers.**<br>
+**Selective breeding for Paper, Folia and Spigot servers.**<br>
 Animals and crops carry genes, pass them on, and get better the more carefully you breed them.
 
 [![Latest release](https://img.shields.io/github/v/release/HuskyDreaming/Husbandry?style=for-the-badge&label=release&color=2ea043)](https://github.com/HuskyDreaming/Husbandry/releases/latest)
 [![Paper 26.3](https://img.shields.io/badge/Paper-26.3-1e88e5?style=for-the-badge)](https://papermc.io)
 [![Folia supported](https://img.shields.io/badge/Folia-supported-8250df?style=for-the-badge)](https://papermc.io/software/folia)
+[![Spigot supported](https://img.shields.io/badge/Spigot-supported-ed8106?style=for-the-badge)](https://www.spigotmc.org)
 [![Java 25](https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=white)](https://adoptium.net)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0969da?style=for-the-badge)](LICENSE)
 
@@ -31,7 +32,8 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 - 📖 **The Farmer's Ledger.** Right-click any animal, crop or farmland to read its page.
 - ⚖️ **Your own balance.** Every chance and number Husbandry plays by can be changed in one file.
 - 🌍 **Every language.** Each player reads Husbandry in their own Minecraft language.
-- ⚡ **No setup.** No commands or permissions, and a SQLite studbook out of the box. Folia works too.
+- ⚡ **No setup.** No commands or permissions, and a SQLite studbook out of the box. One jar runs on Paper, Folia
+  and Spigot.
 
 ## 🐄 Animals
 
@@ -189,17 +191,33 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
 ## 📦 Installing
 
-| Needs     | Supported                                                |
-|-----------|----------------------------------------------------------|
-| 🖥️ Server | [Paper](https://papermc.io) for Minecraft 26.3, or Folia |
-| ☕ Java   | 25                                                       |
+| Needs     | Supported                                                                                                                         |
+|-----------|-----------------------------------------------------------------------------------------------------------------------------------|
+| 🖥️ Server | [Paper](https://papermc.io), [Folia](https://papermc.io/software/folia) or [Spigot](https://www.spigotmc.org) for Minecraft 26.3 |
+| ☕ Java   | 25                                                                                                                                |
 
-1. Download `husbandry-paper-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases).
+1. Download `husbandry-<version>.jar` from [Releases](https://github.com/HuskyDreaming/Husbandry/releases). The same
+   jar runs on every server above.
 2. Put it in your server's `plugins` folder.
 3. Start the server. That's it.
 
 > [!TIP]
 > There are no commands or permissions. Everything happens in the world.
+
+<details>
+<summary><b>On Spigot</b></summary>
+
+Spigot lacks some of what Paper has, so a few things work a little differently there:
+
+- The names and lore of Husbandry's items are in the server's language, not each player's. Messages and the Ledger's
+  pages are still in each player's own.
+- Spigot can't change when a hen lays, so she lays at vanilla's times, and her Yield changes how many eggs she lays at
+  once instead. She lays as many as on Paper on average.
+- A double-yolked egg shot from a dispenser hatches like any other egg. One a player throws hatches as it should.
+- The first time it starts, Spigot downloads the libraries Husbandry needs from Maven Central: Adventure, HikariCP and
+  the MariaDB and PostgreSQL drivers.
+
+</details>
 
 ## ⚖️ Balance
 
@@ -261,8 +279,8 @@ you already run, or to share one studbook between several servers, change `datab
 
 | Database      | Driver                                              |
 |---------------|-----------------------------------------------------|
-| SQLite        | comes with Paper                                    |
-| MySQL 8.0.19+ | comes with Paper                                    |
+| SQLite        | comes with the server                               |
+| MySQL 8.0.19+ | comes with the server                               |
 | MariaDB       | downloaded the first time the server starts with it |
 | PostgreSQL    | downloaded the first time the server starts with it |
 
@@ -293,13 +311,16 @@ You need JDK 25. Gradle can download it for you.
 ./gradlew build
 ```
 
-The plugin ends up in `husbandry-paper/build/libs`.
+The plugin ends up in `husbandry-plugin/build/libs`.
 
-| Module            | What's in it                                                          |
-|-------------------|-----------------------------------------------------------------------|
-| `husbandry-api`   | The data model: genes, animals, crops, soil and the studbook          |
-| `husbandry-core`  | Breeding, crops, soil, the Ledger and the database, on every platform |
-| `husbandry-paper` | The Paper plugin                                                      |
+| Module             | What's in it                                                                |
+|--------------------|-----------------------------------------------------------------------------|
+| `husbandry-api`    | The data model: genes, animals, crops, soil and the studbook                |
+| `husbandry-core`   | Breeding, crops, soil, the Ledger and the database, on every platform       |
+| `husbandry-bukkit` | Listeners, items and text, on the Bukkit API that Paper and Spigot share    |
+| `husbandry-paper`  | What Husbandry does with Paper's and Folia's own API, and their loader      |
+| `husbandry-spigot` | How Husbandry does on Spigot what Paper does for it                         |
+| `husbandry-plugin` | The plugin: its main class, `plugin.yml` and `paper-plugin.yml`, in one jar |
 
 > [!NOTE]
 > The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running.

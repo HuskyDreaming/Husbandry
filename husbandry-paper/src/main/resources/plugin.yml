@@ -1,8 +1,0 @@
-name: Husbandry
-version: '${version}'
-main: com.huskydreaming.husbandry.paper.HusbandryPlugin
-api-version: '26.3'
-folia-supported: true
-description: Animal genetics, crop strains and soil care.
-# Downloads HikariCP and the driver for the database in config.yml when the server starts.
-paper-plugin-loader: com.huskydreaming.husbandry.paper.loader.HusbandryLoader

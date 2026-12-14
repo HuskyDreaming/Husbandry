@@ -1,8 +1,8 @@
 package com.huskydreaming.husbandry.paper.loader;
 
+import com.huskydreaming.husbandry.bukkit.config.DatabaseConfig;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.core.database.DatabaseType;
-import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;

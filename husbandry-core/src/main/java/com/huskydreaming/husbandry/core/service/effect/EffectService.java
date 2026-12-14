@@ -63,6 +63,17 @@ public final class EffectService {
         return grade(chicken, Trait.YIELD).map(grade -> scale(vanillaTicks, rules.eggTime(grade))).orElse(vanillaTicks);
     }
 
+    /**
+     * How many eggs a chicken lays, where vanilla lays this many at vanilla's times, for a server that can't change
+     * when chickens lay. A hen that lays faster sometimes lays more at once, and one that lays slower sometimes lays
+     * none, so on average she lays as many as {@link #eggTime} says she would.
+     */
+    public int eggsAtVanillaTimes(AnimalHolder chicken, int vanillaEggs) {
+        return grade(chicken, Trait.YIELD)
+                .map(grade -> randomRound(vanillaEggs / rules.eggTime(grade)))
+                .orElse(vanillaEggs);
+    }
+
     /** How many ticks until it can breed again, where vanilla would wait this long. */
     public int breedingCooldown(AnimalHolder animal, int vanillaTicks) {
         return grade(animal, Trait.FERTILITY)
@@ -94,6 +105,12 @@ public final class EffectService {
 
     private boolean roll(double chance) {
         return chance > 0 && random.nextDouble() < chance;
+    }
+
+    /** The whole part, and one more as often as the fraction says, so the average is the amount. */
+    private int randomRound(double amount) {
+        int whole = (int) Math.floor(amount);
+        return whole + (roll(amount - whole) ? 1 : 0);
     }
 
     private static int scale(int ticks, double factor) {

@@ -9,6 +9,11 @@ fun library(alias: String) = libs.findLibrary(alias).orElseThrow()
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") {
+        content {
+            includeGroup("org.spigotmc")
+        }
+    }
 }
 
 java {
