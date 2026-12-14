@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.huskydreaming.husbandry.api.model.Samples;
+import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.core.storage.CorruptDataException;
 import com.huskydreaming.husbandry.core.storage.tree.DataTree;
 import com.huskydreaming.husbandry.core.storage.tree.IntListValue;
 import com.huskydreaming.husbandry.core.storage.tree.IntValue;
+import com.huskydreaming.husbandry.core.storage.tree.StringValue;
 import com.huskydreaming.husbandry.core.storage.tree.TreeValue;
 import java.util.HashMap;
 import java.util.List;
@@ -35,8 +38,9 @@ class LivestockFormatTest {
     void writesTheDesignedLayout() {
         var tree = LivestockFormat.write(Samples.bramble());
 
-        assertThat(tree.getInt("version")).isEqualTo(1);
+        assertThat(tree.getInt("version")).isEqualTo(2);
         assertThat(tree.getString("species")).isEqualTo("sheep");
+        assertThat(tree.getString("sex")).isEqualTo("female");
         assertThat(tree.getInt("generation")).isEqualTo(2);
         var genome = tree.getTree("genome");
         assertThat(genome.getIntList("size")).containsExactly(5, 3);
@@ -54,6 +58,36 @@ class LivestockFormatTest {
 
         assertThat(tree.has("id")).isFalse();
         assertThat(LivestockFormat.read(twin, tree).id()).isEqualTo(twin);
+    }
+
+    @Test
+    void readsBackARam() {
+        var ram = Samples.founder(Samples.OLD_TOM, Sex.MALE);
+
+        assertThat(LivestockFormat.read(Samples.OLD_TOM, LivestockFormat.write(ram))).isEqualTo(ram);
+    }
+
+    @Test
+    void animalsSavedBeforeSexesGetTheSexTheirDataSays() {
+        var plain = Samples.founder(Samples.OLD_TOM).toBuilder().genome(Genome.EMPTY).build();
+        var entries = new HashMap<>(LivestockFormat.write(plain).entries());
+        entries.put("version", new IntValue(1));
+        entries.remove("sex");
+
+        var read = LivestockFormat.read(Samples.OLD_TOM, new DataTree(entries));
+
+        assertThat(read.sex()).isEqualTo(LegacySex.of(Samples.OLD_TOM, "sheep", Genome.EMPTY));
+        assertThat(read.toBuilder().sex(plain.sex()).build()).isEqualTo(plain);
+    }
+
+    @Test
+    void refusesASexThatIsntOne() {
+        var entries = new HashMap<>(LivestockFormat.write(Samples.bramble()).entries());
+        entries.put("sex", new StringValue("unknown"));
+
+        assertThatThrownBy(() -> LivestockFormat.read(Samples.BRAMBLE, new DataTree(entries)))
+                .isInstanceOf(CorruptDataException.class)
+                .hasMessageContaining("unknown");
     }
 
     @Test

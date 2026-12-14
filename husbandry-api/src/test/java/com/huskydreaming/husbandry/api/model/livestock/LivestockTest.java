@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.api.model.livestock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import com.huskydreaming.husbandry.api.model.Samples;
 import java.util.Set;
@@ -20,6 +21,12 @@ class LivestockTest {
     void bredAnimalsAreGenerationOneOrLater() {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> Samples.bramble().toBuilder().generation(0).build());
+    }
+
+    @Test
+    void everyAnimalHasASex() {
+        assertThatNullPointerException()
+                .isThrownBy(() -> Samples.founder(UUID.randomUUID()).toBuilder().sex(null).build());
     }
 
     @Test

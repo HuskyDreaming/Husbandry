@@ -25,7 +25,7 @@ class MigrationsTest {
         Database.connect(settings, folder).close();
 
         try (var database = Database.connect(settings, folder)) {
-            assertThat(versions(database)).containsExactly(1);
+            assertThat(versions(database)).containsExactly(1, 2);
         }
     }
 
@@ -44,7 +44,7 @@ class MigrationsTest {
         }
 
         try (var database = Database.connect(settings, folder)) {
-            assertThat(versions(database)).containsExactly(1);
+            assertThat(versions(database)).containsExactly(1, 2);
         }
     }
 

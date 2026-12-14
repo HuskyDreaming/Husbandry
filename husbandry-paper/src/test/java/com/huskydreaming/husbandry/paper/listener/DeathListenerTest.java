@@ -4,7 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
+import com.huskydreaming.husbandry.paper.TestAnimals;
+import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -81,8 +85,12 @@ class DeathListenerTest {
 
     /** A sheep in the studbook, because it has had young. */
     private Sheep sheepWithYoung() {
+        var holders = new PaperHolders(new PdcTrees(plugin));
         var ewe = spawnSheep();
-        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, spawnSheep(), null, null, 0));
+        var ram = spawnSheep();
+        TestAnimals.sex(holders, ewe, Sex.FEMALE);
+        TestAnimals.sex(holders, ram, Sex.MALE);
+        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, ram, null, null, 0));
         return ewe;
     }
 

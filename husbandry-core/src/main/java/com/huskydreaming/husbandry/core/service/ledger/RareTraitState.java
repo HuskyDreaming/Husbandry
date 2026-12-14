@@ -8,17 +8,17 @@ public enum RareTraitState {
     /** It doesn't carry the trait. The Ledger says nothing. */
     NONE,
 
-    /** It carries one hidden copy, so its young may show the trait. */
+    /** It carries a hidden copy on one of its two X or Z chromosomes, so its young may show the trait. */
     CARRIED,
 
-    /** It has two copies, so the trait shows. */
+    /** Every X or Z chromosome it has carries the trait, so the trait shows. */
     SHOWN;
 
-    /** The state for this many copies of the trait's gene. */
-    public static RareTraitState of(int copies) {
-        if (copies >= Genome.SHOWS) {
+    /** The state of the rare trait in this genome, for an animal with this many X or Z chromosomes. */
+    public static RareTraitState of(Genome genome, String rareTrait, int chromosomes) {
+        if (genome.shows(rareTrait, chromosomes)) {
             return SHOWN;
         }
-        return copies >= Genome.CARRIER ? CARRIED : NONE;
+        return genome.carries(rareTrait) ? CARRIED : NONE;
     }
 }

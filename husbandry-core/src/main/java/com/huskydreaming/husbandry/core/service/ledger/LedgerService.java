@@ -1,5 +1,6 @@
 package com.huskydreaming.husbandry.core.service.ledger;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.FounderOrigin;
@@ -57,17 +58,29 @@ public final class LedgerService {
         var grades = new EnumMap<Trait, Integer>(Trait.class);
         animal.genome().traits().forEach((trait, gene) -> grades.put(trait, gene.grade()));
         var rareTrait = species.rareTrait();
-        var state = RareTraitState.of(animal.genome().copiesOf(rareTrait));
+        var state = RareTraitState.of(animal.genome(), rareTrait, species.chromosomes().copies(animal.sex()));
         return switch (animal.origin()) {
-            case FounderOrigin _ -> new AnimalPage(animal.id(), name, species.id(), animal.generation(), grades,
-                    null, null, rareTrait, state);
+            case FounderOrigin _ -> new AnimalPage(animal.id(), name, species.id(), animal.sex(),
+                    animal.generation(), grades, null, null, rareTrait, state);
             case BredOrigin bred -> {
                 var entries = parents.stream()
                         .collect(Collectors.toMap(StudbookEntry::id, Function.identity()));
-                yield new AnimalPage(animal.id(), name, species.id(), animal.generation(), grades,
-                        parent(bred.mother(), entries), parent(bred.father(), entries), rareTrait, state);
+                var mother = bred.mother();
+                var father = bred.father();
+                // Animals bred before Husbandry 0.6.0 have their parents in the order the game gave them.
+                if (is(entries, mother, Sex.MALE) && is(entries, father, Sex.FEMALE)) {
+                    mother = bred.father();
+                    father = bred.mother();
+                }
+                yield new AnimalPage(animal.id(), name, species.id(), animal.sex(), animal.generation(), grades,
+                        parent(mother, entries), parent(father, entries), rareTrait, state);
             }
         };
+    }
+
+    private static boolean is(Map<UUID, StudbookEntry> entries, UUID id, Sex sex) {
+        var entry = entries.get(id);
+        return entry != null && entry.animal().sex() == sex;
     }
 
     private static Parent parent(UUID id, Map<UUID, StudbookEntry> entries) {

@@ -2,6 +2,8 @@ package com.huskydreaming.husbandry.core.genetics;
 
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.api.model.genetics.SexChromosomes;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
 import java.util.EnumSet;
@@ -16,8 +18,10 @@ import lombok.RequiredArgsConstructor;
  * <p>Each parent passes on one of its two copies of every gene, picked at random. So a strong copy hidden behind a weak
  * one can turn up again in the young, and two parents that are strong in both copies always have strong young.
  *
- * <p>A rare trait is recessive: it only shows in an animal with two copies, one from each parent. Two carriers have
- * young that show it about one time in four.
+ * <p>A rare trait is on the X or Z chromosome (see {@link SexChromosomes}). Every young gets one of the X or Z
+ * chromosomes of the parent that has two. Young of the sex with two also get the other parent's only one, while young
+ * of the sex with one get its Y or W instead. So a mammal mother that carries the trait has sons that show it half the
+ * time, and daughters that only show it when their father shows it too.
  */
 @RequiredArgsConstructor
 public final class Inheritance {
@@ -29,23 +33,31 @@ public final class Inheritance {
     private final GeneticsRules rules;
     private final RandomGenerator random;
 
-    /** Random genes for an animal with no known parents. A founder may carry the rare trait, but never shows it. */
-    public Genome founder(Species species) {
+    /** A sex for a newborn or a founder: female half the time and male the other half. */
+    public Sex sex() {
+        return random.nextBoolean() ? Sex.FEMALE : Sex.MALE;
+    }
+
+    /**
+     * Random genes for an animal with no known parents. A founder may carry the rare trait, but never shows it, so only
+     * founders of the sex with two X or Z chromosomes can carry it.
+     */
+    public Genome founder(Species species, Sex sex) {
         var genome = Genome.builder();
         for (var trait : Species.TRAITS) {
             genome.trait(trait, GenePair.of(founderCopy(), founderCopy()));
         }
-        if (chance(rules.founderCarrierChance())) {
-            genome.rareTrait(species.rareTrait(), Genome.CARRIER);
+        if (species.chromosomes().copies(sex) == 2 && chance(rules.founderCarrierChance())) {
+            genome.rareTrait(species.rareTrait(), Genome.ONE_COPY);
         }
         return genome.build();
     }
 
     /**
-     * Genes for the young of these parents. A trait only one parent has gets a founder's copy from the other, so data
-     * saved before a trait existed still breeds.
+     * Genes for the young of these parents, which is of this sex. A trait only one parent has gets a founder's copy
+     * from the other, so data saved before a trait existed still breeds.
      */
-    public Genome childOf(Genome mother, Genome father, Kinship kinship) {
+    public Genome childOf(Species species, Genome mother, Genome father, Sex sex, Kinship kinship) {
         var kinPenalty = switch (kinship) {
             case NONE -> 0.0;
             case DISTANT -> rules.distantKinPenalty();
@@ -55,8 +67,16 @@ public final class Inheritance {
         for (var trait : traitsOf(mother, father)) {
             child.trait(trait, GenePair.of(inherit(mother, trait, kinPenalty), inherit(father, trait, kinPenalty)));
         }
+        var chromosomes = species.chromosomes();
+        boolean motherHasTwo = chromosomes.copies(Sex.FEMALE) == 2;
+        var withTwo = motherHasTwo ? mother : father;
+        var withOne = motherHasTwo ? father : mother;
         for (var rareTrait : rareTraitsOf(mother, father)) {
-            int copies = passRareCopy(mother.copiesOf(rareTrait)) + passRareCopy(father.copiesOf(rareTrait));
+            int copies = passRareCopy(withTwo.copiesOf(rareTrait));
+            if (chromosomes.copies(sex) == 2) {
+                // The other parent's only X or Z, which carries the trait or doesn't: one copy at most.
+                copies += Math.min(withOne.copiesOf(rareTrait), 1);
+            }
             if (copies > 0) {
                 child.rareTrait(rareTrait, copies);
             }
@@ -77,11 +97,11 @@ public final class Inheritance {
         return Math.clamp(copy, GenePair.MIN_GRADE, GenePair.MAX_GRADE);
     }
 
-    /** One copy from a parent with this many copies: never with none, half the time with one, always with two. */
+    /** One of two X or Z chromosomes, from a parent with this many copies on them: none, one or both. */
     private int passRareCopy(int copies) {
         return switch (copies) {
             case 0 -> 0;
-            case Genome.CARRIER -> random.nextBoolean() ? 1 : 0;
+            case Genome.ONE_COPY -> random.nextBoolean() ? 1 : 0;
             default -> 1;
         };
     }

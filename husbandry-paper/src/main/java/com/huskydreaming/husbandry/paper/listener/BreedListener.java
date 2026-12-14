@@ -4,16 +4,22 @@ import com.huskydreaming.husbandry.core.service.breeding.BreedingService;
 import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
+import com.huskydreaming.husbandry.paper.text.AnimalNouns;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.plugin.Plugin;
 
-/** Gives newborns their family and genes, and gives the parents the wait their Fertility trait says. */
+/**
+ * Lets only a female and a male have young, gives newborns their family and genes, and gives the parents the wait
+ * their Fertility trait says.
+ */
 @RequiredArgsConstructor
 public final class BreedListener implements Listener {
 
@@ -22,6 +28,23 @@ public final class BreedListener implements Listener {
     private final EffectService effects;
     private final AnimalSizes sizes;
     private final PaperHolders holders;
+
+    /**
+     * Calls off a birth between two females or two males. The game then ends both animals' love mode, with no wait
+     * before they can be fed again, and the player who fed them is told why.
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onPair(EntityBreedEvent event) {
+        var first = holders.animal(event.getMother());
+        breeding.sharedSex(first, holders.animal(event.getFather())).ifPresent(sex -> {
+            event.setCancelled(true);
+            if (event.getBreeder() instanceof Player player) {
+                var message = Component.text("Two " + AnimalNouns.plural(first.species(), sex) + " can't have young.");
+                // On Folia the player may be in another region, so the message goes out on the player's own thread.
+                player.getScheduler().run(plugin, _ -> player.sendActionBar(message), null);
+            }
+        });
+    }
 
     /**
      * Runs last, after every other plugin has had its say, so a birth another plugin cancels is never recorded. The

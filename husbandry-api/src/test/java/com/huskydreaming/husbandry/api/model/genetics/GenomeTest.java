@@ -21,14 +21,16 @@ class GenomeTest {
     }
 
     @Test
-    void oneRareCopyIsHiddenAndTwoShow() {
-        var carrier = Samples.sheepGenome();
-        var shows = carrier.toBuilder().rareTrait("golden_fleece", Genome.SHOWS).build();
+    void aRareTraitShowsWhenEveryXOrZChromosomeCarriesIt() {
+        var oneCopy = Samples.sheepGenome();
+        var twoCopies = oneCopy.toBuilder().rareTrait("golden_fleece", Genome.TWO_COPIES).build();
 
-        assertThat(carrier.carries("golden_fleece")).isTrue();
-        assertThat(carrier.shows("golden_fleece")).isFalse();
-        assertThat(shows.shows("golden_fleece")).isTrue();
-        assertThat(carrier.carries("albino")).isFalse();
+        assertThat(oneCopy.carries("golden_fleece")).isTrue();
+        assertThat(oneCopy.shows("golden_fleece", 2)).isFalse();
+        assertThat(oneCopy.shows("golden_fleece", 1)).isTrue();
+        assertThat(twoCopies.shows("golden_fleece", 2)).isTrue();
+        assertThat(oneCopy.carries("albino")).isFalse();
+        assertThat(oneCopy.shows("albino", 1)).isFalse();
     }
 
     @Test

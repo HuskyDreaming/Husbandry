@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.ledger;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
@@ -62,13 +63,14 @@ class LedgerListenerTest {
     @Test
     void readingASheepOpensItsPage() {
         var sheep = spawn(Sheep.class);
+        TestAnimals.sex(holders, sheep, Sex.FEMALE);
         sheep.customName(Component.text("Bramble"));
         reader.getInventory().setItemInMainHand(ledgerItem.create());
 
         var event = rightClick(sheep, EquipmentSlot.HAND);
 
         assertThat(event.isCancelled()).isTrue();
-        assertThat(page(awaitBook())).startsWith("Bramble\nSheep · Founder");
+        assertThat(page(awaitBook())).startsWith("Bramble ♀\nSheep · Founder");
         assertThat(livestock.find(holders.animal(sheep))).isPresent();
     }
 
@@ -87,12 +89,13 @@ class LedgerListenerTest {
     @Test
     void theLedgerWorksFromTheOffHand() {
         var sheep = spawn(Sheep.class);
+        TestAnimals.sex(holders, sheep, Sex.MALE);
         reader.getInventory().setItemInOffHand(ledgerItem.create());
 
         var event = rightClick(sheep, EquipmentSlot.OFF_HAND);
 
         assertThat(event.isCancelled()).isTrue();
-        assertThat(page(awaitBook())).startsWith("Sheep\nFounder");
+        assertThat(page(awaitBook())).startsWith("Sheep ♂\nFounder");
     }
 
     @Test

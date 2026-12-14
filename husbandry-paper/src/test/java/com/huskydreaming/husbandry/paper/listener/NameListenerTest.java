@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.paper.listener;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.paper.HusbandryPlugin;
 import com.huskydreaming.husbandry.paper.TestAnimals;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
@@ -80,8 +81,12 @@ class NameListenerTest {
 
     /** A sheep in the studbook, because it has had young. */
     private Sheep trackedSheep() {
+        var holders = new PaperHolders(new PdcTrees(plugin));
         var ewe = spawnSheep();
-        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, spawnSheep(), null, null, 0));
+        var ram = spawnSheep();
+        TestAnimals.sex(holders, ewe, Sex.FEMALE);
+        TestAnimals.sex(holders, ram, Sex.MALE);
+        server.getPluginManager().callEvent(new EntityBreedEvent(spawnSheep(), ewe, ram, null, null, 0));
         return ewe;
     }
 

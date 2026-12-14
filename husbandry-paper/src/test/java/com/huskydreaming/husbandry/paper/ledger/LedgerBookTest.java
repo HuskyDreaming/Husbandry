@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.ledger;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.api.model.Samples;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
 import com.huskydreaming.husbandry.core.service.ledger.Parent;
@@ -19,12 +20,12 @@ class LedgerBookTest {
 
     @Test
     void aBredAnimalsPageShowsItsStarsAndParents() {
-        var page = new AnimalPage(Samples.BRAMBLE, "Bramble", "sheep", 2, GRADES,
+        var page = new AnimalPage(Samples.BRAMBLE, "Bramble", "sheep", Sex.FEMALE, 2, GRADES,
                 new Parent(Samples.DAISY, "Daisy", true), new Parent(Samples.OLD_TOM, "Old Tom", false),
                 "golden_fleece", RareTraitState.CARRIED);
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
-                Bramble
+                Bramble ♀
                 Sheep · Generation 2
 
                 Size ★★★★☆
@@ -39,11 +40,11 @@ class LedgerBookTest {
 
     @Test
     void anUnnamedFounderIsCalledByItsSpecies() {
-        var page = new AnimalPage(UUID.randomUUID(), null, "cow", 0, GRADES, null, null, "rich_milk",
+        var page = new AnimalPage(UUID.randomUUID(), null, "cow", Sex.MALE, 0, GRADES, null, null, "rich_milk",
                 RareTraitState.SHOWN);
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
-                Cow
+                Cow ♂
                 Founder
 
                 Size ★★★★☆
@@ -57,12 +58,12 @@ class LedgerBookTest {
 
     @Test
     void unnamedParentsAndNoRareTrait() {
-        var page = new AnimalPage(UUID.randomUUID(), "Cluck", "chicken", 1, Map.of(Trait.SIZE, 1),
+        var page = new AnimalPage(UUID.randomUUID(), "Cluck", "chicken", Sex.FEMALE, 1, Map.of(Trait.SIZE, 1),
                 new Parent(UUID.randomUUID(), null, true), new Parent(UUID.randomUUID(), null, false),
                 "double_yolk", RareTraitState.NONE);
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
-                Cluck
+                Cluck ♀
                 Chicken · Generation 1
 
                 Size ★☆☆☆☆
@@ -75,7 +76,7 @@ class LedgerBookTest {
 
     @Test
     void theBookIsTheFarmersLedger() {
-        var page = new AnimalPage(UUID.randomUUID(), null, "pig", 0, GRADES, null, null, "truffle_snout",
+        var page = new AnimalPage(UUID.randomUUID(), null, "pig", Sex.MALE, 0, GRADES, null, null, "truffle_snout",
                 RareTraitState.NONE);
 
         var book = LedgerBook.render(page);

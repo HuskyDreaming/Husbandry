@@ -29,7 +29,7 @@ import lombok.experimental.UtilityClass;
 class Migrations {
 
     /** Every schema version, oldest first. The first is version 1. */
-    static final List<String> VERSIONS = List.of("create_studbook");
+    static final List<String> VERSIONS = List.of("create_studbook", "add_sex");
 
     static final String HISTORY = "schema_history";
 

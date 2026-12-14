@@ -93,10 +93,12 @@ public final class LivestockService {
     }
 
     private Livestock addFounder(AnimalHolder animal, Species species) {
+        var sex = inheritance.sex();
         var founder = Livestock.builder()
                 .id(animal.id())
                 .species(species.id())
-                .genome(inheritance.founder(species))
+                .sex(sex)
+                .genome(inheritance.founder(species, sex))
                 .origin(Origin.FOUNDER)
                 .generation(0)
                 .bornAt(clock.instant())

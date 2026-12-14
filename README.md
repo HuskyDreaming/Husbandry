@@ -35,11 +35,16 @@ Two and four stars fall in between. Even the biggest cow, sheep or pig still wal
 copies at random. A great copy can hide behind a weak one and turn up again generations later. Now and then a copy
 shifts a grade up or down, so a patient breeder can end up with better animals than any they started with.
 
+**It takes a female and a male.** Every animal is one or the other, half and half. Two ewes or two rams fed together
+show hearts but have no lamb, and the player who fed them is told why.
+
 **Breeding relatives costs you.** The young of siblings, or of a parent and its own young, often come out a grade
 weaker. Cousins and other distant kin are less risky, but not free.
 
-**Every species has a rare trait.** About one in ten of the animals already in your world secretly carries it. It only
-shows in an animal that gets a copy from both parents, so bringing it out takes careful breeding.
+**Every species has a rare trait**, carried on the X chromosome, or the Z for chickens. About one in ten of the
+females already in your world secretly carries it (roosters, for chickens). Males have only one X, so a carrier's sons
+show the trait half the time, while her daughters need it from both parents. Chickens are the other way round: hens
+show it from one copy, and roosters carry it hidden.
 
 | Animal  | Rare trait    |
 |---------|---------------|
@@ -62,7 +67,7 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
 Right-click an animal with the Ledger to open its page:
 
-- its name, and its generation (or *Founder* if its parents are unknown)
+- its name, ♂ or ♀, and its generation (or *Founder* if its parents are unknown)
 - a star grade for each trait
 - its mother and father by name, marked *(died)* if they're gone
 - **✦ Carries a hidden trait** if it carries its species' rare trait, or the trait's name once it shows
@@ -72,7 +77,6 @@ Players only ever see stars and names, never the genes behind them.
 ## Coming next
 
 - Rare traits with effects of their own.
-- Male and female animals, with chromosomes behind them.
 - Seeds with their own strains, soil that wears out and recovers, and animal mood, all in the Ledger.
 
 ## Installing

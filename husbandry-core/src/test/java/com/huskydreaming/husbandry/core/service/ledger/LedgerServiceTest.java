@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
@@ -14,6 +16,7 @@ import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.TestCores;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -31,13 +34,14 @@ class LedgerServiceTest {
     @Test
     void aPageShowsStarsGenerationAndParents() {
         core.studbook().register(Samples.founder(Samples.DAISY), "Daisy");
-        core.studbook().register(Samples.founder(Samples.OLD_TOM), "Old Tom");
+        core.studbook().register(Samples.founder(Samples.OLD_TOM, Sex.MALE), "Old Tom");
         var bramble = tracked(Samples.bramble()).name("Bramble");
 
         var page = ledger.read(bramble).join();
 
         assertThat(page.name()).isEqualTo("Bramble");
         assertThat(page.species()).isEqualTo("sheep");
+        assertThat(page.sex()).isEqualTo(Sex.FEMALE);
         assertThat(page.generation()).isEqualTo(2);
         assertThat(page.founder()).isFalse();
         assertThat(page.grades()).isEqualTo(Map.of(Trait.SIZE, 4, Trait.YIELD, 3, Trait.FERTILITY, 5));
@@ -45,6 +49,21 @@ class LedgerServiceTest {
         assertThat(page.father()).isEqualTo(new Parent(Samples.OLD_TOM, "Old Tom", true));
         assertThat(page.rareTrait()).isEqualTo("golden_fleece");
         assertThat(page.rareTraitState()).isEqualTo(RareTraitState.CARRIED);
+    }
+
+    @Test
+    void parentsBredBeforeSexesAreShownByTheirSex() {
+        // Before Husbandry 0.6.0, the game's order put Old Tom down as the mother and Daisy as the father.
+        var bredBeforeSexes = Samples.bramble().toBuilder()
+                .origin(new BredOrigin(Samples.OLD_TOM, Samples.DAISY, Set.of()))
+                .build();
+        core.studbook().register(Samples.founder(Samples.DAISY), "Daisy");
+        core.studbook().register(Samples.founder(Samples.OLD_TOM, Sex.MALE), "Old Tom");
+
+        var page = ledger.read(tracked(bredBeforeSexes)).join();
+
+        assertThat(page.mother().name()).isEqualTo("Daisy");
+        assertThat(page.father().name()).isEqualTo("Old Tom");
     }
 
     @Test
@@ -100,9 +119,16 @@ class LedgerServiceTest {
     }
 
     @Test
+    void aRamShowsTheRareTraitFromOneCopy() {
+        var ram = Samples.founder(UUID.randomUUID(), Sex.MALE);
+
+        assertThat(ledger.read(tracked(ram)).join().rareTraitState()).isEqualTo(RareTraitState.SHOWN);
+    }
+
+    @Test
     void aRareTraitWithTwoCopiesShows() {
         var shows = Samples.founder(UUID.randomUUID()).toBuilder()
-                .genome(Samples.sheepGenome().toBuilder().rareTrait("golden_fleece", Genome.SHOWS).build())
+                .genome(Samples.sheepGenome().toBuilder().rareTrait("golden_fleece", Genome.TWO_COPIES).build())
                 .build();
 
         assertThat(ledger.read(tracked(shows)).join().rareTraitState()).isEqualTo(RareTraitState.SHOWN);
@@ -118,10 +144,14 @@ class LedgerServiceTest {
     }
 
     @Test
-    void rareTraitStatesFollowTheCopies() {
-        assertThat(RareTraitState.of(0)).isEqualTo(RareTraitState.NONE);
-        assertThat(RareTraitState.of(Genome.CARRIER)).isEqualTo(RareTraitState.CARRIED);
-        assertThat(RareTraitState.of(Genome.SHOWS)).isEqualTo(RareTraitState.SHOWN);
+    void rareTraitStatesFollowTheCopiesAndChromosomes() {
+        var oneCopy = Samples.sheepGenome();
+        var twoCopies = oneCopy.toBuilder().rareTrait("golden_fleece", Genome.TWO_COPIES).build();
+
+        assertThat(RareTraitState.of(Genome.EMPTY, "golden_fleece", 2)).isEqualTo(RareTraitState.NONE);
+        assertThat(RareTraitState.of(oneCopy, "golden_fleece", 2)).isEqualTo(RareTraitState.CARRIED);
+        assertThat(RareTraitState.of(oneCopy, "golden_fleece", 1)).isEqualTo(RareTraitState.SHOWN);
+        assertThat(RareTraitState.of(twoCopies, "golden_fleece", 2)).isEqualTo(RareTraitState.SHOWN);
     }
 
     private MemoryHolder tracked(Livestock animal) {

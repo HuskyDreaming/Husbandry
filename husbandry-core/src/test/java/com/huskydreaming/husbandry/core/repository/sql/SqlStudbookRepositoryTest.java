@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.huskydreaming.husbandry.api.model.Samples;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
@@ -16,6 +17,7 @@ import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,6 +107,24 @@ class SqlStudbookRepositoryTest {
         assertThat(studbook.findChildren(Samples.GRANDMOTHER)).extracting(StudbookEntry::id)
                 .containsExactly(Samples.DAISY);
         assertThat(countRows(database)).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @EnumSource(DatabaseType.class)
+    void anAnimalRecordedBeforeSexesGetsTheSexItsRowSays(DatabaseType type) {
+        var database = connect(TestDatabases.settings(type, folder));
+        var studbook = studbook(database);
+        var oldTom = "00000000-0000-4000-8000-000000000003";
+        database.execute(connection -> {
+            try (var statement = connection.createStatement()) {
+                statement.execute("INSERT INTO " + database.table(StudbookRow.TABLE)
+                        + " (id, species, generation, born_at, genome)"
+                        + " VALUES ('" + oldTom + "', 'sheep', 0, 0, 'size=3/3')");
+            }
+        });
+
+        assertThat(studbook.find(UUID.fromString(oldTom)))
+                .hasValueSatisfying(entry -> assertThat(entry.animal().sex()).isEqualTo(Sex.MALE));
     }
 
     @ParameterizedTest

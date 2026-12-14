@@ -19,6 +19,31 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.6.0] - 2026-12-14
+
+### Added
+
+- Every animal is female or male, for life, and half of all animals are each. It takes one of each to have young: two
+  ewes or two rams fed together show hearts but have no lamb, and the player who fed them is told, such as "Two rams
+  can't have young." They can be fed again straight away. Milk and eggs stay as they were: every cow still gives milk
+  and every chicken still lays.
+- Sex chromosomes, hidden like genes: mammals are XX or XY, and chickens ZZ or ZW. A species' rare trait is on the X,
+  or the Z for chickens. An animal with one X shows the trait from a single copy, while one with two needs it on both
+  and otherwise carries it hidden. So a carrier ewe's ram lambs show it half the time, and with chickens it is the
+  hens that show it and the roosters that carry it.
+- The Ledger shows ♂ or ♀ after an animal's name.
+
+### Changed
+
+- A newborn's mother is always the female and its father the male, not whichever the game named first. The Ledger
+  shows the parents of animals bred before this version the same way.
+- Only wild females, or roosters for chickens, can carry a rare trait, so a founder still never shows one.
+- Animals from before this version get a sex the first time Husbandry reads them. It comes from the animal's id, so it
+  is always the same, and an animal that carries a rare trait gets the sex that keeps it hidden, so its Ledger page
+  doesn't change.
+- Animal data is now stored in format version 2, and the studbook's database gets a `sex` column (schema 2). Husbandry
+  0.5 can't use a database once 0.6.0 has updated it.
+
 ## [0.5.1] - 2026-12-14
 
 ### Fixed

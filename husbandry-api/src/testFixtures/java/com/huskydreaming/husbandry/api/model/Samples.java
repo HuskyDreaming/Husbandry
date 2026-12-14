@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.api.model;
 import com.huskydreaming.husbandry.api.model.crop.CropStrain;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
@@ -40,14 +41,21 @@ public final class Samples {
                 .trait(Trait.SIZE, GenePair.of(5, 3))
                 .trait(Trait.YIELD, GenePair.of(4, 2))
                 .trait(Trait.FERTILITY, GenePair.of(5, 5))
-                .rareTrait("golden_fleece", Genome.CARRIER)
+                .rareTrait("golden_fleece", Genome.ONE_COPY)
                 .build();
     }
 
+    /** A ewe that secretly carries golden fleece, as {@link #sheepGenome()}. */
     public static Livestock founder(UUID id) {
+        return founder(id, Sex.FEMALE);
+    }
+
+    /** A founder sheep of this sex. A ram shows the golden fleece its genome carries, having only one X chromosome. */
+    public static Livestock founder(UUID id, Sex sex) {
         return Livestock.builder()
                 .id(id)
                 .species("sheep")
+                .sex(sex)
                 .genome(sheepGenome())
                 .origin(Origin.FOUNDER)
                 .generation(0)

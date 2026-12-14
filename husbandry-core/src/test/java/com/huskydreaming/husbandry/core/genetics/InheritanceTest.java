@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.api.model.genetics.SexChromosomes;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
 import com.huskydreaming.husbandry.core.TestCores;
@@ -14,7 +16,8 @@ import org.junit.jupiter.api.Test;
 /** Inheritance with seeded randomness, so the counts below are the same on every run. */
 class InheritanceTest {
 
-    private static final Species SHEEP = new Species("sheep", "golden_fleece");
+    private static final Species SHEEP = new Species("sheep", "golden_fleece", SexChromosomes.XY);
+    private static final Species CHICKEN = new Species("chicken", "double_yolk", SexChromosomes.ZW);
     private static final int LITTERS = 4000;
 
     @Test
@@ -23,7 +26,7 @@ class InheritanceTest {
         var fromMother = new HashSet<Integer>();
 
         for (int litter = 0; litter < 200; litter++) {
-            var size = sizeOf(inheritance.childOf(size(5, 3), size(2, 2), Kinship.NONE));
+            var size = sizeOf(lamb(inheritance, size(5, 3), size(2, 2), Kinship.NONE));
             fromMother.add(size.first());
             assertThat(size.second()).isEqualTo(2);
         }
@@ -36,7 +39,7 @@ class InheritanceTest {
         var inheritance = inheritance(TestCores.NO_CHANCE);
 
         for (int litter = 0; litter < 100; litter++) {
-            assertThat(sizeOf(inheritance.childOf(size(5, 5), size(5, 5), Kinship.NONE))).isEqualTo(GenePair.of(5, 5));
+            assertThat(sizeOf(lamb(inheritance, size(5, 5), size(5, 5), Kinship.NONE))).isEqualTo(GenePair.of(5, 5));
         }
     }
 
@@ -44,9 +47,9 @@ class InheritanceTest {
     void youngOfRelatedParentsLoseGrades() {
         var inheritance = inheritance(TestCores.NO_CHANCE.withCloseKinPenalty(1));
 
-        assertThat(sizeOf(inheritance.childOf(size(5, 5), size(5, 5), Kinship.CLOSE))).isEqualTo(GenePair.of(4, 4));
-        assertThat(sizeOf(inheritance.childOf(size(5, 5), size(5, 5), Kinship.NONE))).isEqualTo(GenePair.of(5, 5));
-        assertThat(sizeOf(inheritance.childOf(size(1, 1), size(1, 1), Kinship.CLOSE))).isEqualTo(GenePair.of(1, 1));
+        assertThat(sizeOf(lamb(inheritance, size(5, 5), size(5, 5), Kinship.CLOSE))).isEqualTo(GenePair.of(4, 4));
+        assertThat(sizeOf(lamb(inheritance, size(5, 5), size(5, 5), Kinship.NONE))).isEqualTo(GenePair.of(5, 5));
+        assertThat(sizeOf(lamb(inheritance, size(1, 1), size(1, 1), Kinship.CLOSE))).isEqualTo(GenePair.of(1, 1));
     }
 
     @Test
@@ -55,7 +58,7 @@ class InheritanceTest {
         var copies = new HashSet<Integer>();
 
         for (int litter = 0; litter < 200; litter++) {
-            var size = sizeOf(inheritance.childOf(size(3, 3), size(3, 3), Kinship.NONE));
+            var size = sizeOf(lamb(inheritance, size(3, 3), size(3, 3), Kinship.NONE));
             copies.add(size.first());
             copies.add(size.second());
         }
@@ -64,49 +67,107 @@ class InheritanceTest {
     }
 
     @Test
-    void aboutOneInFourYoungOfTwoCarriersShowTheRareTrait() {
-        var inheritance = inheritance(TestCores.NO_CHANCE);
-        var carrier = size(3, 3).toBuilder().rareTrait("golden_fleece", Genome.CARRIER).build();
-        int shows = 0;
-        int carries = 0;
-
-        for (int litter = 0; litter < LITTERS; litter++) {
-            var young = inheritance.childOf(carrier, carrier, Kinship.NONE);
-            if (young.shows("golden_fleece")) {
-                shows++;
-            } else if (young.carries("golden_fleece")) {
-                carries++;
-            }
-        }
-
-        assertThat(shows / (double) LITTERS).isBetween(0.22, 0.28);
-        assertThat(carries / (double) LITTERS).isBetween(0.47, 0.53);
-    }
-
-    @Test
-    void aParentShowingTheRareTraitAlwaysPassesItOn() {
-        var inheritance = inheritance(TestCores.NO_CHANCE);
-        var shows = size(3, 3).toBuilder().rareTrait("golden_fleece", Genome.SHOWS).build();
-
-        for (int litter = 0; litter < 100; litter++) {
-            assertThat(inheritance.childOf(shows, size(3, 3), Kinship.NONE).copiesOf("golden_fleece"))
-                    .isEqualTo(Genome.CARRIER);
-        }
-    }
-
-    @Test
     void aTraitOnlyOneParentHasIsStillInherited() {
-        var young = inheritance(TestCores.NO_CHANCE).childOf(size(4, 4), Genome.EMPTY, Kinship.NONE);
+        var young = lamb(inheritance(TestCores.NO_CHANCE), size(4, 4), Genome.EMPTY, Kinship.NONE);
 
         assertThat(sizeOf(young).first()).isEqualTo(4);
     }
 
     @Test
-    void foundersHaveEveryTraitAndCanCarryButNeverShowTheRareTrait() {
-        var founder = inheritance(GeneticsRules.DEFAULT.withFounderCarrierChance(1)).founder(SHEEP);
+    void halfOfAllYoungAreFemale() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+        int females = 0;
 
-        assertThat(founder.traits()).containsOnlyKeys(Trait.SIZE, Trait.YIELD, Trait.FERTILITY);
-        assertThat(founder.copiesOf("golden_fleece")).isEqualTo(Genome.CARRIER);
+        for (int litter = 0; litter < LITTERS; litter++) {
+            females += inheritance.sex() == Sex.FEMALE ? 1 : 0;
+        }
+
+        assertThat(females / (double) LITTERS).isBetween(0.47, 0.53);
+    }
+
+    @Test
+    void aCarrierEwesRamLambsShowTheRareTraitHalfTheTime() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+        int shows = 0;
+
+        for (int litter = 0; litter < LITTERS; litter++) {
+            var ram = inheritance.childOf(SHEEP, carrying(Genome.ONE_COPY), size(3, 3), Sex.MALE, Kinship.NONE);
+            shows += ram.shows("golden_fleece", 1) ? 1 : 0;
+        }
+
+        assertThat(shows / (double) LITTERS).isBetween(0.47, 0.53);
+    }
+
+    @Test
+    void eweLambsOnlyShowTheRareTraitWhenTheirFatherShowsIt() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+        var carrierEwe = carrying(Genome.ONE_COPY);
+        int showsWithAPlainRam = 0;
+        int showsWithAShowingRam = 0;
+        int carriesWithAShowingRam = 0;
+
+        for (int litter = 0; litter < LITTERS; litter++) {
+            var plainRams = inheritance.childOf(SHEEP, carrierEwe, size(3, 3), Sex.FEMALE, Kinship.NONE);
+            showsWithAPlainRam += plainRams.shows("golden_fleece", 2) ? 1 : 0;
+            var showingRams = inheritance.childOf(SHEEP, carrierEwe, carrying(Genome.ONE_COPY), Sex.FEMALE,
+                    Kinship.NONE);
+            showsWithAShowingRam += showingRams.shows("golden_fleece", 2) ? 1 : 0;
+            carriesWithAShowingRam += showingRams.carries("golden_fleece") ? 1 : 0;
+        }
+
+        assertThat(showsWithAPlainRam).isZero();
+        assertThat(showsWithAShowingRam / (double) LITTERS).isBetween(0.47, 0.53);
+        assertThat(carriesWithAShowingRam).isEqualTo(LITTERS);
+    }
+
+    @Test
+    void ramLambsNeverGetTheRareTraitFromTheirFather() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+
+        for (int litter = 0; litter < 100; litter++) {
+            var ram = inheritance.childOf(SHEEP, size(3, 3), carrying(Genome.ONE_COPY), Sex.MALE, Kinship.NONE);
+            assertThat(ram.carries("golden_fleece")).isFalse();
+        }
+    }
+
+    @Test
+    void aEweShowingTheRareTraitPassesItToEveryLamb() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+
+        for (int litter = 0; litter < 100; litter++) {
+            for (var sex : Sex.values()) {
+                var lamb = inheritance.childOf(SHEEP, carrying(Genome.TWO_COPIES), size(3, 3), sex, Kinship.NONE);
+                assertThat(lamb.copiesOf("golden_fleece")).isEqualTo(Genome.ONE_COPY);
+            }
+        }
+    }
+
+    @Test
+    void inChickensItIsTheRoosterThatCarriesItHidden() {
+        var inheritance = inheritance(TestCores.NO_CHANCE);
+        var carrierRooster = size(3, 3).toBuilder().rareTrait("double_yolk", Genome.ONE_COPY).build();
+        int hensShowing = 0;
+
+        for (int litter = 0; litter < LITTERS; litter++) {
+            var hen = inheritance.childOf(CHICKEN, size(3, 3), carrierRooster, Sex.FEMALE, Kinship.NONE);
+            hensShowing += hen.shows("double_yolk", 1) ? 1 : 0;
+            var rooster = inheritance.childOf(CHICKEN, size(3, 3), carrierRooster, Sex.MALE, Kinship.NONE);
+            assertThat(rooster.shows("double_yolk", 2)).isFalse();
+        }
+
+        assertThat(hensShowing / (double) LITTERS).isBetween(0.47, 0.53);
+    }
+
+    @Test
+    void foundersHaveEveryTraitAndCanCarryButNeverShowTheRareTrait() {
+        var inheritance = inheritance(TestCores.NO_CHANCE.withFounderCarrierChance(1));
+
+        var ewe = inheritance.founder(SHEEP, Sex.FEMALE);
+        assertThat(ewe.traits()).containsOnlyKeys(Trait.SIZE, Trait.YIELD, Trait.FERTILITY);
+        assertThat(ewe.copiesOf("golden_fleece")).isEqualTo(Genome.ONE_COPY);
+        assertThat(inheritance.founder(SHEEP, Sex.MALE).carries("golden_fleece")).isFalse();
+        assertThat(inheritance.founder(CHICKEN, Sex.MALE).copiesOf("double_yolk")).isEqualTo(Genome.ONE_COPY);
+        assertThat(inheritance.founder(CHICKEN, Sex.FEMALE).carries("double_yolk")).isFalse();
     }
 
     @Test
@@ -117,7 +178,7 @@ class InheritanceTest {
         long total = 0;
 
         for (int litter = 0; litter < LITTERS; litter++) {
-            for (var gene : inheritance.founder(SHEEP).traits().values()) {
+            for (var gene : inheritance.founder(SHEEP, Sex.FEMALE).traits().values()) {
                 for (int copy : new int[] {gene.first(), gene.second()}) {
                     copies++;
                     total += copy;
@@ -134,8 +195,17 @@ class InheritanceTest {
         return new Inheritance(rules, new SplittableRandom(42));
     }
 
+    /** A ewe lamb of these parents, for traits that don't depend on sex. */
+    private static Genome lamb(Inheritance inheritance, Genome mother, Genome father, Kinship kinship) {
+        return inheritance.childOf(SHEEP, mother, father, Sex.FEMALE, kinship);
+    }
+
     private static Genome size(int first, int second) {
         return Genome.builder().trait(Trait.SIZE, GenePair.of(first, second)).build();
+    }
+
+    private static Genome carrying(int copies) {
+        return size(3, 3).toBuilder().rareTrait("golden_fleece", copies).build();
     }
 
     private static GenePair sizeOf(Genome genome) {

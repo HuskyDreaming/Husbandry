@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper;
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Genome;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
@@ -31,7 +32,13 @@ public final class TestAnimals {
     private TestAnimals() {
     }
 
-    /** Makes Husbandry track the animal as a founder with this many stars in every trait. */
+    /** Makes the animal this sex, keeping the genes it has. */
+    public static void sex(PaperHolders holders, Entity entity, Sex sex) {
+        var animal = holders.animal(entity);
+        LIVESTOCK.save(animal, LIVESTOCK.find(animal).orElseThrow().toBuilder().sex(sex).build());
+    }
+
+    /** Makes Husbandry track the animal as a female founder with this many stars in every trait. */
     public static Livestock track(PaperHolders holders, Entity entity, int grade) {
         var genes = GenePair.of(grade, grade);
         var animal = Samples.founder(entity.getUniqueId()).toBuilder()

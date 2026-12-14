@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.listener;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
@@ -14,7 +15,9 @@ import com.huskydreaming.husbandry.paper.TestAnimals;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import java.util.Set;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
+import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Sheep;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -50,8 +53,8 @@ class BreedListenerTest {
 
     @Test
     void aLambGetsItsFamilyAndEveryoneIsRecorded() {
-        var ewe = spawnSheep();
-        var ram = spawnSheep();
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
         var lamb = spawnSheep();
 
         server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ewe, ram, null, null, 0));
@@ -66,9 +69,54 @@ class BreedListenerTest {
     }
 
     @Test
+    void theEweIsTheMotherWhicheverWayRoundTheGameGivesThem() {
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
+        var lamb = spawnSheep();
+
+        server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ram, ewe, null, null, 0));
+
+        assertThat(livestock.find(holders.animal(lamb)).orElseThrow().origin())
+                .isEqualTo(new BredOrigin(ewe.getUniqueId(), ram.getUniqueId(), Set.of()));
+    }
+
+    @Test
+    void twoRamsCantHaveYoungAndTheFarmerIsToldWhy() {
+        var farmer = server.addPlayer();
+        var ram = spawnSheep(Sex.MALE);
+        var otherRam = spawnSheep(Sex.MALE);
+        var lamb = spawnSheep();
+        var lambsOwnGenes = TestAnimals.genes(holders, lamb);
+        var event = new EntityBreedEvent(lamb, ram, otherRam, farmer, null, 0);
+
+        server.getPluginManager().callEvent(event);
+        server.getScheduler().performOneTick();
+
+        assertThat(event.isCancelled()).isTrue();
+        assertThat(TestAnimals.genes(holders, lamb)).isEqualTo(lambsOwnGenes);
+        assertThat(PlainTextComponentSerializer.plainText().serialize(farmer.nextActionBar()))
+                .isEqualTo("Two rams can't have young.");
+        assertThat(SavedStudbook.stopAndRead(plugin, ram.getUniqueId(), otherRam.getUniqueId())).isEmpty();
+    }
+
+    @Test
+    void twoHensCantHaveYoungEither() {
+        var hen = world.spawn(new Location(world, 0, 64, 0), Chicken.class);
+        var otherHen = world.spawn(new Location(world, 0, 64, 0), Chicken.class);
+        TestAnimals.sex(holders, hen, Sex.FEMALE);
+        TestAnimals.sex(holders, otherHen, Sex.FEMALE);
+        var event = new EntityBreedEvent(world.spawn(new Location(world, 0, 64, 0), Chicken.class), hen, otherHen,
+                null, null, 0);
+
+        server.getPluginManager().callEvent(event);
+
+        assertThat(event.isCancelled()).isTrue();
+    }
+
+    @Test
     void aBirthAnotherPluginCancelledIsLeftAlone() {
-        var ewe = spawnSheep();
-        var ram = spawnSheep();
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
         var lamb = spawnSheep();
         var lambsOwnGenes = TestAnimals.genes(holders, lamb);
         var event = new EntityBreedEvent(lamb, ewe, ram, null, null, 0);
@@ -83,8 +131,8 @@ class BreedListenerTest {
 
     @Test
     void bothParentsJoinTheStudbookWhenTheyHaveYoung() {
-        var ewe = spawnSheep();
-        var ram = spawnSheep();
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
         var lamb = spawnSheep();
 
         server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ewe, ram, null, null, 0));
@@ -95,10 +143,11 @@ class BreedListenerTest {
 
     @Test
     void parentsWaitAsLongAsTheirFertilitySays() {
-        var ewe = spawnSheep();
-        var ram = spawnSheep();
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
         TestAnimals.track(holders, ewe, 5);
         TestAnimals.track(holders, ram, 1);
+        TestAnimals.sex(holders, ram, Sex.MALE);
         // The game starts each parent's 5 minute cooldown right after the event.
         ewe.setAge(6000);
         ram.setAge(6000);
@@ -112,12 +161,13 @@ class BreedListenerTest {
 
     @Test
     void theWholeFamilyGetsItsSize() {
-        var ewe = spawnSheep();
-        var ram = spawnSheep();
+        var ewe = spawnSheep(Sex.FEMALE);
+        var ram = spawnSheep(Sex.MALE);
         var lamb = spawnSheep();
         TestAnimals.canScale(ewe, ram, lamb);
         TestAnimals.track(holders, ewe, 5);
         TestAnimals.track(holders, ram, 1);
+        TestAnimals.sex(holders, ram, Sex.MALE);
 
         server.getPluginManager().callEvent(new EntityBreedEvent(lamb, ewe, ram, null, null, 0));
 
@@ -134,5 +184,11 @@ class BreedListenerTest {
 
     private Sheep spawnSheep() {
         return world.spawn(new Location(world, 0, 64, 0), Sheep.class);
+    }
+
+    private Sheep spawnSheep(Sex sex) {
+        var sheep = spawnSheep();
+        TestAnimals.sex(holders, sheep, sex);
+        return sheep;
     }
 }

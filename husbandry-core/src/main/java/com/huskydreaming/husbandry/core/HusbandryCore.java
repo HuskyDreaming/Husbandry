@@ -51,7 +51,7 @@ public final class HusbandryCore implements AutoCloseable {
         studbook = new StudbookService(new SqlStudbookRepository(database, decoder), background, logger);
         livestock = new LivestockService(settings.species(), new HolderLivestockRepository(decoder), studbook,
                 inheritance, settings.clock());
-        breeding = new BreedingService(livestock, inheritance, settings.clock());
+        breeding = new BreedingService(settings.species(), livestock, inheritance, settings.clock());
         ledger = new LedgerService(settings.species(), livestock, studbook);
         effects = new EffectService(livestock, settings.effects(), settings.random());
     }

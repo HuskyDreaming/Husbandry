@@ -1,6 +1,7 @@
 package com.huskydreaming.husbandry.paper.ledger;
 
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
+import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
@@ -18,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * Draws an animal's page the way players see it: star grades and plain facts, never genes.
  *
  * <pre>
- * Bramble
+ * Bramble ♀
  * Sheep · Generation 3
  *
  * Size ★★★★☆
@@ -42,6 +43,8 @@ public class LedgerBook {
     private static final TextColor STAR = TextColor.color(0xB07800);
     private static final TextColor NO_STAR = NamedTextColor.GRAY;
     private static final TextColor RARE = NamedTextColor.DARK_PURPLE;
+    private static final TextColor FEMALE = TextColor.color(0xA8326E);
+    private static final TextColor MALE = TextColor.color(0x2D5DA1);
 
     public static Book render(AnimalPage page) {
         var text = Component.text()
@@ -68,7 +71,18 @@ public class LedgerBook {
 
     private static Component heading(AnimalPage page) {
         var name = page.name() == null ? speciesName(page.species()) : Component.text(page.name());
-        return name.decorate(TextDecoration.BOLD);
+        return Component.text()
+                .append(name.decorate(TextDecoration.BOLD))
+                .append(Component.text(" "))
+                .append(sex(page.sex()))
+                .build();
+    }
+
+    private static Component sex(Sex sex) {
+        return switch (sex) {
+            case FEMALE -> Component.text("♀", FEMALE);
+            case MALE -> Component.text("♂", MALE);
+        };
     }
 
     private static Component subheading(AnimalPage page) {
