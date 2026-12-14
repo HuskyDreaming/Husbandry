@@ -5,7 +5,10 @@ import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import com.huskydreaming.husbandry.paper.config.DatabaseConfig;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
+import com.huskydreaming.husbandry.paper.effect.DoubleYolks;
 import com.huskydreaming.husbandry.paper.effect.Laying;
+import com.huskydreaming.husbandry.paper.effect.RareTraitRoutines;
+import com.huskydreaming.husbandry.paper.effect.RichMilk;
 import com.huskydreaming.husbandry.paper.ledger.LedgerGuard;
 import com.huskydreaming.husbandry.paper.ledger.LedgerItem;
 import com.huskydreaming.husbandry.paper.ledger.LedgerListener;
@@ -14,6 +17,7 @@ import com.huskydreaming.husbandry.paper.listener.BreedListener;
 import com.huskydreaming.husbandry.paper.listener.DeathListener;
 import com.huskydreaming.husbandry.paper.listener.NameListener;
 import com.huskydreaming.husbandry.paper.listener.ProduceListener;
+import com.huskydreaming.husbandry.paper.listener.RareTraitListener;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.storage.PdcTrees;
 import com.huskydreaming.husbandry.paper.text.Languages;
@@ -56,9 +60,12 @@ public class HusbandryPlugin extends JavaPlugin {
         events.registerEvents(new NameListener(core.livestock(), holders), this);
         events.registerEvents(new LedgerListener(this, ledgerItem, core.ledger(), sizes, holders), this);
         events.registerEvents(new LedgerGuard(ledgerItem), this);
-        var arrivals = new ArrivalListener(core.livestock(), sizes, new Laying(core.effects()), holders);
+        var richMilk = new RichMilk(core.rareTraits());
+        var routines = new RareTraitRoutines(this, core.rareTraits(), holders);
+        var arrivals = new ArrivalListener(core.livestock(), sizes, new Laying(core.effects()), routines, holders);
         events.registerEvents(arrivals, this);
-        events.registerEvents(new ProduceListener(this, core.effects(), holders), this);
+        events.registerEvents(new ProduceListener(this, core.effects(), richMilk, holders), this);
+        events.registerEvents(new RareTraitListener(core.rareTraits(), richMilk, new DoubleYolks(this), holders), this);
         // Folia loads no chunks before plugins start, and has no main thread to walk the worlds from.
         if (!isFolia()) {
             arrivals.welcome(getServer().getWorlds());

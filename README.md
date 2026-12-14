@@ -48,14 +48,16 @@ females already in your world secretly carries it (roosters, for chickens). Male
 show the trait half the time, while her daughters need it from both parents. Chickens are the other way round: hens
 show it from one copy, and roosters carry it hidden.
 
-| Animal  | Rare trait    |
-|---------|---------------|
-| Cow     | Rich milk     |
-| Sheep   | Golden fleece |
-| Pig     | Truffle snout |
-| Chicken | Double yolk   |
-| Goat    | Sure foot     |
-| Rabbit  | Lucky foot    |
+An animal that shows its species' rare trait has something its herd doesn't:
+
+| Animal  | Rare trait    | What it does                                                                                |
+|---------|---------------|---------------------------------------------------------------------------------------------|
+| Cow     | Rich milk     | Its milk fills hunger when drunk, as well as clearing effects                               |
+| Sheep   | Golden fleece | Shearing it drops 1 to 3 gold nuggets with the wool, half the time                          |
+| Pig     | Truffle snout | Now and then digs up a mushroom from dirt or grass, or rarely an emerald                    |
+| Chicken | Double yolk   | Lays double-yolked eggs, sometimes two at once, which hatch more often and into more chicks |
+| Goat    | Sure foot     | Never takes fall damage, and regrows the horns it sheds                                     |
+| Rabbit  | Lucky foot    | Drops a rabbit's foot at least half the time when a player kills it                         |
 
 **The studbook remembers every family.** An animal joins it when it is born on the farm, has young or gets a name,
 and its parents, grandparents and name are kept there even after it dies. Every animal gets its genes the moment it
@@ -78,7 +80,6 @@ Players only ever see stars and names, never the genes behind them.
 
 ## Coming next
 
-- Rare traits with effects of their own.
 - Seeds with their own strains, soil that wears out and recovers, and animal mood, all in the Ledger.
 
 ## Installing

@@ -8,6 +8,7 @@ import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.repository.LivestockRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderLivestockRepository;
+import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import java.util.Map;
@@ -51,6 +52,21 @@ public final class TestAnimals {
                 .build();
         LIVESTOCK.save(holders.animal(entity), animal);
         return animal;
+    }
+
+    /**
+     * Makes the animal show its species' rare trait, keeping its other genes. It gets two copies, so it shows the trait
+     * whatever its sex.
+     */
+    public static Livestock showRareTrait(PaperHolders holders, Entity entity) {
+        var animal = holders.animal(entity);
+        var genes = LIVESTOCK.find(animal).orElseThrow();
+        var rareTrait = SpeciesCatalog.DEFAULT.find(genes.species()).orElseThrow().rareTrait();
+        var showing = genes.toBuilder()
+                .genome(genes.genome().toBuilder().rareTrait(rareTrait, Genome.TWO_COPIES).build())
+                .build();
+        LIVESTOCK.save(animal, showing);
+        return showing;
     }
 
     /**

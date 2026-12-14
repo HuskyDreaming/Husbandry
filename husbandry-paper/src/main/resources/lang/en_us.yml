@@ -54,6 +54,14 @@ rare-traits:
   sure_foot: "Sure foot"
   lucky_foot: "Lucky foot"
 
+# Things animals with a rare trait give.
+items:
+  rich-milk:
+    name: "Rich Milk Bucket"
+    lore: "<gray>Fills hunger, as well as curing effects."
+  double-yolk-egg:
+    lore: "<gray>Double yolk: hatches more chicks."
+
 breeding:
   # Shown to a player who feeds two females or two males, which can't have young together.
   same-sex:

@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.listener;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.paper.effect.AnimalSizes;
 import com.huskydreaming.husbandry.paper.effect.Laying;
+import com.huskydreaming.husbandry.paper.effect.RareTraitRoutines;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 
 /**
  * Gives every animal Husbandry keeps its genes and its size the moment it appears, so neither changes later in front
- * of a player, and stops roosters laying. The genes are saved on the animal only; the studbook hears of it once it
+ * of a player, stops roosters laying, and sets going what animals with some rare traits do on their own. The genes are saved on the animal only; the studbook hears of it once it
  * breeds or gets a name.
  */
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public final class ArrivalListener implements Listener {
     private final LivestockService livestock;
     private final AnimalSizes sizes;
     private final Laying laying;
+    private final RareTraitRoutines routines;
     private final PaperHolders holders;
 
     /**
@@ -57,6 +59,7 @@ public final class ArrivalListener implements Listener {
         livestock.track(holders.animal(entity)).ifPresent(genes -> {
             sizes.apply(entity, genes);
             laying.apply(entity, genes);
+            routines.apply(entity, genes);
         });
     }
 }

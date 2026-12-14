@@ -19,7 +19,25 @@ and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
-## [0.7.0] - 2026-12-14
+## [0.8.0] - 2026-12-14
+
+### Added
+
+- Every rare trait now does something once an animal shows it:
+  - **Rich milk:** a cow's milk fills hunger when drunk, as well as clearing effects. The bucket is called Rich Milk
+    Bucket, and can be drunk even when full. A cow that gives an extra bucket gives rich milk in that one too.
+  - **Golden fleece:** shearing a sheep, by hand or with a dispenser, drops 1 to 3 gold nuggets with the wool half the
+    time.
+  - **Truffle snout:** a grown pig standing on dirt, grass, podzol, moss or mud digs now and then. About once every
+    five minutes it digs up a brown or red mushroom, or rarely an emerald.
+  - **Double yolk:** a hen's eggs are double-yolked, and say so. Half the time she lays two at once. A thrown
+    double-yolked egg hatches far more often than an ordinary one, and always hatches at least two chicks.
+    Double-yolked eggs stack only with each other.
+  - **Sure foot:** a goat never takes fall damage, and regrows a horn it has shed every ten minutes, so it can shed
+    them again.
+  - **Lucky foot:** a grown rabbit killed by a player drops a rabbit's foot at least half the time.
+- The language files have the rich milk bucket's name and description, and the double-yolked egg's description.
+
 
 ### Added
 

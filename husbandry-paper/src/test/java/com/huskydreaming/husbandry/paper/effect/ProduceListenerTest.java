@@ -179,7 +179,7 @@ class ProduceListenerTest {
     @Test
     void aOneStarCowIsSometimesDry() {
         try (var core = coreRolling(ALWAYS)) {
-            var listener = new ProduceListener(plugin, core.effects(), holders);
+            var listener = new ProduceListener(plugin, core.effects(), new RichMilk(core.rareTraits()), holders);
             var cow = tracked(Cow.class, 1);
             player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET));
             var milking = new PlayerInteractEntityEvent(player, cow, EquipmentSlot.HAND);
@@ -193,7 +193,7 @@ class ProduceListenerTest {
     @Test
     void aFiveStarCowSometimesFillsAnotherBucket() {
         try (var core = coreRolling(ALWAYS)) {
-            var listener = new ProduceListener(plugin, core.effects(), holders);
+            var listener = new ProduceListener(plugin, core.effects(), new RichMilk(core.rareTraits()), holders);
             var cow = tracked(Cow.class, 5);
             player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET, 2));
             var milking = new PlayerInteractEntityEvent(player, cow, EquipmentSlot.HAND);
@@ -209,9 +209,24 @@ class ProduceListenerTest {
     }
 
     @Test
+    void aCowWithRichMilkFillsItsExtraBucketWithRichMilkToo() {
+        try (var core = coreRolling(ALWAYS)) {
+            var richMilk = new RichMilk(core.rareTraits());
+            var rich = tracked(Cow.class, 5);
+            TestAnimals.showRareTrait(holders, rich);
+            var ordinary = tracked(Cow.class, 5);
+
+            // ProduceListener puts this in the player's inventory. MockBukkit's inventories keep no item data, so the
+            // bucket is checked here, before it goes in.
+            assertThat(RichMilk.isRichMilk(richMilk.bucketFrom(holders.animal(rich)))).isTrue();
+            assertThat(RichMilk.isRichMilk(richMilk.bucketFrom(holders.animal(ordinary)))).isFalse();
+        }
+    }
+
+    @Test
     void creativePlayersAndCalvesAreLeftAlone() {
         try (var core = coreRolling(ALWAYS)) {
-            var listener = new ProduceListener(plugin, core.effects(), holders);
+            var listener = new ProduceListener(plugin, core.effects(), new RichMilk(core.rareTraits()), holders);
             var calf = tracked(Cow.class, 1);
             calf.setBaby();
             player.getInventory().setItemInMainHand(ItemStack.of(Material.BUCKET, 2));

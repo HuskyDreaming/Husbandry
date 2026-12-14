@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.paper.listener;
 import com.huskydreaming.husbandry.core.service.effect.EffectService;
 import com.huskydreaming.husbandry.paper.effect.Drops;
 import com.huskydreaming.husbandry.paper.effect.Laying;
+import com.huskydreaming.husbandry.paper.effect.RichMilk;
 import com.huskydreaming.husbandry.paper.storage.PaperHolders;
 import com.huskydreaming.husbandry.paper.text.Text;
 import java.util.List;
@@ -37,7 +38,7 @@ public final class ProduceListener implements Listener {
     private static final Map<EntityType, Set<Material>> MEAT = Map.of(
             EntityType.PIG, Set.of(Material.PORKCHOP, Material.COOKED_PORKCHOP),
             EntityType.RABBIT, Set.of(Material.RABBIT, Material.COOKED_RABBIT));
-    private static final Set<Material> EGGS = Set.of(Material.EGG, Material.BLUE_EGG, Material.BROWN_EGG);
+    static final Set<Material> EGGS = Set.of(Material.EGG, Material.BLUE_EGG, Material.BROWN_EGG);
     private static final Set<EntityType> MILKED = Set.of(EntityType.COW, EntityType.GOAT);
 
     private static final Component DRY = Text.of("milking.dry");
@@ -45,6 +46,7 @@ public final class ProduceListener implements Listener {
 
     private final Plugin plugin;
     private final EffectService effects;
+    private final RichMilk richMilk;
     private final PaperHolders holders;
 
     @EventHandler(ignoreCancelled = true)
@@ -114,9 +116,14 @@ public final class ProduceListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMilked(PlayerInteractEntityEvent event) {
         var player = event.getPlayer();
-        if (isMilking(event) && player.getGameMode() != GameMode.CREATIVE
-                && effects.givesExtraMilk(holders.animal(event.getRightClicked()))) {
-            player.getScheduler().run(plugin, _ -> fillAnotherBucket(player), null);
+        if (!isMilking(event) || player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        var animal = holders.animal(event.getRightClicked());
+        if (effects.givesExtraMilk(animal)) {
+            // Rich milk if the cow gives it, as the first bucket is.
+            var milk = richMilk.bucketFrom(animal);
+            player.getScheduler().run(plugin, _ -> fillAnotherBucket(player, milk), null);
         }
     }
 
@@ -128,20 +135,20 @@ public final class ProduceListener implements Listener {
         return Drops.recount(drops, Tag.WOOL::isTagged, count -> effects.produce(sheep, count));
     }
 
-    private static boolean isMilking(PlayerInteractEntityEvent event) {
+    static boolean isMilking(PlayerInteractEntityEvent event) {
         var animal = event.getRightClicked();
         return MILKED.contains(animal.getType())
                 && !(animal instanceof Ageable young && !young.isAdult())
                 && event.getPlayer().getInventory().getItem(event.getHand()).getType() == Material.BUCKET;
     }
 
-    private static void fillAnotherBucket(Player player) {
+    private static void fillAnotherBucket(Player player, ItemStack milk) {
         var inventory = player.getInventory();
         if (!inventory.contains(Material.BUCKET)) {
             return;
         }
         inventory.removeItem(ItemStack.of(Material.BUCKET));
-        inventory.addItem(ItemStack.of(Material.MILK_BUCKET))
+        inventory.addItem(milk)
                 .values()
                 .forEach(full -> player.getWorld().dropItem(player.getLocation(), full));
         player.sendActionBar(EXTRA_MILK);
