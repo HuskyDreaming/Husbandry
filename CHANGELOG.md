@@ -69,7 +69,8 @@ data is stored changes, so an older plugin never misreads data from a newer one.
 ### Changed
 
 - Husbandry is built for Minecraft 26.4 on Paper, Folia and Spigot. `plugin.yml` and `paper-plugin.yml` ask for API
-  version 26.4, so servers still on 26.3 won't load it.
+  version 26.4, so Spigot 26.3 won't load it. Paper and Folia 26.3 still do, as they don't turn a plugin away for
+  asking for a newer API, but 26.4 is what Husbandry is built for.
 - It's compiled against Paper's 26.4 alpha builds, as Paper has no stable 26.4 yet, and Spigot's 26.4 API.
 - The tests still run on MockBukkit's 26.3 and the Paper API it was built for, as MockBukkit has no 26.4 yet.
 
