@@ -89,14 +89,42 @@ class SpigotSchedulingTest {
     }
 
     @Test
-    void runsOneRoutineForEachEntityAndNoneForOneThatHasGone() {
+    void runsSeveralRoutinesForOneEntityAndStopsThemAll() {
+        var digging = new AtomicInteger();
+        var looking = new AtomicInteger();
+        var stopped = new AtomicInteger();
         var pig = pig();
-        scheduling.repeat(pig, EVERY, () -> { }, () -> { });
 
-        assertThat(scheduling.repeat(pig, EVERY, () -> { }, () -> { })).isFalse();
+        assertThat(scheduling.repeat(pig, EVERY, digging::incrementAndGet, stopped::incrementAndGet)).isTrue();
+        assertThat(scheduling.repeat(pig, EVERY, looking::incrementAndGet, stopped::incrementAndGet)).isTrue();
+        server.getScheduler().performTicks(EVERY);
 
+        assertThat(digging).hasValue(1);
+        assertThat(looking).hasValue(1);
+
+        scheduling.onRemove(new EntityRemoveEvent(pig, EntityRemoveEvent.Cause.UNLOAD));
+
+        assertThat(stopped).hasValue(2);
+    }
+
+    @Test
+    void runsARoutineFirstAfterItsDelay() {
+        var runs = new AtomicInteger();
+
+        scheduling.repeat(pig(), 1, EVERY, runs::incrementAndGet, () -> { });
+        server.getScheduler().performOneTick();
+
+        assertThat(runs).hasValue(1);
+
+        server.getScheduler().performTicks(EVERY);
+        assertThat(runs).hasValue(2);
+    }
+
+    @Test
+    void runsNoRoutineForAnEntityThatHasGone() {
         var gone = pig();
         gone.remove();
+
         assertThat(scheduling.repeat(gone, EVERY, () -> { }, () -> { })).isFalse();
     }
 

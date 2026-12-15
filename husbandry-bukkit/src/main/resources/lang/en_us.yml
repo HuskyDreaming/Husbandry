@@ -35,6 +35,14 @@ ledger:
       yield: "Yield"
       fertility: "Fertility"
       growth: "Growth"
+    # How the animal feels now, below its traits. Its mood is one of the words below.
+    mood: "Mood <mood>"
+    moods:
+      miserable: "<#A12D2D>Miserable"
+      unhappy: "<#B26A00>Unhappy"
+      calm: "<dark_gray>Calm"
+      content: "<#4E7A27>Content"
+      happy: "<#2E7D32>Happy"
     # The animal's parents. A founder's are unknown.
     parents-unknown: "<dark_gray>Parents unknown"
     mother: "<dark_gray>Mother</dark_gray> <name>"
@@ -82,6 +90,8 @@ items:
     lore: "<gray>Double yolk: hatches more chicks."
 
 breeding:
+  # Shown to a player who feeds a miserable animal, which eats but won't breed until it is happier.
+  too-unhappy: "<gray>Too unhappy to breed. Room, grass, open sky and feeding cheer animals up."
   # Shown to a player who feeds two females or two males, which can't have young together.
   same-sex:
     cow:

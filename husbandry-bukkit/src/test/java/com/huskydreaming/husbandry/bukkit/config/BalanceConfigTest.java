@@ -8,6 +8,7 @@ import com.huskydreaming.husbandry.core.genetics.GeneticsRules;
 import com.huskydreaming.husbandry.core.service.crop.CropRules;
 import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitRules;
+import com.huskydreaming.husbandry.core.service.mood.MoodRules;
 import com.huskydreaming.husbandry.core.service.soil.SoilRules;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -81,6 +82,18 @@ class BalanceConfigTest {
                   recovery-per-day: 8
                   bone-meal: 25
                   harvests: [0.4, 0.6, 0.8, 0.9, 1.0]
+                mood:
+                  check-interval-seconds: 30
+                  change-per-check: 10
+                  home-ground: 20
+                  open-sky: 10
+                  crowding-radius: 4
+                  comfortable-neighbours: 6
+                  crowding: 3
+                  fed-by-hand: 25
+                  hurt: 5
+                  yields: [0.5, 0.8, 1.0, 1.2, 1.5]
+                  breeding-chances: [0.1, 0.5, 1.0, 1.0, 1.0]
                 """);
 
         assertThat(settings.genetics()).isEqualTo(new GeneticsRules(0.1, 0.6, 0.3, 0.2));
@@ -101,6 +114,8 @@ class BalanceConfigTest {
         assertThat(settings.crops()).isEqualTo(new CropRules(
                 List.of(0.5, 0.75, 1.0, 1.5, 2.0), List.of(0.4, 0.7, 1.0, 1.3, 1.6)));
         assertThat(settings.soil()).isEqualTo(new SoilRules(15, 3, 8, 25, List.of(0.4, 0.6, 0.8, 0.9, 1.0)));
+        assertThat(settings.mood()).isEqualTo(new MoodRules(Duration.ofSeconds(30), 10, 20, 10, 4, 6, 3, 25, 5,
+                List.of(0.5, 0.8, 1.0, 1.2, 1.5), List.of(0.1, 0.5, 1.0, 1.0, 1.0)));
         assertThat(unread).isEmpty();
     }
 
@@ -129,6 +144,15 @@ class BalanceConfigTest {
                   truffle-snout:
                     dig-interval-seconds: 0
                 """)).withMessage("'rare-traits.truffle-snout.dig-interval-seconds' must be longer than 0");
+        assertThatIllegalArgumentException().isThrownBy(() -> read("""
+                mood:
+                  crowding-radius: 20
+                """)).withMessage("'mood.crowding-radius' must be from 1 to 16, but was 20");
+        assertThatIllegalArgumentException().isThrownBy(() -> read("""
+                mood:
+                  breeding-chances: [0.0, 1.0, 1.0, 1.0, 2.0]
+                """)).withMessage(
+                        "'mood.breeding-chances' must all be chances from 0 to 1, but were [0.0, 1.0, 1.0, 1.0, 2.0]");
     }
 
     @Test

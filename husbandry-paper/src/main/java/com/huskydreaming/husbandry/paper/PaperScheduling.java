@@ -29,8 +29,8 @@ final class PaperScheduling implements Scheduling {
 
     /** The entity's scheduler retires its tasks when the entity is removed, which unloading its chunk does too. */
     @Override
-    public boolean repeat(Entity entity, long ticks, Runnable routine, Runnable stopped) {
-        return entity.getScheduler().runAtFixedRate(plugin, _ -> routine.run(), stopped, ticks, ticks) != null;
+    public boolean repeat(Entity entity, long delay, long ticks, Runnable routine, Runnable stopped) {
+        return entity.getScheduler().runAtFixedRate(plugin, _ -> routine.run(), stopped, delay, ticks) != null;
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.bukkit.text;
 
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -29,6 +30,8 @@ public class TextKeys {
     public static final String PAGE_DIED = PAGE + "died";
     public static final String PAGE_HIDDEN_TRAIT = PAGE + "hidden-trait";
     public static final String PAGE_RARE_TRAIT = PAGE + "rare-trait";
+    public static final String PAGE_MOOD = PAGE + "mood";
+    private static final String MOODS = PAGE + "moods.";
 
     private static final String TRAITS = PAGE + "traits.";
     public static final String TRAIT_SIZE = TRAITS + "size";
@@ -52,7 +55,9 @@ public class TextKeys {
     public static final String SOIL_HELP = SOIL + "help";
 
     private static final String RARE_TRAITS = "rare-traits.";
-    private static final String SAME_SEX = "breeding.same-sex.";
+    private static final String BREEDING = "breeding.";
+    private static final String SAME_SEX = BREEDING + "same-sex.";
+    public static final String BREEDING_TOO_UNHAPPY = BREEDING + "too-unhappy";
 
     private static final String MILKING = "milking.";
     public static final String MILKING_DRY = MILKING + "dry";
@@ -73,6 +78,7 @@ public class TextKeys {
     public static final String TAG_TRAIT = "trait";
     public static final String TAG_CROP = "crop";
     public static final String TAG_BLOCK = "block";
+    public static final String TAG_MOOD = "mood";
 
     /** A trait's name in front of its stars. An animal's yield has a name of its own, after what its species gives. */
     public static String trait(Trait trait) {
@@ -87,6 +93,11 @@ public class TextKeys {
     /** The symbol for a sex, on an animal's page. */
     public static String sex(Sex sex) {
         return PAGE + sex.id();
+    }
+
+    /** The word for how an animal feels, on its page. */
+    public static String mood(Feeling feeling) {
+        return MOODS + feeling.id();
     }
 
     /** A rare trait's name, by its id. */

@@ -5,6 +5,7 @@ import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
+import com.huskydreaming.husbandry.core.service.mood.MoodService;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -12,13 +13,17 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * What an animal's star grades do in the world: its size, its wool, meat, eggs and milk, and how soon it can breed
- * again. Only females give milk or lay eggs. An animal Husbandry doesn't track behaves as in vanilla. Reading an animal
- * here never starts tracking it.
+ * again. Its mood changes its wool, meat, eggs and milk too, on top of its stars. Only females give milk or lay eggs. An
+ * animal Husbandry doesn't keep behaves as in vanilla. Reading an animal here never starts tracking it.
  */
 @RequiredArgsConstructor
 public final class EffectService {
 
+    /** A yield of exactly what the stars say, as a multiple of it. */
+    private static final double WHOLE = 1.0;
+
     private final LivestockService livestock;
+    private final MoodService moods;
     private final EffectRules rules;
     private final RandomGenerator random;
 
@@ -46,21 +51,30 @@ public final class EffectService {
     }
 
     /**
-     * How much wool or meat it gives, where vanilla would give this much. It never drops to nothing when vanilla
+     * How much wool or meat it gives, where vanilla would give this much: what its stars add or take away, then as much
+     * more or less as its mood says, rounded at random so that it averages out. It never drops to nothing when vanilla
      * gives some, and gives nothing when vanilla gives nothing.
      */
     public int produce(AnimalHolder animal, int vanillaCount) {
-        if (vanillaCount <= 0) {
+        if (vanillaCount <= 0 || !livestock.keeps(animal)) {
             return vanillaCount;
         }
-        return grade(animal, Trait.YIELD)
+        int byStars = grade(animal, Trait.YIELD)
                 .map(grade -> Math.max(1, vanillaCount + rules.extraProduce(grade)))
                 .orElse(vanillaCount);
+        return Math.max(1, randomRound(byStars * moods.yield(animal)));
     }
 
-    /** How many ticks until a chicken lays its next egg, where vanilla would wait this long. */
+    /**
+     * How many ticks until a chicken lays its next egg, where vanilla would wait this long. A hen whose mood has her
+     * give more lays sooner.
+     */
     public int eggTime(AnimalHolder chicken, int vanillaTicks) {
-        return grade(chicken, Trait.YIELD).map(grade -> scale(vanillaTicks, rules.eggTime(grade))).orElse(vanillaTicks);
+        if (!livestock.keeps(chicken)) {
+            return vanillaTicks;
+        }
+        double byStars = grade(chicken, Trait.YIELD).map(rules::eggTime).orElse(WHOLE);
+        return scale(vanillaTicks, byStars / moods.yield(chicken));
     }
 
     /**
@@ -69,9 +83,11 @@ public final class EffectService {
      * none, so on average she lays as many as {@link #eggTime} says she would.
      */
     public int eggsAtVanillaTimes(AnimalHolder chicken, int vanillaEggs) {
-        return grade(chicken, Trait.YIELD)
-                .map(grade -> randomRound(vanillaEggs / rules.eggTime(grade)))
-                .orElse(vanillaEggs);
+        if (!livestock.keeps(chicken)) {
+            return vanillaEggs;
+        }
+        double byStars = grade(chicken, Trait.YIELD).map(grade -> WHOLE / rules.eggTime(grade)).orElse(WHOLE);
+        return randomRound(vanillaEggs * byStars * moods.yield(chicken));
     }
 
     /** How many ticks until it can breed again, where vanilla would wait this long. */
@@ -81,14 +97,28 @@ public final class EffectService {
                 .orElse(vanillaTicks);
     }
 
-    /** Rolls whether milking it gives nothing this time. */
+    /**
+     * Rolls whether milking it gives nothing this time: as often as its stars say, and as much more often as its mood
+     * has it give less.
+     */
     public boolean milkRunsDry(AnimalHolder animal) {
-        return grade(animal, Trait.YIELD).map(grade -> roll(rules.dryMilkChance(grade))).orElse(false);
+        if (!livestock.keeps(animal)) {
+            return false;
+        }
+        boolean byStars = grade(animal, Trait.YIELD).map(grade -> roll(rules.dryMilkChance(grade))).orElse(false);
+        return byStars || roll(WHOLE - moods.yield(animal));
     }
 
-    /** Rolls whether milking it also fills a second empty bucket this time. */
+    /**
+     * Rolls whether milking it also fills a second empty bucket this time: as often as its stars say, and as much more
+     * often as its mood has it give more.
+     */
     public boolean givesExtraMilk(AnimalHolder animal) {
-        return grade(animal, Trait.YIELD).map(grade -> roll(rules.extraMilkChance(grade))).orElse(false);
+        if (!livestock.keeps(animal)) {
+            return false;
+        }
+        boolean byStars = grade(animal, Trait.YIELD).map(grade -> roll(rules.extraMilkChance(grade))).orElse(false);
+        return byStars || roll(moods.yield(animal) - WHOLE);
     }
 
     /** The trait's grade, or empty if Husbandry doesn't track the animal or it doesn't have the trait. */

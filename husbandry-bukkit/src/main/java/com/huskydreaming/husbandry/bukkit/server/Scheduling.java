@@ -23,7 +23,15 @@ public interface Scheduling {
      *
      * @return false if the entity is already gone, so the routine never starts
      */
-    boolean repeat(Entity entity, long ticks, Runnable routine, Runnable stopped);
+    default boolean repeat(Entity entity, long ticks, Runnable routine, Runnable stopped) {
+        return repeat(entity, ticks, ticks, routine, stopped);
+    }
+
+    /**
+     * As {@link #repeat(Entity, long, Runnable, Runnable)}, with the first run {@code delay} ticks from now rather than
+     * a whole {@code ticks}. An entity can have several routines running at once.
+     */
+    boolean repeat(Entity entity, long delay, long ticks, Runnable routine, Runnable stopped);
 
     /** Whether this thread may touch the block. On Folia, only the thread of the block's region may. */
     boolean owns(Block block);

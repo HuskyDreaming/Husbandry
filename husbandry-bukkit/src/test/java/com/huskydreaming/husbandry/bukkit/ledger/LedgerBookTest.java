@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.huskydreaming.husbandry.api.model.Samples;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
 import com.huskydreaming.husbandry.bukkit.TestText;
 import com.huskydreaming.husbandry.bukkit.text.Languages;
 import com.huskydreaming.husbandry.core.service.ledger.AnimalPage;
@@ -44,7 +45,7 @@ class LedgerBookTest {
 
     @Test
     void aBredAnimalsPageShowsItsStarsAndParents() {
-        var page = new AnimalPage(Samples.BRAMBLE, "Bramble", "sheep", Sex.FEMALE, 2, GRADES,
+        var page = new AnimalPage(Samples.BRAMBLE, "Bramble", "sheep", Sex.FEMALE, 2, GRADES, Feeling.CONTENT,
                 new Parent(Samples.DAISY, "Daisy", true), new Parent(Samples.OLD_TOM, "Old Tom", false),
                 "golden_fleece", RareTraitState.CARRIED);
 
@@ -55,6 +56,7 @@ class LedgerBookTest {
                 Size ★★★★☆
                 Wool ★★★☆☆
                 Fertility ★★★★★
+                Mood Content
 
                 Mother Daisy
                 Father Old Tom (died)
@@ -64,8 +66,8 @@ class LedgerBookTest {
 
     @Test
     void anUnnamedFounderIsCalledByItsSpecies() {
-        var page = new AnimalPage(UUID.randomUUID(), null, "cow", Sex.MALE, 0, GRADES, null, null, "rich_milk",
-                RareTraitState.SHOWN);
+        var page = new AnimalPage(UUID.randomUUID(), null, "cow", Sex.MALE, 0, GRADES, Feeling.CALM, null, null,
+                "rich_milk", RareTraitState.SHOWN);
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
                 Cow ♂
@@ -74,6 +76,7 @@ class LedgerBookTest {
                 Size ★★★★☆
                 Milk ★★★☆☆
                 Fertility ★★★★★
+                Mood Calm
 
                 Parents unknown
 
@@ -83,7 +86,7 @@ class LedgerBookTest {
     @Test
     void unnamedParentsAndNoRareTrait() {
         var page = new AnimalPage(UUID.randomUUID(), "Cluck", "chicken", Sex.FEMALE, 1, Map.of(Trait.SIZE, 1),
-                new Parent(UUID.randomUUID(), null, true), new Parent(UUID.randomUUID(), null, false),
+                Feeling.MISERABLE, new Parent(UUID.randomUUID(), null, true), new Parent(UUID.randomUUID(), null, false),
                 "double_yolk", RareTraitState.NONE);
 
         assertThat(text(LedgerBook.render(page))).isEqualTo("""
@@ -93,6 +96,7 @@ class LedgerBookTest {
                 Size ★☆☆☆☆
                 Eggs ☆☆☆☆☆
                 Fertility ☆☆☆☆☆
+                Mood Miserable
 
                 Mother unnamed
                 Father unnamed (died)""");
@@ -100,8 +104,8 @@ class LedgerBookTest {
 
     @Test
     void theBookIsTheFarmersLedger() {
-        var page = new AnimalPage(UUID.randomUUID(), null, "pig", Sex.MALE, 0, GRADES, null, null, "truffle_snout",
-                RareTraitState.NONE);
+        var page = new AnimalPage(UUID.randomUUID(), null, "pig", Sex.MALE, 0, GRADES, Feeling.CALM, null, null,
+                "truffle_snout", RareTraitState.NONE);
 
         var book = LedgerBook.render(page);
 
@@ -112,21 +116,21 @@ class LedgerBookTest {
 
     @Test
     void aNameIsShownAsThePlayerWroteItAndNeverReadForColors() {
-        var page = new AnimalPage(UUID.randomUUID(), "<red>Bob</red>", "sheep", Sex.MALE, 0, GRADES, null, null,
-                "golden_fleece", RareTraitState.NONE);
+        var page = new AnimalPage(UUID.randomUUID(), "<red>Bob</red>", "sheep", Sex.MALE, 0, GRADES, Feeling.CALM,
+                null, null, "golden_fleece", RareTraitState.NONE);
 
         assertThat(text(LedgerBook.render(page))).startsWith("<red>Bob</red> ♂\nSheep · Founder");
     }
 
     @Test
     void theWordsKeepTheColorsTheLanguageFileGivesThem() {
-        var page = new AnimalPage(UUID.randomUUID(), null, "sheep", Sex.FEMALE, 0, GRADES, null, null,
+        var page = new AnimalPage(UUID.randomUUID(), null, "sheep", Sex.FEMALE, 0, GRADES, Feeling.HAPPY, null, null,
                 "golden_fleece", RareTraitState.CARRIED);
 
         var rendered = GlobalTranslator.render(LedgerBook.render(page).pages().getFirst(), Locale.US);
 
         assertThat(MiniMessage.miniMessage().serialize(rendered))
-                .contains("<#A8326E>♀", "<dark_gray>Founder", "<dark_purple>✦ Carries a hidden trait");
+                .contains("<#A8326E>♀", "<dark_gray>Founder", "<#2E7D32>Happy", "<dark_purple>✦ Carries a hidden trait");
     }
 
     @Test

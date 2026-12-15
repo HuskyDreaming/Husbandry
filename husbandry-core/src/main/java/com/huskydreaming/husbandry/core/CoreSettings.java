@@ -5,6 +5,7 @@ import com.huskydreaming.husbandry.core.service.crop.CropRules;
 import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitRules;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
+import com.huskydreaming.husbandry.core.service.mood.MoodRules;
 import com.huskydreaming.husbandry.core.service.soil.SoilRules;
 import java.time.Clock;
 import java.util.Objects;
@@ -24,6 +25,7 @@ import lombok.With;
  * @param rareTraits what each rare trait does in the world
  * @param crops      what each star grade does for crops
  * @param soil       how soil wears out and recovers, and what its grades do
+ * @param mood       how animals' moods change, and what each mood does
  */
 @With
 public record CoreSettings(
@@ -34,7 +36,8 @@ public record CoreSettings(
         EffectRules effects,
         RareTraitRules rareTraits,
         CropRules crops,
-        SoilRules soil) {
+        SoilRules soil,
+        MoodRules mood) {
 
     /** Each thread rolls its own numbers, so no two threads ever share one generator. */
     private static final RandomGenerator THREAD_SAFE_RANDOM = () -> ThreadLocalRandom.current().nextLong();
@@ -42,7 +45,8 @@ public record CoreSettings(
     /** The settings Husbandry comes with. A server's own balance starts from these. */
     public static final CoreSettings DEFAULT =
             new CoreSettings(Clock.systemUTC(), THREAD_SAFE_RANDOM, GeneticsRules.DEFAULT, SpeciesCatalog.DEFAULT,
-                    EffectRules.DEFAULT, RareTraitRules.DEFAULT, CropRules.DEFAULT, SoilRules.DEFAULT);
+                    EffectRules.DEFAULT, RareTraitRules.DEFAULT, CropRules.DEFAULT, SoilRules.DEFAULT,
+                    MoodRules.DEFAULT);
 
     public CoreSettings {
         Objects.requireNonNull(clock, "clock");
@@ -53,5 +57,6 @@ public record CoreSettings(
         Objects.requireNonNull(rareTraits, "rareTraits");
         Objects.requireNonNull(crops, "crops");
         Objects.requireNonNull(soil, "soil");
+        Objects.requireNonNull(mood, "mood");
     }
 }

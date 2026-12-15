@@ -27,6 +27,7 @@ Animals and crops carry genes, pass them on, and get better the more carefully y
 - ⭐ **Stars, not numbers.** Players only ever see grades from 1 to 5 stars. Three stars is vanilla.
 - ♀️ **Females and males.** It takes one of each to breed, and only females give milk and lay eggs.
 - 💎 **Rare traits.** Each species has one, hidden on the X chromosome, with an effect of its own.
+- 😊 **Mood.** Room, grass and open sky make animals happier and more giving. Crowded ones sulk and won't breed.
 - 🌾 **Crop strains.** Seeds carry their strain, and strains grown side by side cross.
 - 🪱 **Soil.** Farmland wears out as you harvest it. Rotate crops, rest it or spread bone meal to keep it rich.
 - 📖 **The Farmer's Ledger.** Right-click any animal, crop or farmland to read its page.
@@ -98,6 +99,37 @@ it from one copy, and roosters carry it hidden.
 | 🐔 Chicken | 🥚 Double yolk   | Lays double-yolked eggs, sometimes two at once, that hatch into more chicks |
 | 🐐 Goat    | 🪨 Sure foot     | Never takes fall damage, and regrows the horns it sheds                     |
 | 🐇 Rabbit  | 🍀 Lucky foot    | Drops a rabbit's foot at least half the time when a player kills it         |
+
+### 😊 Mood
+
+Every animal has a mood that changes with how it is kept. Each one starts out **Calm**, and young don't inherit it.
+
+| Mood         | Wool, milk, eggs and meat | Breeds |
+|--------------|---------------------------|--------|
+| 😄 Happy     | 25% more                  | ✔      |
+| 🙂 Content   | 10% more                  | ✔      |
+| 😐 Calm      | as its stars say          | ✔      |
+| 😕 Unhappy   | 10% less                  | ✔      |
+| 😣 Miserable | 25% less                  | ✘      |
+
+Mood comes on top of an animal's Yield stars, and evens out over time: a happy sheep sometimes drops an extra wool, a
+happy hen lays sooner, and a happy cow sometimes fills a second bucket.
+
+About once a minute, each animal looks around itself, and its mood moves a little toward what it finds:
+
+- 🌱 **Its own ground underfoot:** grass, or for goats stone and snow too, and for rabbits sand and snow.
+- ☀️ **Open sky above it.** Glass lets the sky in.
+- 🐑 **Room.** More than 4 other animals within 3 blocks crowd it, and each one more makes it unhappier.
+
+What players do changes its mood at once: **feeding it by hand** cheers it up, and **hurting it** upsets it.
+
+> [!TIP]
+> Give each animal about 10 blocks of grass under open sky and it will be happy. A cramped barn makes animals
+> miserable within minutes.
+
+> [!NOTE]
+> A miserable animal still eats what you feed it, and cheers up a little, but won't breed. Feed it again, or better,
+> give it more room.
 
 ### 📚 The studbook
 
@@ -182,12 +214,12 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 
 | Right-click…     | to see                                                                                     |
 |------------------|--------------------------------------------------------------------------------------------|
-| 🐄 **an animal** | its name, ♂ or ♀, and its generation (or *Founder*)<br>a star grade for each trait<br>its mother and father by name, marked *(died)* if they're gone<br>**✦ Carries a hidden trait**, or the trait's name once it shows |
+| 🐄 **an animal** | its name, ♂ or ♀, and its generation (or *Founder*)<br>a star grade for each trait, and its mood<br>its mother and father by name, marked *(died)* if they're gone<br>**✦ Carries a hidden trait**, or the trait's name once it shows |
 | 🌾 **a crop**    | its strain's stars, or that it has no known strain<br>its soil's stars and the crop last harvested there |
 | 🪱 **farmland**  | its soil's stars and the crop last harvested there                                         |
 
 > [!NOTE]
-> Players only ever see stars and names, never the genes behind them.
+> Players only ever see stars, names and moods, never the genes behind them.
 
 ## 📦 Installing
 
@@ -222,8 +254,8 @@ Spigot lacks some of what Paper has, so a few things work a little differently t
 ## ⚖️ Balance
 
 Every number Husbandry plays by is in `plugins/Husbandry/balance.yml`, with a comment on each: the chances behind
-breeding, what an animal's and a crop's stars do, what each rare trait does, and how soil wears out and recovers. The
-numbers in this README are the ones Husbandry comes with.
+breeding, what an animal's and a crop's stars do, what each rare trait does, how soil wears out and recovers, and how
+animals' moods change and what they do. The numbers in this README are the ones Husbandry comes with.
 
 ```yaml
 breeding:
@@ -326,10 +358,6 @@ The plugin ends up in `husbandry-plugin/build/libs`.
 > The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running.
 
 Versions follow [Semantic Versioning](https://semver.org). The [changelog](CHANGELOG.md) says what changed in each.
-
-## 🚧 Coming next
-
-- 😊 Animal mood, shown in the Ledger
 
 ## 📜 License
 

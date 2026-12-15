@@ -6,10 +6,12 @@ import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.FounderOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
 import com.huskydreaming.husbandry.api.model.livestock.Species;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
 import com.huskydreaming.husbandry.core.service.crop.CropService;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
+import com.huskydreaming.husbandry.core.service.mood.MoodService;
 import com.huskydreaming.husbandry.core.service.soil.SoilService;
 import com.huskydreaming.husbandry.core.service.studbook.StudbookService;
 import com.huskydreaming.husbandry.core.storage.holder.AnimalHolder;
@@ -34,6 +36,7 @@ public final class LedgerService {
     private final StudbookService studbook;
     private final CropService crops;
     private final SoilService soil;
+    private final MoodService moods;
 
     /** Whether the Ledger has a page for this animal: whether Husbandry keeps its species. */
     public boolean hasPage(AnimalHolder animal) {
@@ -41,8 +44,8 @@ public final class LedgerService {
     }
 
     /**
-     * Reads the animal's page. An animal Husbandry hasn't seen before becomes a founder, just as when it first breeds,
-     * and its name tag is brought up to date in the studbook.
+     * Reads the animal's page, with its mood as it is now. An animal Husbandry hasn't seen before becomes a founder,
+     * just as when it first breeds, and its name tag is brought up to date in the studbook.
      *
      * <p>Call it on the thread that owns the animal. The page is finished in the background, once the studbook has
      * found the parents, so hand it back to the reader's thread to show it.
@@ -54,9 +57,10 @@ public final class LedgerService {
                 new IllegalArgumentException("Husbandry doesn't keep " + animal.describe()));
         var species = catalog.find(tracked.species()).orElseThrow();
         var name = animal.name();
+        var mood = moods.find(animal).feeling();
         livestock.recordName(animal, name);
         return studbook.findAll(tracked.origin().parents())
-                .thenApply(parents -> page(tracked, name, species, parents));
+                .thenApply(parents -> page(tracked, name, mood, species, parents));
     }
 
     /**
@@ -85,7 +89,7 @@ public final class LedgerService {
         return new SoilPage(soil.grade(found), found.lastCrop());
     }
 
-    private static AnimalPage page(Livestock animal, @Nullable String name, Species species,
+    private static AnimalPage page(Livestock animal, @Nullable String name, Feeling mood, Species species,
                                    List<StudbookEntry> parents) {
         var grades = new EnumMap<Trait, Integer>(Trait.class);
         animal.genome().traits().forEach((trait, gene) -> grades.put(trait, gene.grade()));
@@ -93,7 +97,7 @@ public final class LedgerService {
         var state = RareTraitState.of(animal.genome(), rareTrait, species.chromosomes().copies(animal.sex()));
         return switch (animal.origin()) {
             case FounderOrigin _ -> new AnimalPage(animal.id(), name, species.id(), animal.sex(),
-                    animal.generation(), grades, null, null, rareTrait, state);
+                    animal.generation(), grades, mood, null, null, rareTrait, state);
             case BredOrigin bred -> {
                 var entries = parents.stream()
                         .collect(Collectors.toMap(StudbookEntry::id, Function.identity()));
@@ -105,7 +109,7 @@ public final class LedgerService {
                     father = bred.mother();
                 }
                 yield new AnimalPage(animal.id(), name, species.id(), animal.sex(), animal.generation(), grades,
-                        parent(mother, entries), parent(father, entries), rareTrait, state);
+                        mood, parent(mother, entries), parent(father, entries), rareTrait, state);
             }
         };
     }

@@ -11,12 +11,15 @@ import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
 import com.huskydreaming.husbandry.api.model.livestock.BredOrigin;
 import com.huskydreaming.husbandry.api.model.livestock.Livestock;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
+import com.huskydreaming.husbandry.api.model.mood.Mood;
 import com.huskydreaming.husbandry.api.model.soil.SoilPatch;
 import com.huskydreaming.husbandry.api.model.studbook.DeadStatus;
 import com.huskydreaming.husbandry.api.model.studbook.DeathCause;
 import com.huskydreaming.husbandry.api.model.studbook.StudbookEntry;
 import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.TestCores;
+import com.huskydreaming.husbandry.core.repository.holder.HolderMoodRepository;
 import com.huskydreaming.husbandry.core.repository.holder.HolderSoilRepository;
 import com.huskydreaming.husbandry.core.storage.SafeDecoder;
 import com.huskydreaming.husbandry.core.storage.holder.MemoryHolder;
@@ -55,6 +58,7 @@ class LedgerServiceTest {
         assertThat(page.generation()).isEqualTo(2);
         assertThat(page.founder()).isFalse();
         assertThat(page.grades()).isEqualTo(Map.of(Trait.SIZE, 4, Trait.YIELD, 3, Trait.FERTILITY, 5));
+        assertThat(page.mood()).isEqualTo(Feeling.CALM);
         assertThat(page.mother()).isEqualTo(new Parent(Samples.DAISY, "Daisy", true));
         assertThat(page.father()).isEqualTo(new Parent(Samples.OLD_TOM, "Old Tom", true));
         assertThat(page.rareTrait()).isEqualTo("golden_fleece");
@@ -93,6 +97,14 @@ class LedgerServiceTest {
         var page = ledger.read(tracked(Samples.bramble())).join();
 
         assertThat(page.mother()).isEqualTo(new Parent(Samples.DAISY, null, true));
+    }
+
+    @Test
+    void aPageShowsHowTheAnimalFeelsNow() {
+        var bramble = tracked(Samples.bramble());
+        new HolderMoodRepository(new SafeDecoder(NOPLogger.NOP_LOGGER)).save(bramble, new Mood(85));
+
+        assertThat(ledger.read(bramble).join().mood()).isEqualTo(Feeling.HAPPY);
     }
 
     @Test

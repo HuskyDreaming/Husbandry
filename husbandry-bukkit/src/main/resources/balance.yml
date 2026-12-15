@@ -1,10 +1,12 @@
-# How Husbandry plays: the chances behind breeding, and what star grades, rare traits and soil do.
+# How Husbandry plays: the chances behind breeding, what star grades, rare traits and soil do, and how animals' moods
+# change.
 # Restart the server after changing it. Take out a setting, or the whole file, to go back to the value Husbandry
 # comes with.
 #
 # Chances run from 0 (never) to 1 (always), so 0.25 is a quarter of the time.
 # Lists have one value for each star grade, 1 star first: [★, ★★, ★★★, ★★★★, ★★★★★]. A 3 star animal or crop is
-# as in vanilla, so the middle value is 1.0, or 0 for what is added to vanilla's.
+# as in vanilla, so the middle value is 1.0, or 0 for what is added to vanilla's. The lists under mood have one value
+# for each mood instead: [Miserable, Unhappy, Calm, Content, Happy].
 
 breeding:
   # How often a gene a parent passes on shifts a grade up or down. This is how a line can breed past the best genes
@@ -92,3 +94,33 @@ soil:
   # so the last value is vanilla's. Unlike yield, poor soil can take a wheat or beetroot harvest to nothing, though
   # carrots and potatoes always leave one to plant.
   harvests: [0.5, 0.65, 0.8, 0.9, 1.0]
+
+# How animals' moods change, and what each mood does. A mood runs from 0 to 100, 20 for each of Miserable, Unhappy,
+# Calm, Content and Happy, and every animal starts out Calm, at 50. Now and then each animal looks around itself, and
+# its mood moves toward 50 plus what it likes about its surroundings, less what crowds it.
+mood:
+  # How often each animal looks around itself, in seconds.
+  check-interval-seconds: 60
+  # How far its mood moves toward what its surroundings call for, each time it looks. From 1 to 100.
+  change-per-check: 5
+  # How much standing on the ground its kind lives on in the wild adds: grass, or for goats stone and snow too, and
+  # for rabbits sand and snow.
+  home-ground: 15
+  # How much open sky above it adds. Glass lets the sky in.
+  open-sky: 15
+  # How near, in blocks, other animals have to be to crowd it. From 1 to 16.
+  crowding-radius: 3
+  # How many other animals can be that near before it feels crowded.
+  comfortable-neighbours: 4
+  # How much each other animal beyond those takes away.
+  crowding: 5
+  # How much being fed by hand, as when a player feeds it to breed, raises its mood at once.
+  fed-by-hand: 10
+  # How much being hurt lowers its mood at once.
+  hurt: 15
+  # By its mood: how much wool, meat, eggs and milk it gives, as a multiple of what its stars say. Calm gives just
+  # what its stars say, so the middle value is 1.0.
+  yields: [0.75, 0.9, 1.0, 1.1, 1.25]
+  # By its mood: how often it goes into love mode when it is fed. It eats the food either way, so a miserable animal
+  # can be cheered up by feeding it.
+  breeding-chances: [0.0, 1.0, 1.0, 1.0, 1.0]

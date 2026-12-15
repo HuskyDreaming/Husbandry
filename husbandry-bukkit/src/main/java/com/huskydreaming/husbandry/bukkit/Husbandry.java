@@ -6,6 +6,7 @@ import com.huskydreaming.husbandry.bukkit.crop.StrainedSeeds;
 import com.huskydreaming.husbandry.bukkit.effect.AnimalSizes;
 import com.huskydreaming.husbandry.bukkit.effect.DoubleYolks;
 import com.huskydreaming.husbandry.bukkit.effect.Laying;
+import com.huskydreaming.husbandry.bukkit.effect.Moods;
 import com.huskydreaming.husbandry.bukkit.effect.RareTraitRoutines;
 import com.huskydreaming.husbandry.bukkit.effect.RichMilk;
 import com.huskydreaming.husbandry.bukkit.ledger.LedgerGuard;
@@ -15,6 +16,7 @@ import com.huskydreaming.husbandry.bukkit.listener.ArrivalListener;
 import com.huskydreaming.husbandry.bukkit.listener.BreedListener;
 import com.huskydreaming.husbandry.bukkit.listener.CropListener;
 import com.huskydreaming.husbandry.bukkit.listener.DeathListener;
+import com.huskydreaming.husbandry.bukkit.listener.MoodListener;
 import com.huskydreaming.husbandry.bukkit.listener.ProduceListener;
 import com.huskydreaming.husbandry.bukkit.listener.RareTraitListener;
 import com.huskydreaming.husbandry.bukkit.listener.SoilListener;
@@ -95,7 +97,8 @@ public final class Husbandry implements AutoCloseable {
         var doubleYolks = new DoubleYolks(plugin, itemText);
         var laying = new Laying(core.effects(), server.eggTimer(core.effects()), scheduling, holders);
         var routines = new RareTraitRoutines(scheduling, core.rareTraits(), holders);
-        var arrivals = new ArrivalListener(core.livestock(), sizes, laying, routines, holders);
+        var moods = new Moods(scheduling, core.moods(), holders);
+        var arrivals = new ArrivalListener(core.livestock(), sizes, laying, routines, moods, holders);
 
         var events = plugin.getServer().getPluginManager();
         events.registerEvents(new BreedListener(scheduling, messages, core.breeding(), core.effects(), sizes, holders),
@@ -108,6 +111,7 @@ public final class Husbandry implements AutoCloseable {
         events.registerEvents(new ProduceListener(core.effects(), laying, richMilk, scheduling, messages, holders),
                 plugin);
         events.registerEvents(new RareTraitListener(core.rareTraits(), richMilk, doubleYolks, holders), plugin);
+        events.registerEvents(new MoodListener(core.moods(), messages, holders), plugin);
         var seeds = new StrainedSeeds(core.crops(), holders, itemText);
         events.registerEvents(new CropListener(scheduling, core.crops(), core.soil(), seeds, holders), plugin);
         events.registerEvents(new SoilListener(core.soil(), holders), plugin);

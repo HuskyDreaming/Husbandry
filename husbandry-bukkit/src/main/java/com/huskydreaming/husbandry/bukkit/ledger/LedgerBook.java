@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
  * Size ★★★★☆
  * Wool ★★★☆☆
  * Fertility ★★★★★
+ * Mood Content
  *
  * Mother Daisy
  * Father Old Tom (died)
@@ -77,7 +78,10 @@ public class LedgerBook {
                     .append(Stars.onPage(page.grade(trait)))
                     .appendNewline();
         }
-        text.appendNewline();
+        text.append(Text.of(TextKeys.PAGE_MOOD,
+                        Argument.component(TextKeys.TAG_MOOD, Text.of(TextKeys.mood(page.mood())))))
+                .appendNewline()
+                .appendNewline();
         if (page.founder()) {
             text.append(Text.of(TextKeys.PAGE_PARENTS_UNKNOWN));
         } else {

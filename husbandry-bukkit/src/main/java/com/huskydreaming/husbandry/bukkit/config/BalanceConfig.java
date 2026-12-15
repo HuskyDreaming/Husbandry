@@ -5,6 +5,7 @@ import com.huskydreaming.husbandry.core.genetics.GeneticsRules;
 import com.huskydreaming.husbandry.core.service.crop.CropRules;
 import com.huskydreaming.husbandry.core.service.effect.EffectRules;
 import com.huskydreaming.husbandry.core.service.effect.RareTraitRules;
+import com.huskydreaming.husbandry.core.service.mood.MoodRules;
 import com.huskydreaming.husbandry.core.service.soil.SoilRules;
 import java.time.Duration;
 import java.util.function.Consumer;
@@ -12,8 +13,8 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
- * Reads {@value #FILE}: the chances behind breeding, and what star grades, rare traits and soil do. A setting the file
- * leaves out keeps the value Husbandry comes with.
+ * Reads {@value #FILE}: the chances behind breeding, what star grades, rare traits and soil do, and how animals' moods
+ * change. A setting the file leaves out keeps the value Husbandry comes with.
  */
 @UtilityClass
 public class BalanceConfig {
@@ -64,6 +65,19 @@ public class BalanceConfig {
     private static final String RECOVERY_PER_DAY = "recovery-per-day";
     private static final String BONE_MEAL = "bone-meal";
 
+    private static final String MOOD = "mood";
+    private static final String CHECK_INTERVAL_SECONDS = "check-interval-seconds";
+    private static final String CHANGE_PER_CHECK = "change-per-check";
+    private static final String HOME_GROUND = "home-ground";
+    private static final String OPEN_SKY = "open-sky";
+    private static final String CROWDING_RADIUS = "crowding-radius";
+    private static final String COMFORTABLE_NEIGHBOURS = "comfortable-neighbours";
+    private static final String CROWDING = "crowding";
+    private static final String FED_BY_HAND = "fed-by-hand";
+    private static final String HURT = "hurt";
+    private static final String YIELDS = "yields";
+    private static final String BREEDING_CHANCES = "breeding-chances";
+
     /**
      * @param file   the file's settings
      * @param unread told the whole path of each setting in the file that Husbandry doesn't have, such as a misspelt
@@ -78,7 +92,8 @@ public class BalanceConfig {
                 .withEffects(animals(balance.section(ANIMALS)))
                 .withRareTraits(rareTraits(balance.section(RARE_TRAITS)))
                 .withCrops(crops(balance.section(CROPS)))
-                .withSoil(soil(balance.section(SOIL)));
+                .withSoil(soil(balance.section(SOIL)))
+                .withMood(mood(balance.section(MOOD)));
         balance.unread().forEach(unread);
         return settings;
     }
@@ -141,6 +156,23 @@ public class BalanceConfig {
         rules = section.wholeNumber(rules, RECOVERY_PER_DAY, SoilRules::withRecoveryPerDay);
         rules = section.wholeNumber(rules, BONE_MEAL, SoilRules::withBoneMeal);
         rules = section.numbers(rules, HARVESTS, SoilRules::withHarvests);
+        return rules;
+    }
+
+    private static MoodRules mood(BalanceSection section) {
+        var rules = MoodRules.DEFAULT;
+        rules = section.wholeNumber(rules, CHECK_INTERVAL_SECONDS,
+                (changed, seconds) -> changed.withCheckInterval(Duration.ofSeconds(seconds)));
+        rules = section.wholeNumber(rules, CHANGE_PER_CHECK, MoodRules::withChangePerCheck);
+        rules = section.wholeNumber(rules, HOME_GROUND, MoodRules::withHomeGround);
+        rules = section.wholeNumber(rules, OPEN_SKY, MoodRules::withOpenSky);
+        rules = section.wholeNumber(rules, CROWDING_RADIUS, MoodRules::withCrowdingRadius);
+        rules = section.wholeNumber(rules, COMFORTABLE_NEIGHBOURS, MoodRules::withComfortableNeighbours);
+        rules = section.wholeNumber(rules, CROWDING, MoodRules::withCrowding);
+        rules = section.wholeNumber(rules, FED_BY_HAND, MoodRules::withFedByHand);
+        rules = section.wholeNumber(rules, HURT, MoodRules::withHurt);
+        rules = section.numbers(rules, YIELDS, MoodRules::withYields);
+        rules = section.numbers(rules, BREEDING_CHANCES, MoodRules::withBreedingChances);
         return rules;
     }
 }

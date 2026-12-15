@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.bukkit.listener;
 
 import com.huskydreaming.husbandry.bukkit.effect.AnimalSizes;
 import com.huskydreaming.husbandry.bukkit.effect.Laying;
+import com.huskydreaming.husbandry.bukkit.effect.Moods;
 import com.huskydreaming.husbandry.bukkit.effect.RareTraitRoutines;
 import com.huskydreaming.husbandry.bukkit.storage.BukkitHolders;
 import com.huskydreaming.husbandry.core.service.livestock.LivestockService;
@@ -17,8 +18,9 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 
 /**
  * Gives every animal Husbandry keeps its genes and its size the moment it appears, so neither changes later in front
- * of a player, stops roosters laying, and sets going what animals with some rare traits do on their own. The genes are saved on the animal only; the studbook hears of it once it
- * breeds or gets a name.
+ * of a player, stops roosters laying, and sets going what animals do on their own: looking around themselves, which
+ * changes their mood, and what some rare traits do. The genes are saved on the animal only; the studbook hears of it
+ * once it breeds or gets a name.
  */
 @RequiredArgsConstructor
 public final class ArrivalListener implements Listener {
@@ -27,6 +29,7 @@ public final class ArrivalListener implements Listener {
     private final AnimalSizes sizes;
     private final Laying laying;
     private final RareTraitRoutines routines;
+    private final Moods moods;
     private final BukkitHolders holders;
 
     /**
@@ -61,6 +64,7 @@ public final class ArrivalListener implements Listener {
             sizes.apply(entity, genes);
             laying.apply(entity, genes);
             routines.apply(entity, genes);
+            moods.apply(entity);
         });
     }
 }

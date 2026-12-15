@@ -1,7 +1,9 @@
 package com.huskydreaming.husbandry.spigot;
 
 import com.huskydreaming.husbandry.bukkit.server.Scheduling;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -22,7 +24,7 @@ final class SpigotScheduling implements Scheduling, Listener {
 
     private final Plugin plugin;
     /** The routines running for each entity, and what to do when each stops. Only touched on the main thread. */
-    private final Map<UUID, Routine> routines = new HashMap<>();
+    private final Map<UUID, List<Routine>> routines = new HashMap<>();
 
     SpigotScheduling(Plugin plugin) {
         this.plugin = plugin;
@@ -42,14 +44,11 @@ final class SpigotScheduling implements Scheduling, Listener {
         });
     }
 
-    /**
-     * Runs the routine until the entity leaves its world, which unloading its chunk does too. Only one routine runs for
-     * each entity at a time.
-     */
+    /** Runs the routine until the entity leaves its world, which unloading its chunk does too. */
     @Override
-    public boolean repeat(Entity entity, long ticks, Runnable routine, Runnable stopped) {
+    public boolean repeat(Entity entity, long delay, long ticks, Runnable routine, Runnable stopped) {
         var id = entity.getUniqueId();
-        if (!entity.isValid() || routines.containsKey(id)) {
+        if (!entity.isValid()) {
             return false;
         }
         var task = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
@@ -58,8 +57,8 @@ final class SpigotScheduling implements Scheduling, Listener {
             } else {
                 stop(id);
             }
-        }, ticks, ticks);
-        routines.put(id, new Routine(task, stopped));
+        }, delay, ticks);
+        routines.computeIfAbsent(id, _ -> new ArrayList<>()).add(new Routine(task, stopped));
         return true;
     }
 
@@ -80,9 +79,13 @@ final class SpigotScheduling implements Scheduling, Listener {
         return true;
     }
 
+    /** Stops every routine of the entity. */
     private void stop(UUID id) {
-        var routine = routines.remove(id);
-        if (routine != null) {
+        var stopping = routines.remove(id);
+        if (stopping == null) {
+            return;
+        }
+        for (var routine : stopping) {
             routine.task().cancel();
             routine.stopped().run();
         }

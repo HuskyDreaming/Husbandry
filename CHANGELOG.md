@@ -19,6 +19,33 @@ and the jar's name, and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.14.0] - 2026-12-15
+
+### Added
+
+- Every animal Husbandry keeps has a mood: Miserable, Unhappy, Calm, Content or Happy. It starts out Calm, and young
+  don't inherit it.
+- About once a minute each animal looks around itself, and its mood moves a little toward what it finds. Standing on
+  the ground its kind lives on in the wild, which is grass, or for goats stone and snow too and for rabbits sand and
+  snow, makes it happier, and so does open sky above it. More than 4 other animals within 3 blocks crowd it, and each
+  one more makes it unhappier. Its first look comes at a random time within the first minute, so the animals of a
+  chunk that has just loaded don't all look at once.
+- Feeding an animal by hand, as when breeding it, cheers it up, and being hurt upsets it.
+- Mood changes the wool, meat, eggs and milk an animal gives, on top of its Yield stars: a Happy animal gives 25% more
+  on average, a Content one 10% more, an Unhappy one 10% less and a Miserable one 25% less. A happy hen lays sooner, a
+  happy cow or goat sometimes fills a second bucket, and a miserable one sometimes gives no milk.
+- A Miserable animal eats what it is fed but won't go into love mode, and the player who fed it is told why. Being fed
+  cheers it up, so feeding it again may be enough.
+- An animal's page in the Farmer's Ledger shows its mood below its traits.
+- `balance.yml` has a `mood` section with every number above, and the language files have the words for each mood.
+
+### Changed
+
+- An animal's mood is stored on it apart from its genes, and only once it has changed, so no saved data needs
+  upgrading.
+- On Spigot, an animal can have several routines running at once, so a pig with the truffle snout or a goat with the
+  sure foot looks around itself as well.
+
 ## [0.13.0] - 2026-12-14
 
 ### Changed

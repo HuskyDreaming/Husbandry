@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.bukkit.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
 import com.huskydreaming.husbandry.bukkit.TestText;
 import com.huskydreaming.husbandry.core.service.livestock.SpeciesCatalog;
 import java.io.IOException;
@@ -34,7 +35,7 @@ class LanguagesTest {
     }
 
     @Test
-    void englishHasWordsForEverySpeciesAndRareTrait() {
+    void englishHasWordsForEverySpeciesRareTraitAndMood() {
         start(Languages.english());
         var missing = new ArrayList<String>();
         for (var species : SpeciesCatalog.DEFAULT.all()) {
@@ -45,6 +46,11 @@ class LanguagesTest {
         }
         check("milking.male.cow", missing);
         check("milking.male.goat", missing);
+        for (var feeling : Feeling.values()) {
+            check(TextKeys.mood(feeling), missing);
+        }
+        check(TextKeys.PAGE_MOOD, missing);
+        check(TextKeys.BREEDING_TOO_UNHAPPY, missing);
 
         assertThat(missing).isEmpty();
     }

@@ -3,6 +3,7 @@ package com.huskydreaming.husbandry.core.service.ledger;
 import com.huskydreaming.husbandry.api.model.genetics.GenePair;
 import com.huskydreaming.husbandry.api.model.genetics.Sex;
 import com.huskydreaming.husbandry.api.model.genetics.Trait;
+import com.huskydreaming.husbandry.api.model.mood.Feeling;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * @param species        its species id, such as {@code sheep}
  * @param sex            female or male
  * @param grades         each trait's grade, from {@value GenePair#MIN_GRADE} to {@value GenePair#MAX_GRADE} stars
+ * @param mood           how it feels now
  * @param mother         null for a founder, which has no known parents
  * @param father         null for a founder
  * @param rareTrait      the id of its species' rare trait, such as {@code golden_fleece}
@@ -27,6 +29,7 @@ public record AnimalPage(
         Sex sex,
         int generation,
         Map<Trait, Integer> grades,
+        Feeling mood,
         @Nullable Parent mother,
         @Nullable Parent father,
         String rareTrait,
@@ -36,6 +39,7 @@ public record AnimalPage(
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(species, "species");
         Objects.requireNonNull(sex, "sex");
+        Objects.requireNonNull(mood, "mood");
         Objects.requireNonNull(rareTrait, "rareTrait");
         Objects.requireNonNull(rareTraitState, "rareTraitState");
         grades = Map.copyOf(grades);
