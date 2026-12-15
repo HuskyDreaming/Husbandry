@@ -104,6 +104,33 @@ class HusbandryPluginTest {
     }
 
     @Test
+    void addsWhatsNewToTheServersFilesAndKeepsTheirOwn() throws IOException {
+        var plugin = MockBukkit.load(HusbandryPlugin.class);
+        var pluginManager = server.getPluginManager();
+        pluginManager.disablePlugin(plugin);
+        var balance = plugin.getDataFolder().toPath().resolve(BalanceConfig.FILE);
+        var english = plugin.getDataFolder().toPath().resolve("lang/en_us.yml");
+        var ownBalance = """
+                # Our server breeds fast.
+                breeding:
+                  mutation-chance: 0.2
+                """;
+        var ownEnglish = """
+                ledger:
+                  item:
+                    name: "Farm Book"
+                """;
+        Files.writeString(balance, ownBalance);
+        Files.writeString(english, ownEnglish);
+
+        pluginManager.enablePlugin(plugin);
+
+        assertThat(plugin.isEnabled()).isTrue();
+        assertThat(Files.readString(balance)).startsWith(ownBalance).contains("\nmood:\n", "  hurt: 15\n");
+        assertThat(Files.readString(english)).startsWith(ownEnglish.stripTrailing()).contains("    mood: \"Mood <mood>\"");
+    }
+
+    @Test
     void aMistakeInTheBalanceStopsThePluginInsteadOfPlayingByIt() throws IOException {
         var plugin = MockBukkit.load(HusbandryPlugin.class);
         var pluginManager = server.getPluginManager();

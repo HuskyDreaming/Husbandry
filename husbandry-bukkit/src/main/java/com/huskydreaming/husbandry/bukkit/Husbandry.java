@@ -2,6 +2,7 @@ package com.huskydreaming.husbandry.bukkit;
 
 import com.huskydreaming.husbandry.bukkit.config.BalanceConfig;
 import com.huskydreaming.husbandry.bukkit.config.DatabaseConfig;
+import com.huskydreaming.husbandry.bukkit.config.MissingSettings;
 import com.huskydreaming.husbandry.bukkit.crop.StrainedSeeds;
 import com.huskydreaming.husbandry.bukkit.effect.AnimalSizes;
 import com.huskydreaming.husbandry.bukkit.effect.DoubleYolks;
@@ -31,6 +32,7 @@ import com.huskydreaming.husbandry.core.HusbandryCore;
 import com.huskydreaming.husbandry.core.database.DataAccessException;
 import com.huskydreaming.husbandry.core.database.DatabaseSettings;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -44,6 +46,9 @@ import org.slf4j.Logger;
  * kind of server it is on, and closes it when it stops.
  */
 public final class Husbandry implements AutoCloseable {
+
+    /** The name Bukkit gives a plugin's settings file, in the plugin's folder and in its jar. */
+    private static final String CONFIG_FILE = "config.yml";
 
     private final JavaPlugin plugin;
     private final Languages languages;
@@ -65,6 +70,7 @@ public final class Husbandry implements AutoCloseable {
     public static @Nullable Husbandry start(JavaPlugin plugin, ServerSupport server) {
         var logger = server.logger();
         plugin.saveDefaultConfig();
+        addMissingSettings(plugin, CONFIG_FILE, logger);
         var languages = startLanguages(plugin, logger);
         var core = startCore(plugin, server);
         if (core == null) {
@@ -132,6 +138,7 @@ public final class Husbandry implements AutoCloseable {
         if (!Files.exists(folder.resolve(Languages.ENGLISH + Languages.EXTENSION))) {
             plugin.saveResource(Languages.ENGLISH_RESOURCE, false);
         }
+        addMissingSettings(plugin, Languages.ENGLISH_RESOURCE, logger);
         var config = plugin.getConfig();
         return Languages.load(folder, config.getString(Languages.CONFIG_LANGUAGE, Languages.ENGLISH),
                 config.getBoolean(Languages.CONFIG_PLAYER_LANGUAGES, true), logger);
@@ -167,6 +174,33 @@ public final class Husbandry implements AutoCloseable {
     }
 
     /**
+     * Adds to the server's copy of one of Husbandry's files what this version of Husbandry has new, such as a new
+     * setting, with Husbandry's value and comments, and says what it added. Nothing else in the file changes. Other
+     * languages' files are left alone, as the server owner writes those, and English fills in what they leave out.
+     *
+     * @param resource the file's path, in Husbandry's folder and in the plugin jar
+     */
+    private static void addMissingSettings(JavaPlugin plugin, String resource, Logger logger) {
+        var file = plugin.getDataFolder().toPath().resolve(resource);
+        try (var shipped = plugin.getResource(resource)) {
+            if (shipped == null || !Files.isRegularFile(file)) {
+                return;
+            }
+            var outcome = MissingSettings.addTo(file, new String(shipped.readAllBytes(), StandardCharsets.UTF_8));
+            if (outcome.changed()) {
+                logger.info("Added what this version of Husbandry has new to {}, with its comments: {}", resource,
+                        String.join(", ", outcome.added()));
+            }
+            for (var setting : outcome.left()) {
+                logger.warn("{} has no '{}', and Husbandry couldn't add it without changing the rest of the file, so "
+                        + "it uses Husbandry's own value. Copy it in by hand to change it.", resource, setting);
+            }
+        } catch (IOException exception) {
+            logger.warn("Husbandry couldn't add what's new to {}: {}", resource, exception.getMessage());
+        }
+    }
+
+    /**
      * Reads {@value BalanceConfig#FILE}, first writing the one Husbandry comes with if the server has none, so that
      * servers which already have a config.yml get it too.
      *
@@ -177,6 +211,7 @@ public final class Husbandry implements AutoCloseable {
         if (!Files.exists(path)) {
             plugin.saveResource(BalanceConfig.FILE, false);
         }
+        addMissingSettings(plugin, BalanceConfig.FILE, logger);
         var file = new YamlConfiguration();
         try {
             file.load(path.toFile());

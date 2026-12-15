@@ -1,0 +1,94 @@
+# How Husbandry plays: the chances behind breeding, and what star grades, rare traits and soil do.
+# Restart the server after changing it. Take out a setting, or the whole file, to go back to the value Husbandry
+# comes with.
+#
+# Chances run from 0 (never) to 1 (always), so 0.25 is a quarter of the time.
+# Lists have one value for each star grade, 1 star first: [★, ★★, ★★★, ★★★★, ★★★★★]. A 3 star animal or crop is
+# as in vanilla, so the middle value is 1.0, or 0 for what is added to vanilla's.
+
+breeding:
+  # How often a gene a parent passes on shifts a grade up or down. This is how a line can breed past the best genes
+  # its founders had.
+  mutation-chance: 0.05
+  # How often each gene of the young drops a grade when its parents are close kin: parent and young, or siblings,
+  # half siblings too.
+  close-kin-penalty: 0.5
+  # The same, when they are distant kin: grandparent and grandchild, aunt or uncle and niece or nephew, or cousins.
+  distant-kin-penalty: 0.25
+  # How often a founder, an animal with no known parents, secretly carries its species' rare trait. Only females
+  # carry it, or roosters among chickens.
+  founder-carrier-chance: 0.1
+
+# What an animal's stars do.
+animals:
+  # By its size stars: how big it grows, as a multiple of its normal size. 1.1 is the largest a cow, sheep or pig can
+  # be and still walk through a 1-block gap.
+  sizes: [0.85, 0.925, 1.0, 1.05, 1.1]
+  # By its yield stars: how much more wool or meat it drops than vanilla, never less than 1 if it drops any. Below 0
+  # is less.
+  extra-produce: [-2, -1, 0, 1, 2]
+  # By a hen's yield stars: the time between her eggs, as a multiple of vanilla's 5 to 10 minutes.
+  egg-times: [1.5, 1.25, 1.0, 0.8, 0.6]
+  # By its fertility stars: the wait before it can breed again, as a multiple of vanilla's 5 minutes.
+  breeding-cooldowns: [2.0, 1.5, 1.0, 0.75, 0.5]
+  # By a cow's or goat's yield stars: how often milking her gives nothing.
+  dry-milk-chances: [0.5, 0.25, 0.0, 0.0, 0.0]
+  # The same: how often milking her also fills a second empty bucket the player carries.
+  extra-milk-chances: [0.0, 0.0, 0.0, 0.25, 0.5]
+
+# What each rare trait does for an animal that shows it.
+rare-traits:
+  golden-fleece:
+    # How often shearing the sheep also drops gold nuggets.
+    chance: 0.5
+    # The most gold nuggets it drops then. It drops at least 1.
+    gold-nuggets: 3
+  double-yolk:
+    # How often the hen lays two eggs at once.
+    chance: 0.5
+    # How often one of her eggs hatches when vanilla's own roll, 1 in 8, says it doesn't.
+    hatch-chance: 0.25
+    # The fewest chicks one of her eggs hatches, where vanilla's usually hatch 1.
+    chicks: 2
+  lucky-foot:
+    # How often the rabbit drops a rabbit's foot when a player kills it. Vanilla's drop one 1 time in 10.
+    chance: 0.5
+  truffle-snout:
+    # How often the pig tries digging, in seconds, while it stands on dirt or grass.
+    dig-interval-seconds: 60
+    # How often it finds something when it tries.
+    dig-chance: 0.2
+    # How often what it finds is treasure, rather than a mushroom.
+    treasure-chance: 0.1
+  sure-foot:
+    # How often the goat regrows a horn it has shed, in minutes.
+    horn-regrowth-minutes: 10
+  rich-milk:
+    # How much hunger a bucket of the cow's milk fills, in half drumsticks. Bread fills 5.
+    nutrition: 5
+    # How much saturation it gives. Bread gives 6.
+    saturation: 6.0
+
+# What a crop strain's stars do.
+crops:
+  # By its yield stars: how much a ripe crop gives, as a multiple of vanilla's. This is its wheat, carrots, potatoes or
+  # beetroots, never fewer than 1. Seeds that aren't also the harvest come as in vanilla.
+  harvests: [0.6, 0.8, 1.0, 1.25, 1.5]
+  # By its growth stars: how fast it grows, as a multiple of vanilla's speed.
+  growth-speeds: [0.5, 0.75, 1.0, 1.25, 1.5]
+
+# How soil wears out and recovers, and what its stars do. Soil has 0 to 100 fertility, 20 for each star.
+soil:
+  # How much fertility a player harvesting a ripe crop takes, when it is the same crop as the last one harvested there.
+  same-crop-wear: 20
+  # How much it takes when the crop is a different one, or the first, so crops that take turns spare the soil.
+  other-crop-wear: 4
+  # How much fertility soil regains every Minecraft day (20 minutes), with or without a crop growing in it. From 1 to
+  # 24000.
+  recovery-per-day: 5
+  # How much fertility bone meal on bare farmland adds.
+  bone-meal: 10
+  # How much of a ripe crop's harvest its soil lets it give, on top of its strain's yield. Untouched soil has 5 stars,
+  # so the last value is vanilla's. Unlike yield, poor soil can take a wheat or beetroot harvest to nothing, though
+  # carrots and potatoes always leave one to plant.
+  harvests: [0.5, 0.65, 0.8, 0.9, 1.0]

@@ -1,7 +1,7 @@
 # How Husbandry plays: the chances behind breeding, what star grades, rare traits and soil do, and how animals' moods
 # change.
-# Restart the server after changing it. Take out a setting, or the whole file, to go back to the value Husbandry
-# comes with.
+# Restart the server after changing it. Take out a setting, or the whole file, and Husbandry puts back the value it
+# comes with when the server starts.
 #
 # Chances run from 0 (never) to 1 (always), so 0.25 is a quarter of the time.
 # Lists have one value for each star grade, 1 star first: [★, ★★, ★★★, ★★★★, ★★★★★]. A 3 star animal or crop is

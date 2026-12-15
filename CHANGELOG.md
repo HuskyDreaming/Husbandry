@@ -19,6 +19,24 @@ and the jar's name, and fails if this file has no section for it.
 Saved data has version numbers of its own. Each stored format and the database schema count up only when the way
 data is stored changes, so an older plugin never misreads data from a newer one.
 
+## [0.15.0] - 2026-12-15
+
+### Added
+
+- When a server's `config.yml`, `balance.yml` or `lang/en_us.yml` lacks settings or words this version of Husbandry
+  has, such as the `mood` section 0.14.0 brought, Husbandry adds them as the server starts, with its own values and
+  the comments that go with them, at the end of the section they belong in. The server log lists what it added.
+- Nothing else in those files changes: the server's own values, comments, order, indentation and line endings stay as
+  they are. Each addition is kept only if the file still reads the same with it, so one that can't go in cleanly, such
+  as a setting in a section written on one line, is left out, and the log says to copy it in by hand.
+- A file is written whole or not at all, so a crash while writing can't damage it.
+- Other languages' files are left alone, as server owners write those, and English still fills in what they lack.
+
+### Changed
+
+- A setting taken out of `balance.yml` comes back with Husbandry's own value the next time the server starts, so it
+  plays as before, but the setting is there to see.
+
 ## [0.14.0] - 2026-12-15
 
 ### Added

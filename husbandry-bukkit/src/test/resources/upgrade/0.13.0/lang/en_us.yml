@@ -1,0 +1,114 @@
+# Husbandry's words in English.
+#
+# Each player sees Husbandry in their own Minecraft language when this folder has a file for it, named after the
+# language's code in Minecraft, such as de_de.yml for German or pt_br.yml for Brazilian Portuguese. To add one, copy
+# this file, translate the words in quotes and restart the server. Anything a file leaves out comes from the language
+# config.yml sets, and anything that leaves out comes from English.
+#
+# The words are MiniMessage, so <gray>, <b> and the like set colors and styles. Husbandry fills in tags such as <name>
+# itself: keep them, in whatever order the language needs.
+
+ledger:
+  # The Ledger in a player's hand and in the recipe book.
+  item:
+    name: "Farmer's Ledger"
+    lore: "<gray>Right-click an animal, a crop or farmland to read its page."
+
+  # An animal's page in the Ledger.
+  page:
+    # The first line: the animal's name, or its species if it has none, and its sex.
+    title: "<b><name></b> <sex>"
+    female: "<#A8326E>♀"
+    male: "<#2D5DA1>♂"
+    # The second line: whether the animal is a founder or which generation it is. An animal with a name has its
+    # species there too.
+    founder: "<dark_gray>Founder"
+    generation: "<dark_gray>Generation <generation>"
+    named-age: "<dark_gray><species> · <age>"
+    # Each trait, in front of its stars. Yield is named after what the species gives.
+    traits:
+      size: "Size"
+      wool: "Wool"
+      milk: "Milk"
+      eggs: "Eggs"
+      meat: "Meat"
+      yield: "Yield"
+      fertility: "Fertility"
+      growth: "Growth"
+    # The animal's parents. A founder's are unknown.
+    parents-unknown: "<dark_gray>Parents unknown"
+    mother: "<dark_gray>Mother</dark_gray> <name>"
+    father: "<dark_gray>Father</dark_gray> <name>"
+    unnamed-parent: "<dark_gray><i>unnamed"
+    died: "<name><dark_gray> (died)"
+    # The last line, for an animal that carries its species' rare trait or shows it.
+    hidden-trait: "<dark_purple>✦ Carries a hidden trait"
+    rare-trait: "<dark_purple>✦ <trait>"
+
+  # A crop's page in the Ledger. Its stars use the trait names above.
+  crop:
+    # The first line: the crop's name.
+    title: "<b><crop>"
+    # For a crop with no strain, such as one in a village or one planted before Husbandry.
+    no-strain: "<dark_gray>No known strain"
+    no-strain-help: "Its seeds will be ordinary. Crops you plant yourself have a strain of their own."
+
+  # The soil of a block of farmland: at the bottom of the page of a crop growing in it, and on bare farmland's own page.
+  soil:
+    # The first line of bare farmland's page: the block's name.
+    title: "<b><block>"
+    # In front of the soil's stars.
+    stars: "Soil"
+    # The crop most recently harvested there, left out until there is one.
+    last-crop: "<dark_gray>Last crop</dark_gray> <crop>"
+    # The end of bare farmland's page.
+    help: "Harvests wear soil out, faster when the same crop is grown again. Rest and bone meal bring it back."
+
+# Each species' rare trait, named on the page of an animal that shows it.
+rare-traits:
+  rich_milk: "Rich milk"
+  golden_fleece: "Golden fleece"
+  truffle_snout: "Truffle snout"
+  double_yolk: "Double yolk"
+  sure_foot: "Sure foot"
+  lucky_foot: "Lucky foot"
+
+# Things animals with a rare trait give.
+items:
+  rich-milk:
+    name: "Rich Milk Bucket"
+    lore: "<gray>Fills hunger, as well as curing effects."
+  double-yolk-egg:
+    lore: "<gray>Double yolk: hatches more chicks."
+
+breeding:
+  # Shown to a player who feeds two females or two males, which can't have young together.
+  same-sex:
+    cow:
+      female: "Two cows can't have young."
+      male: "Two bulls can't have young."
+    sheep:
+      female: "Two ewes can't have young."
+      male: "Two rams can't have young."
+    pig:
+      female: "Two sows can't have young."
+      male: "Two boars can't have young."
+    chicken:
+      female: "Two hens can't have young."
+      male: "Two roosters can't have young."
+    goat:
+      female: "Two nanny goats can't have young."
+      male: "Two billy goats can't have young."
+    rabbit:
+      female: "Two does can't have young."
+      male: "Two bucks can't have young."
+
+milking:
+  # A cow or goat with few stars for milk sometimes gives none.
+  dry: "<gray>No milk this time."
+  # One with many stars sometimes fills a second bucket.
+  extra-bucket: "<gold>An extra bucket of milk!"
+  # Shown to a player who tries to milk a male.
+  male:
+    cow: "<gray>Bulls don't give milk."
+    goat: "<gray>Billy goats don't give milk."

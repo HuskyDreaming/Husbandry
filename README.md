@@ -236,6 +236,11 @@ Craft one from a **book** and **wheat**. It's in every player's recipe book.
 > [!TIP]
 > There are no commands or permissions. Everything happens in the world.
 
+**To update,** swap the old jar for the new one and restart. When a new version has settings or words your
+`config.yml`, `balance.yml` or `lang/en_us.yml` lack, Husbandry adds them as the server starts, with their comments,
+at the end of the section they belong in, and the server log lists them. Nothing else in those files changes. Other
+language files are left as they are, and English fills in what they lack.
+
 <details>
 <summary><b>On Spigot</b></summary>
 
@@ -275,8 +280,8 @@ soil:
 > setting and why. A setting with a misspelt name only gets a warning, and does nothing.
 
 > [!TIP]
-> Take out a setting to go back to Husbandry's own value. Delete the whole file to get it back as it came, comments
-> and all, the next time the server starts.
+> Take out a setting and Husbandry puts it back with its own value the next time the server starts. Delete the whole
+> file to get it back as it came, comments and all.
 
 ## 🌍 Languages
 
