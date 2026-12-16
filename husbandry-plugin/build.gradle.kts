@@ -10,7 +10,7 @@ base.archivesName = "husbandry"
 // Husbandry's own modules are packed into the plugin jar; HikariCP, the database drivers and Adventure are not. Paper
 // and Folia read paper-plugin.yml, whose loader downloads HikariCP and the configured database's driver as the server
 // starts. Spigot reads plugin.yml, whose libraries it downloads: HikariCP, the drivers it doesn't ship, and Adventure.
-val bundled: Configuration by configurations.creating {
+val bundled: Configuration = configurations.create("bundled") {
     isTransitive = false
 }
 
@@ -58,7 +58,7 @@ tasks.jar {
 }
 
 // Every version needs a section in CHANGELOG.md, so no version ships without notes on what changed.
-val checkChangelog by tasks.registering {
+val checkChangelog = tasks.register("checkChangelog") {
     group = "verification"
     description = "Checks that CHANGELOG.md has a section for this version."
     val changelog = rootProject.layout.projectDirectory.file("CHANGELOG.md")
