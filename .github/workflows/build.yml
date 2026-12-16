@@ -34,6 +34,27 @@ jobs:
       - name: Build and test
         run: ./gradlew build --console=plain
 
+      # Counts each module's tests on the run's summary page, so a skipped database test shows.
+      - name: Sum up the tests
+        if: always()
+        shell: python
+        run: |
+          import os, re
+          from pathlib import Path
+
+          COUNTS = re.compile(r'tests="(\d+)" skipped="(\d+)" failures="(\d+)" errors="(\d+)"')
+          rows, totals = [], [0, 0, 0, 0]
+          for module in sorted({path.parts[0] for path in Path().glob('*/build/test-results/test/*.xml')}):
+              counts = [0, 0, 0, 0]
+              for path in Path(module).glob('build/test-results/test/*.xml'):
+                  found = COUNTS.search(path.read_text(encoding='utf-8'))
+                  counts = [count + int(more) for count, more in zip(counts, found.groups())]
+              rows.append(f'| {module} | ' + ' | '.join(map(str, counts)) + ' |')
+              totals = [total + count for total, count in zip(totals, counts)]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('| Module | Tests | Skipped | Failed | Errors |\n|---|--:|--:|--:|--:|\n')
+              summary.write('\n'.join(rows) + '\n| **All** | ' + ' | '.join(f'**{n}**' for n in totals) + ' |\n')
+
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7
