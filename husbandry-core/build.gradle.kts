@@ -25,3 +25,10 @@ dependencies {
     testImplementation(libs.testcontainers.mariadb)
     testImplementation(libs.testcontainers.postgresql)
 }
+
+tasks.test {
+    // In CI, which sets CI to true, Docker must be running, so the database tests fail there instead of being
+    // skipped. TestDatabases reads this.
+    val inCi = providers.environmentVariable("CI").map(String::toBoolean).getOrElse(false)
+    systemProperty("husbandry.requireDocker", inCi)
+}

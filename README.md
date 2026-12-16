@@ -6,6 +6,7 @@
 Animals and crops carry genes, pass them on, and get better the more carefully you breed them.
 
 [![Latest release](https://img.shields.io/github/v/release/HuskyDreaming/Husbandry?style=for-the-badge&label=release&color=2ea043)](https://github.com/HuskyDreaming/Husbandry/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/HuskyDreaming/Husbandry/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/HuskyDreaming/Husbandry/actions/workflows/build.yml)
 [![Paper 26.4](https://img.shields.io/badge/Paper-26.4-1e88e5?style=for-the-badge)](https://papermc.io)
 [![Folia supported](https://img.shields.io/badge/Folia-supported-8250df?style=for-the-badge)](https://papermc.io/software/folia)
 [![Spigot supported](https://img.shields.io/badge/Spigot-supported-ed8106?style=for-the-badge)](https://www.spigotmc.org)
@@ -360,7 +361,9 @@ The plugin ends up in `husbandry-plugin/build/libs`.
 | `husbandry-plugin` | The plugin: its main class, `plugin.yml` and `paper-plugin.yml`, in one jar |
 
 > [!NOTE]
-> The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running.
+> The MySQL, MariaDB and PostgreSQL tests run in Docker, and are skipped when Docker isn't running. GitHub Actions
+> builds every push to `main` and every pull request with all the tests, those included, and keeps the plugin jar it
+> builds for each run.
 
 Versions follow [Semantic Versioning](https://semver.org). The [changelog](CHANGELOG.md) says what changed in each.
 

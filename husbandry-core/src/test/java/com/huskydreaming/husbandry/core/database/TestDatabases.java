@@ -14,9 +14,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 /**
  * Databases for tests. SQLite is a file in the test's folder. MySQL, MariaDB and PostgreSQL are real servers in
  * Docker, each started the first time a test needs it and shared by the tests after it. A test that needs one is
- * skipped when Docker isn't running.
+ * skipped when Docker isn't running, or fails where Docker is required, as in CI.
  */
 public final class TestDatabases {
+
+    /** True where Docker must be running, as the build sets it in CI, so no database test is quietly skipped there. */
+    public static final String REQUIRE_DOCKER = "husbandry.requireDocker";
 
     private static final Map<DatabaseType, JdbcDatabaseContainer<?>> SERVERS = new ConcurrentHashMap<>();
 
@@ -31,8 +34,12 @@ public final class TestDatabases {
         if (type == DatabaseType.SQLITE) {
             return DatabaseSettings.DEFAULT;
         }
-        Assumptions.assumeTrue(DockerClientFactory.instance().isDockerAvailable(),
-                "Docker isn't running, so there is no " + type.displayName() + " server to test with");
+        var reason = "Docker isn't running, so there is no " + type.displayName() + " server to test with";
+        boolean docker = DockerClientFactory.instance().isDockerAvailable();
+        if (Boolean.getBoolean(REQUIRE_DOCKER) && !docker) {
+            throw new IllegalStateException(reason + ", and " + REQUIRE_DOCKER + " says it must be");
+        }
+        Assumptions.assumeTrue(docker, reason);
         var server = SERVERS.computeIfAbsent(type, TestDatabases::start);
         return DatabaseSettings.DEFAULT
                 .withType(type)
